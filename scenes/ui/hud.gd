@@ -193,8 +193,8 @@ func _on_progression_changed(snapshot: Dictionary) -> void:
 		holder.name = "Progression"
 		holder.custom_minimum_size = Vector2(96, 28)
 		holder.add_theme_constant_override("separation", 1)
-		$RightColumn.add_child(holder)
-		$RightColumn.move_child(holder, 1)
+		$LeftColumn.add_child(holder)
+		$LeftColumn.move_child(holder, 1)
 		_level_label = _text("", 12)
 		holder.add_child(_level_label)
 		_xp_bar = ProgressBar.new()
