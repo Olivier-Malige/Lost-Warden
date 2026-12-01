@@ -685,15 +685,18 @@ func _health_multiplier(definition: EnemyDefinition) -> float:
 	return coop_scale * director.health_multiplier(maximum)
 
 func _rule_definition(rule: SpawnRule) -> EnemyDefinition:
+	if rule == null or rule.scene == null:
+		return null
 	if _definitions.has(rule.scene):
 		return _definitions[rule.scene]
-	var state := rule.scene.get_state()
-	for property in state.get_node_property_count(0):
-		if state.get_node_property_name(0, property) == &"definition":
-			var definition := state.get_node_property_value(0, property) as EnemyDefinition
-			_definitions[rule.scene] = definition
-			return definition
-	return null
+	var enemy := rule.scene.instantiate() as Enemy
+	if enemy == null:
+		return null
+	var definition := enemy.definition
+	enemy.free()
+	if definition != null:
+		_definitions[rule.scene] = definition
+	return definition
 
 func goto_Previous_Wave() -> void:
 	if director:
