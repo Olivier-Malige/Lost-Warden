@@ -10,6 +10,7 @@ const WARNING := Color("#ffa467")
 @export var role: Role
 @export var hull_texture: Texture2D
 @export var elite_hull_texture: Texture2D
+@export var hull_flip_v := true
 
 var _hull_sprite: Sprite2D
 var _stage := 0
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_hull_sprite = Sprite2D.new()
 	_hull_sprite.texture = elite_hull_texture if elite else hull_texture
 	_hull_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_hull_sprite.flip_v = hull_flip_v
 	_hull_sprite.material = HIT_FLASH_MATERIAL
 	add_child(_hull_sprite)
 	_hit_sprite = _hull_sprite
