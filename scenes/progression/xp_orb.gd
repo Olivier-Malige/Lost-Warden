@@ -14,6 +14,9 @@ var _glow_phase := 0.0
 func _ready() -> void:
 	collision_layer = Layers.PICKUP
 	collision_mask = Layers.PLAYER
+	# Reuse projectile glow resources to avoid initializing a second procedural texture during a run.
+	_glow.texture = Glow.shared_texture()
+	_glow.material = Glow.shared_material()
 
 func prepare(amount: int, owner_pool: Node, reservation: Dictionary) -> void:
 	value = amount
@@ -64,7 +67,7 @@ func _nearest_player() -> Player:
 	return nearest
 
 func _on_area_entered(area: Area2D) -> void:
-	if area is Player and _eligible(area) and global_position.distance_to(area.global_position) <= 8.0:
+	if area is Player and _eligible(area):
 		var retained: Player = target.get_ref() if target else null
 		if not _eligible(retained) or retained == area:
 			_collect(area)

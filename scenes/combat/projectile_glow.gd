@@ -17,9 +17,9 @@ static func create(
 	source.self_modulate = Color(core_brightness, core_brightness, core_brightness, 1.0)
 	var glow := Sprite2D.new()
 	glow.name = "ProjectileGlow"
-	glow.texture = _get_texture()
+	glow.texture = shared_texture()
 	glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	glow.material = material if material != null else _get_material()
+	glow.material = material if material != null else shared_material()
 	glow.z_index = source.z_index + 1
 	source.get_parent().add_child(glow)
 	sync(source, glow, color, size_multiplier)
@@ -36,7 +36,7 @@ static func sync(source: Sprite2D, glow: Sprite2D, color: Color, size_multiplier
 	glow.visible = source.visible
 
 
-static func _get_texture() -> GradientTexture2D:
+static func shared_texture() -> GradientTexture2D:
 	if _shared_texture != null:
 		return _shared_texture
 	var gradient := Gradient.new()
@@ -56,7 +56,7 @@ static func _get_texture() -> GradientTexture2D:
 	return _shared_texture
 
 
-static func _get_material() -> CanvasItemMaterial:
+static func shared_material() -> CanvasItemMaterial:
 	if _shared_material == null:
 		_shared_material = CanvasItemMaterial.new()
 		_shared_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

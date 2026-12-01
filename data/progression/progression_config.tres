@@ -14,6 +14,6 @@ speed_base = 180.0
 speed_max = 240.0
 manual_delay_base = 0.2
 manual_delay_min = 0.12
-attraction_base = 24.0
+attraction_base = 64.0
 attraction_max = 120.0
 energy_max = 12

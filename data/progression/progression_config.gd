@@ -11,7 +11,7 @@ extends Resource
 @export var speed_max: float = 240.0
 @export var manual_delay_base: float = 0.20
 @export var manual_delay_min: float = 0.12
-@export var attraction_base: float = 24.0
+@export var attraction_base: float = 64.0
 @export var attraction_max: float = 120.0
 @export var energy_max: int = 12
 
