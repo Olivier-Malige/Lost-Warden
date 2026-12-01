@@ -300,6 +300,7 @@ func _show_world_screen() -> void:
 	_set_title_stars(false)
 	var world = preload("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
+	(world.get_node("music") as AudioStreamPlayer).play()
 	worldScreen = true
 	startScreen = false
 	gameOverScreen = false

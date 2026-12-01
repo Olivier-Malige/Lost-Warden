@@ -356,7 +356,6 @@ position = Vector2(524, -30.5)
 
 [node name="music" type="AudioStreamPlayer" parent="." unique_id=1333018148]
 stream = ExtResource("8_5qq27")
-autoplay = true
 bus = &"Music"
 
 [node name="playerSpawn" type="Marker2D" parent="." unique_id=1954708876]
