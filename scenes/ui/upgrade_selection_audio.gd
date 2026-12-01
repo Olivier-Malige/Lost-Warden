@@ -9,7 +9,8 @@ extends Node
 
 var session_count := 0
 var _gameplay: AudioStreamPlayer
-var _previous_pause := false
+var _previous_process_mode: Node.ProcessMode
+var _restore_process_mode_after_unpause := false
 var _session := false
 var _voices: Dictionary[StringName, AudioStreamPlayer] = {}
 
@@ -24,6 +25,10 @@ func _ready() -> void:
 		_voices[id] = voice
 	_voices.Sting.finished.connect(_start_loop)
 
+func _process(_delta: float) -> void:
+	if _restore_process_mode_after_unpause and not get_tree().paused:
+		_restore_gameplay_process_mode()
+
 func begin(gameplay: AudioStreamPlayer) -> void:
 	if _session:
 		return
@@ -31,8 +36,8 @@ func begin(gameplay: AudioStreamPlayer) -> void:
 	session_count += 1
 	_gameplay = gameplay
 	if is_instance_valid(_gameplay):
-		_previous_pause = _gameplay.stream_paused
-		_gameplay.stream_paused = true
+		_previous_process_mode = _gameplay.process_mode
+		_gameplay.process_mode = Node.PROCESS_MODE_ALWAYS
 	if sting_stream:
 		_play(&"Sting", sting_stream)
 	else:
@@ -56,10 +61,18 @@ func finish(resume_gameplay := true) -> void:
 	for voice in _voices.values():
 		voice.stop()
 		voice.stream = null
+	if is_instance_valid(_gameplay):
+		if get_tree().paused:
+			_restore_process_mode_after_unpause = true
+		else:
+			_restore_gameplay_process_mode()
 	if resume_gameplay:
-		if is_instance_valid(_gameplay):
-			_gameplay.stream_paused = _previous_pause
 		_play(&"Return", return_stream)
+
+func _restore_gameplay_process_mode() -> void:
+	_restore_process_mode_after_unpause = false
+	if is_instance_valid(_gameplay):
+		_gameplay.process_mode = _previous_process_mode
 	_gameplay = null
 
 func _play(id: StringName, stream: AudioStream) -> void:
@@ -69,3 +82,4 @@ func _play(id: StringName, stream: AudioStream) -> void:
 
 func _exit_tree() -> void:
 	finish(false)
+	_restore_gameplay_process_mode()

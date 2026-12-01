@@ -26,13 +26,14 @@ func run() -> void:
 	music.play(0.5)
 	await create_timer(0.05).timeout
 	var before := music.get_playback_position()
+	var original_process_mode := music.process_mode
 	var audio := UpgradeSelectionAudio.new()
 	root.add_child(audio)
 	audio.begin(music)
-	check(music.stream_paused and audio.session_count == 1, "local audio must pause the same gameplay player")
+	check(music.process_mode == Node.PROCESS_MODE_ALWAYS and not music.stream_paused and audio.session_count == 1, "power-up choices must keep gameplay music active")
 	paused = true
 	await create_timer(0.12).timeout
-	check(absf(music.get_playback_position() - before) < 0.1, "gameplay playback position must remain frozen during choices")
+	check(music.get_playback_position() > before, "gameplay music must continue during choices")
 	audio.begin(music)
 	check(audio.session_count == 1, "a second player or queued level must not restart the musical session")
 	check(audio._voices.Sting.bus == &"Music" and audio._voices.Navigate.bus == &"Sounds", "musical and UI streams must use independent buses")
@@ -41,11 +42,14 @@ func run() -> void:
 	globals.setSound(true)
 	check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")) and not AudioServer.is_bus_mute(AudioServer.get_bus_index("Sounds")), "independent mute settings must remain honored")
 	audio.finish()
-	check(not music.stream_paused and music.playing and music.get_playback_position() >= before - 0.1, "null selection streams must resume the same gameplay player without rewinding")
+	check(music.process_mode == Node.PROCESS_MODE_ALWAYS and not music.stream_paused and music.playing, "music must stay active through the selection closing animation")
+	paused = false
+	await create_timer(0.02, true, true, true).timeout
+	check(music.process_mode == original_process_mode and not music.stream_paused and music.playing and music.get_playback_position() > before, "closing choices must restore the music player mode without rewinding")
 	globals.setMusic(true)
 	audio.begin(music)
 	audio.finish(false)
-	check(music.stream_paused, "navigation cancellation must not resume a retiring gameplay player")
+	check(music.process_mode == original_process_mode and not music.stream_paused and music.playing, "navigation cancellation must restore the gameplay music mode")
 	var loop = load("res://assets/audio/music/loader.ogg")
 	var original_loop: bool = loop.loop
 	audio.loop_stream = loop
