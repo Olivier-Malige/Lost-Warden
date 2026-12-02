@@ -1,12 +1,18 @@
 # Release Notes Alpha 10
 
 Version: 0.10.0  
-Date: 2026-11-30  
+Date: 2026-12-02  
 Engine: Godot 4.7.2 stable
 
 ## New Features
 
-- None. This is a bug-fix update.
+- Continuous survival runs with seeded encounters, a survival timer, an elimination counter and survival-time records.
+- XP orbs, levels and paused upgrade choices replace direct power-up drops; co-op shares XP with personal choices.
+- Three offensive and three utility family slots per pilot, with nine offensive families: side shots, critical hits, energy chains, micro-missiles, escort drones, orbiting satellites, impact explosions, guard blades and ricochet shards.
+- New utilities: XP attraction, plasma reserve, plasma recovery, piercing beam, Reflector Sphere, Reactive Armor and Retaliation Pulse.
+- The Dread Ark, a two-phase boss with destructible cannons, hunter drone launches and a sustained beam, returning every five minutes of combat.
+- Six new enemy families: dive hunter, bomber, sniper, rear stalker, bastion and assault commander, plus hunter drones and elite variants.
+- Escalating side-pincer, ambush, debris, elite-hunt and crossfire encounters after the first boss victory.
 
 ## Bug Fixes
 
@@ -17,10 +23,11 @@ Engine: Godot 4.7.2 stable
 
 ## Compatibility
 
-- Existing saves remain compatible.
+- Score, wave and survival records from earlier versions are reset, because wave-based runs are not comparable with survival builds. Audio, display and controller settings are kept.
 
 ## Validation
 
+- `test_wave_progression.gd`: 641 checks, 0 failures, including the legacy record reset.
 - `test_encounter_spawning.gd`: 6,537 checks, 0 failures.
 - `test_selection_presentation.gd`: 9 checks, 0 failures.
 - `test_phase_four_survival.gd`: 13,604 checks, 0 failures.
