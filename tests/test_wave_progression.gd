@@ -103,24 +103,29 @@ func _check_legacy_save() -> void:
 	var defaults: Dictionary = _globals.saveData.duplicate(true)
 	defaults.solo.bestTime = 0
 	defaults.coop.bestTime = 0
-	var legacy := {"solo": {"hiscore": 12345, "bestWave": 18}, "coop": {"hiscore": 54321, "bestWave": 25}, "config": {"music": false}}
-	var file := FileAccess.open("user://legacy_survival_records.json", FileAccess.WRITE)
-	file.store_string(JSON.stringify(legacy))
-	file.close()
-	var loaded: Dictionary = service.load_data(defaults, "user://legacy_survival_records.json")
-	for mode in ["solo", "coop"]:
-		_check(loaded[mode].bestTime == 0, "legacy saves receive a zero survival record without guessing from waves")
-		_check(loaded[mode].hiscore == legacy[mode].hiscore and loaded[mode].bestWave == legacy[mode].bestWave, "legacy scores and wave records survive loading")
-	_check(not loaded.config.music, "adding survival records preserves saved preferences")
-	_globals.saveData = loaded
+	for legacy in [
+		{"solo": {"hiscore": 12345, "bestWave": 18}, "coop": {"hiscore": 54321, "bestWave": 25}, "config": {"music": false}},
+		{"_schema_version": 1, "solo": {"hiscore": 12345, "bestWave": 18}, "coop": {"hiscore": 54321, "bestWave": 25}, "config": {"music": false}},
+	]:
+		var file := FileAccess.open("user://legacy_survival_records.json", FileAccess.WRITE)
+		file.store_string(JSON.stringify(legacy))
+		file.close()
+		var loaded: Dictionary = service.load_data(defaults, "user://legacy_survival_records.json")
+		for mode in ["solo", "coop"]:
+			_check(loaded[mode].hiscore == 0 and loaded[mode].bestWave == 0 and loaded[mode].bestTime == 0, "pre-survival saves reset their score and wave records")
+		_check(not loaded.config.music, "resetting legacy records preserves saved preferences")
+		_check(loaded[service.SCHEMA_KEY] == service.SCHEMA_VERSION, "migrated saves adopt the current schema")
+	_globals.saveData = service.load_data(defaults, "user://legacy_survival_records.json")
+	_globals.saveData.solo.hiscore = 12345
+	_globals.saveData.coop = {"hiscore": 54321, "bestWave": 25, "bestTime": 0}
 	_globals.coop = false
 	_globals.survival_time = 332.8
 	_globals.score = 500
 	_globals.update_Data()
 	var reloaded: Dictionary = service.load_data(defaults)
 	_check(reloaded.solo.bestTime == 332 and reloaded.coop.bestTime == 0, "new solo survival records survive a save/load round trip without affecting co-op")
-	_check(reloaded.solo.hiscore == 12345 and reloaded.coop.hiscore == 54321, "survival-only saves retain both existing scores")
-	_check(reloaded.solo.bestWave == 18 and reloaded.coop.bestWave == 25, "save round trips preserve both legacy wave records")
+	_check(reloaded.solo.hiscore == 12345 and reloaded.coop.hiscore == 54321, "current-schema saves retain both scores")
+	_check(reloaded.coop.bestWave == 25 and not reloaded.config.music, "current-schema saves keep wave records and preferences")
 	_globals.reset_run(42)
 	_check(is_zero_approx(_globals.survival_time) and _globals.saveData.solo.bestTime == 332, "new runs reset current survival without resetting records")
 

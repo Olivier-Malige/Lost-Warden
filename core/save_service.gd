@@ -4,7 +4,9 @@ extends RefCounted
 const PATH := "user://data.json"
 const TEMP_PATH := "user://data.json.tmp"
 const SCHEMA_KEY := "_schema_version"
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
+# Alpha 10 replaced wave runs with survival builds, so older records are not comparable.
+const PRESERVED_ON_SCHEMA_UPGRADE := ["config"]
 
 static func load_data(default_data: Dictionary, path := PATH, temp_path := TEMP_PATH) -> Dictionary:
 	var defaults := default_data.duplicate(true)
@@ -18,7 +20,17 @@ static func load_data(default_data: Dictionary, path := PATH, temp_path := TEMP_
 		return defaults
 	var parsed: Variant = JSON.parse_string(f.get_as_text())
 	if parsed is Dictionary:
-		return _merge(defaults, parsed)
+		var stored: Dictionary = parsed
+		var version: Variant = stored.get(SCHEMA_KEY, 0)
+		if not (version is int or version is float) or int(version) < SCHEMA_VERSION:
+			var kept := {}
+			for key in PRESERVED_ON_SCHEMA_UPGRADE:
+				if stored.has(key):
+					kept[key] = stored[key]
+			stored = kept
+		var merged := _merge(defaults, stored)
+		merged[SCHEMA_KEY] = SCHEMA_VERSION
+		return merged
 	push_warning("Save data is invalid; defaults will be used.")
 	return defaults
 
