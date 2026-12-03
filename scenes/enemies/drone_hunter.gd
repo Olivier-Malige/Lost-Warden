@@ -3,7 +3,7 @@ extends Enemy
 const CHASE := preload("res://data/enemies/movement/boss_drone_chase.tres")
 const ELITE_TEXTURE := preload("res://assets/sprites/enemies/animation_rework/razor_wing_hunter_elite_sheet.png")
 
-@onready var _reactors: Array[GPUParticles2D] = [$droneReactorParticles, $droneReactorParticles2]
+@onready var _reactors: Array[CPUParticles2D] = [$droneReactorParticles, $droneReactorParticles2]
 @onready var _reactor_offsets: Array[Vector2] = [_reactors[0].position, _reactors[1].position]
 
 func _ready() -> void:

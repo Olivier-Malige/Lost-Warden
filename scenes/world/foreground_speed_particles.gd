@@ -1,4 +1,4 @@
-extends GPUParticles2D
+extends CPUParticles2D
 
 const MIN_SPEED_SCALE := 0.8
 const MAX_SPEED_SCALE := 1.25
