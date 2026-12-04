@@ -90,4 +90,5 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`.
 - License is MIT ([LICENSE.txt](LICENSE.txt)). Do not relicense. Keep the copyright year range current when doing substantial work
 - The Godot AI MCP addon is local and ignored (`addons/godot_ai/`, updater `addons/.godot_ai_update/`). Keep its `_mcp_game_helper` autoload and editor plugin activation in the ignored root `override.cfg`, not `project.godot`.
 - Do not squash or merge this work to `master` until the maintainer says so
+- When the maintainer asks to merge a feature branch into `master`, squash it into one Conventional Commit for the feature. An independent fix made on the branch (for example `fix(web): ...`) stays its own commit, placed before the squashed one. Check that `master` ends up with the same tree as the branch, then push only when asked
 - Do not commit unless asked. Never force-push `master`
