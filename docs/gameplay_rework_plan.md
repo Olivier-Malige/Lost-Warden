@@ -28,7 +28,7 @@ The split is implemented locally. [Validation](../aidd_docs/tasks/2026_10/2026_1
 | 4 — Enemies and density | Six combat roles, multidirectional entries, obstacle passages and escalating endless survival | Implemented for playtest; solo/co-op gameplay and XP pacing acceptance pending |
 | 5 — Combat effects | Impacts, explosions, collections and upgrade feedback | Planned |
 | 6 — Final balance | Complete solo/co-op runs, performance and regression checks | Planned; includes deferred co-op gameplay acceptance after power-up and balance rework |
-| T — Player telemetry | Anonymous PostHog events for runs, builds, deaths and abandons on web, Linux and Windows | In progress on branch `feat/telemetry`; T1 verified on desktop, local web and itch.io (desktop exports pending); T2-T4 events implemented and verified headless, T5 notice drafted; T6 PostHog dashboard built; feeds Phase 6 balance |
+| T — Player telemetry | Anonymous PostHog events for runs, builds, deaths and abandons on web, Linux and Windows | Complete (2026-12-04); release events confirmed in PostHog and the itch.io notice is published; feeds Phase 6 balance |
 
 ## Phase 2 — Continuous survival foundation
 
@@ -102,7 +102,7 @@ The Phase 4 headless suite exercises deferred spawning, seed reproducibility and
 
 A parallel track that measures real play to guide Phase 6 balance. The [telemetry plan](telemetry_plan.md) defines the tool (PostHog with the experimental posthog-godot SDK, with a plain HTTP fallback), the readable event catalog, privacy rules, dashboards and steps T1-T6. A single `Telemetry` autoload listens to `Events`; gameplay code never calls the analytics SDK. Gameplay changes are limited to the `player_damaged` and `salvage_recovered` signals and a damage `source` passed along hit calls. Telemetry stays anonymous, is always on in release builds (no in-game toggle), uses the PostHog EU host, and is off in debug and editor runs. The project API key lives in a git-ignored file.
 
-Work happens on `feat/telemetry`. T1 validates the SDK on itch.io web, Linux and Windows before any event design is coded. Maintainer decisions (2026-12-03) are recorded in the telemetry plan.
+Closed on 2026-12-04: the maintainer confirms release telemetry arrives in PostHog and the itch.io notice is published. Maintainer decisions (2026-12-03) are recorded in the telemetry plan.
 
 ## Delivery rules
 
