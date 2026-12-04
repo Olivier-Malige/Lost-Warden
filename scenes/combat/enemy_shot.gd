@@ -76,9 +76,9 @@ func _on_shot_area_entered(area: Area2D) -> void:
 		if trowbackByShield or PlayerDefenses.intercept_in_world(self):
 			return
 		if area.get("vitals") != null:
-			area.vitals.hit(damage)
+			area.vitals.hit(damage, false, false, PlayerVitals.source_of(self))
 		elif area.has_method("_hit_something"):
-			area._hit_something(damage)
+			area._hit_something(damage, PlayerVitals.source_of(self))
 		ProjectilePool.despawn(self)
 	elif area.is_in_group("asteroid"):
 		_hit_area(area)

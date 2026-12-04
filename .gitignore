@@ -15,6 +15,9 @@
 # GDSkills agent vision scratch (do not commit)
 .gdskills/
 
+# PostHog project key (exported with builds, never committed)
+/data/telemetry/posthog_key.cfg
+
 # Local Godot AI MCP installation and activation
 /addons/godot_ai/
 /addons/.godot_ai_update/

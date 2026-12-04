@@ -94,6 +94,7 @@ func _advance_selection() -> void:
 		if hands[id].offers.is_empty():
 			global.add_score(hands[id].fallback_score)
 			Events.upgrade_feedback_requested.emit(String(id), "SALVAGE RECOVERED", false)
+			Events.salvage_recovered.emit(id)
 		else:
 			offers[id] = hands[id].offers
 			display[id] = {"build": participants[id].build, "offers": hands[id].offers}

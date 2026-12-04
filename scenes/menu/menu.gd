@@ -149,7 +149,7 @@ func _on_Exit_button_down() -> void:
 		get_window().mode = Window.MODE_WINDOWED
 		global.save_Data()
 		return
-	get_tree().quit()
+	Events.quit_requested.emit()
 
 
 func _on_Resume_button_down() -> void:

@@ -248,12 +248,12 @@ func play_shot_recoil(amount := 1.0, duration := 0.07) -> void:
 	_recoil_tween = create_tween()
 	_recoil_tween.tween_property(ship_sprite, "position", _ship_rest_position, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-func _hit_something(dmg := 1) -> void:
-	defenses.take_hit(dmg)
+func _hit_something(dmg := 1, source: StringName = &"") -> void:
+	defenses.take_hit(dmg, false, false, source)
 
 # Continuous hazards enforce their own cadence instead of the ordinary hit grace period.
 func _hit_by_beam() -> void:
-	defenses.take_hit(1, true)
+	defenses.take_hit(1, true, false, &"dread_ark_beam")
 
 func _on_touchedReset_timeout() -> void:
 	malusSpeed = 0

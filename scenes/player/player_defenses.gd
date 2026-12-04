@@ -140,14 +140,14 @@ static func intercept_in_world(shot: Shot) -> bool:
 		if pilot.defenses.intercept_projectile(shot): return true
 	return false
 
-func take_hit(damage: int = 1, continuous := false, body_contact := false) -> bool:
+func take_hit(damage: int = 1, continuous := false, body_contact := false, source: StringName = &"") -> bool:
 	if not alive() or get_tree().paused or damage <= 0: return false
 	if active() and body_contact: _consume_charge(charges)
 	if pulse_protection_left > 0.0: return false
 	if active() and not continuous:
 		_consume_charge()
 		return false
-	return player.vitals.hit(damage, continuous, body_contact)
+	return player.vitals.hit(damage, continuous, body_contact, source)
 
 func _consume_charge(amount := 1) -> void:
 	if not active(): return
@@ -210,7 +210,7 @@ func contact_body(target: Area2D) -> void:
 	if target.is_in_group(&"mounted_turret") or target.get("destroyed") == true or target.is_queued_for_deletion() or not target.is_visible_in_tree(): return
 	if CombatTargeting.damage_group(target).get("destroyed") == true: return
 	if active(): _consume_charge(charges)
-	player.vitals.hit(1, false, true)
+	player.vitals.hit(1, false, true, PlayerVitals.source_of(CombatTargeting.damage_group(target)))
 
 func _body_contacts() -> void:
 	if not alive() or player.collision_shape.disabled or player.collision_mask & (Layers.ENEMY | Layers.ASTEROID) == 0: return

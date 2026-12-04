@@ -116,7 +116,7 @@ func _execute() -> void:
 				if player is Player:
 					for bomb in _bombs:
 						if player.global_position.distance_to(_bomb_world_position(bomb)) <= 36.0:
-							player.vitals.hit(1)
+							player.vitals.hit(1, false, false, PlayerVitals.source_of(self))
 							break
 			_left = 0.18
 		Role.SNIPER:

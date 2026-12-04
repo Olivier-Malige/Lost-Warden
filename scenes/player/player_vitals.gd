@@ -13,7 +13,11 @@ func repair_hull(amount: int) -> bool:
 	player.update_energy()
 	return true
 
-func hit(_dmg := 1, continuous_damage := false, body_contact := false) -> bool:
+# Names a damage source after its scene file (tie_shot, asteroid, bomber) so telemetry can tell what hurts players.
+static func source_of(node: Node) -> StringName:
+	return StringName(node.scene_file_path.get_file().get_basename() if not node.scene_file_path.is_empty() else String(node.name))
+
+func hit(_dmg := 1, continuous_damage := false, body_contact := false, source: StringName = &"") -> bool:
 	if _dmg <= 0 or player.get_tree().paused or player.state >= Player.State.DYING or (player.touched and not continuous_damage):
 		return false
 	if player.defenses.absorb_hull_hit(body_contact):
@@ -46,4 +50,5 @@ func hit(_dmg := 1, continuous_damage := false, body_contact := false) -> bool:
 		player.collision_shape.set_deferred("disabled", true)
 		player.set_deferred("monitoring", false)
 		player.set_deferred("monitorable", false)
+	Events.player_damaged.emit(StringName(player.id_Player), source, player.energy, body_contact)
 	return true

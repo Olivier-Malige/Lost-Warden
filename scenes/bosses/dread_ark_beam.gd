@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 					if player.has_method("_hit_by_beam"):
 						player._hit_by_beam()
 					else:
-						player._hit_something(1)
+						player._hit_something(1, &"dread_ark_beam")
 				break
 
 func _length() -> float:

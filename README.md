@@ -14,6 +14,22 @@
 
 See [AGENTS.md](AGENTS.md) for layout, naming, and coding conventions.
 
+### Telemetry key (optional)
+
+The game sends anonymous play analytics to PostHog (EU) only when a project key is present. Without it, telemetry stays off and nothing is sent or queued.
+
+1. In PostHog, copy the **Project API key** (Settings → Project → General). It starts with `phc_`. Never use a personal API key.
+2. Create `data/telemetry/posthog_key.cfg`:
+
+   ```ini
+   [posthog]
+   api_key="phc_..."
+   ```
+
+3. Make a **release** export: only release builds send events. Editor runs and debug exports print each event as a `[telemetry] ...` line in the output and send nothing, so playtests never pollute player data.
+
+The file is git-ignored and never committed. Export presets include it explicitly, so builds made from a machine that has it ship with telemetry; builds made without it ship with telemetry off. See [docs/telemetry_plan.md](docs/telemetry_plan.md).
+
 ## Structure
 
 ```
@@ -43,6 +59,8 @@ Scripts sit next to their scenes. Resource scripts (`class_name` + `.tres`) live
 |------|--------|
 | `global` | `core/global.gd` — score, wave, config, save |
 | `Events` | `core/events.gd` — event bus |
+| `PostHog` | `addons/posthog/posthog.gd` — PostHog SDK (third-party) |
+| `Telemetry` | `core/telemetry.gd` — anonymous play analytics, only caller of `PostHog` |
 
 JSON save via `core/save_service.gd` (`user://data.json`).
 
