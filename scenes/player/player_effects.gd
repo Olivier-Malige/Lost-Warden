@@ -4,15 +4,14 @@ extends Node
 const BLUE_CHARGE_PALETTE := preload("res://scenes/player/beam/charge_blue_palette.gdshader")
 
 @export var config: PlayerEffectsConfig
-@export var player_two_core_ramp: GradientTexture1D
-@export var player_two_ember_ramp: GradientTexture1D
+@export var player_two_core_ramp: Gradient
+@export var player_two_ember_ramp: Gradient
 @export_node_path("Node2D") var reactor_path: NodePath
-@export_node_path("GPUParticles2D") var charge_particles_path: NodePath
+@export_node_path("CPUParticles2D") var charge_particles_path: NodePath
 
 var _reactor: Node2D
-var _reactor_particles: Array[GPUParticles2D] = []
-var _charge_particles: GPUParticles2D
-var _charge_material: ParticleProcessMaterial
+var _reactor_particles: Array[CPUParticles2D] = []
+var _charge_particles: CPUParticles2D
 var _reactor_amount_ratio := 0.0
 var _reactor_speed_scale := 0.0
 var _reactor_length_scale := 1.0
@@ -27,16 +26,14 @@ func setup(charge_texture: Texture2D, use_player_two_palette: bool) -> void:
 	_reactor_particles.clear()
 	if _reactor:
 		for child in _reactor.get_children():
-			if child is GPUParticles2D:
+			if child is CPUParticles2D:
 				_reactor_particles.append(child)
-	_charge_particles = get_node_or_null(charge_particles_path) as GPUParticles2D
-	if _reactor_particles.is_empty() or _charge_particles == null or not _charge_particles.process_material is ParticleProcessMaterial:
-		push_error("PlayerEffects particle paths must reference GPUParticles2D nodes.")
+	_charge_particles = get_node_or_null(charge_particles_path) as CPUParticles2D
+	if _reactor_particles.is_empty() or _charge_particles == null:
+		push_error("PlayerEffects particle paths must reference CPUParticles2D nodes.")
 		return
 	if use_player_two_palette:
 		_apply_player_two_reactor_palette()
-	_charge_material = _charge_particles.process_material.duplicate() as ParticleProcessMaterial
-	_charge_particles.process_material = _charge_material
 	_configured = true
 	_charge_particles.texture = charge_texture
 	if use_player_two_palette:
@@ -51,7 +48,7 @@ func setup(charge_texture: Texture2D, use_player_two_palette: bool) -> void:
 	_reactor.scale = Vector2(1.0, _reactor_length_scale)
 	_reactor.modulate.a = _reactor_brightness
 	for particles in _reactor_particles:
-		particles.amount_ratio = _reactor_amount_ratio
+		_set_density(particles, _reactor_amount_ratio)
 		particles.speed_scale = _reactor_speed_scale
 		particles.visible = true
 		particles.emitting = true
@@ -61,11 +58,7 @@ func _apply_player_two_reactor_palette() -> void:
 		push_error("PlayerEffects requires both player-two reactor gradients.")
 		return
 	for particles in _reactor_particles:
-		if not particles.process_material is ParticleProcessMaterial:
-			continue
-		var material := particles.process_material.duplicate() as ParticleProcessMaterial
-		material.color_ramp = player_two_core_ramp if particles.name == &"CoreParticles" else player_two_ember_ramp
-		particles.process_material = material
+		particles.color_ramp = player_two_core_ramp if particles.name == &"CoreParticles" else player_two_ember_ramp
 
 func update_reactor(vertical_motion: float, delta: float) -> void:
 	if not _configured:
@@ -88,7 +81,7 @@ func update_reactor(vertical_motion: float, delta: float) -> void:
 	_reactor.scale = Vector2(1.0, _reactor_length_scale)
 	_reactor.modulate.a = _reactor_brightness
 	for particles in _reactor_particles:
-		particles.amount_ratio = _reactor_amount_ratio
+		_set_density(particles, _reactor_amount_ratio)
 		particles.speed_scale = _reactor_speed_scale
 
 func create_reactor_copy() -> Node2D:
@@ -96,7 +89,7 @@ func create_reactor_copy() -> Node2D:
 		return null
 	var reactor := _reactor.duplicate() as Node2D
 	for particles in reactor.get_children():
-		if particles is GPUParticles2D:
+		if particles is CPUParticles2D:
 			particles.amount = maxi(4, roundi(particles.amount * 0.4))
 	return reactor
 
@@ -106,8 +99,8 @@ func sync_reactor_copy(reactor: Node2D) -> void:
 	reactor.scale = Vector2(1.0, _reactor_length_scale)
 	reactor.modulate.a = _reactor_brightness
 	for particles in reactor.get_children():
-		if particles is GPUParticles2D:
-			particles.amount_ratio = _reactor_amount_ratio
+		if particles is CPUParticles2D:
+			_set_density(particles, _reactor_amount_ratio)
 			particles.speed_scale = _reactor_speed_scale
 
 func update_plasma_reserve(charge_ratio: float) -> void:
@@ -119,12 +112,16 @@ func update_plasma_reserve(charge_ratio: float) -> void:
 		return
 	_charge_particles.visible = true
 	_charge_particles.emitting = true
-	_charge_particles.amount_ratio = lerpf(config.minimum_amount_ratio, config.maximum_amount_ratio, intensity)
+	_set_density(_charge_particles, lerpf(config.minimum_amount_ratio, config.maximum_amount_ratio, intensity))
 	_charge_particles.speed_scale = lerpf(config.minimum_speed_scale, config.maximum_speed_scale, intensity)
-	_charge_material.emission_sphere_radius = lerpf(config.minimum_emission_radius, config.maximum_emission_radius, intensity)
+	_charge_particles.emission_sphere_radius = lerpf(config.minimum_emission_radius, config.maximum_emission_radius, intensity)
 	var particle_scale := lerpf(config.minimum_particle_scale, config.maximum_particle_scale, intensity)
-	_charge_material.scale_min = particle_scale
-	_charge_material.scale_max = particle_scale
+	_charge_particles.scale_amount_min = particle_scale
+	_charge_particles.scale_amount_max = particle_scale
+
+# CPUParticles2D has no amount_ratio and restarts when amount changes, so density is approximated by fading the emitter.
+static func _set_density(particles: CPUParticles2D, ratio: float) -> void:
+	particles.self_modulate.a = ratio
 
 func hide_charge() -> void:
 	if _charge_particles:

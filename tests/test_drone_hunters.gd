@@ -72,7 +72,7 @@ func _test_heading(hunter: Variant) -> void:
 		_check(Vector2.DOWN.rotated(sprite.rotation).is_equal_approx(velocity.normalized()), "the hunter nose follows its actual velocity in both turn directions")
 		_check(hunter.rotation == 0.0 and collider.global_transform == collision_transform, "visual turning preserves the collision footprint and movement axes")
 		for index in 2:
-			var reactor := hunter.get_node("droneReactorParticles" + ("2" if index == 1 else "")) as GPUParticles2D
+			var reactor := hunter.get_node("droneReactorParticles" + ("2" if index == 1 else "")) as CPUParticles2D
 			var offset := Vector2(4 if index == 1 else -4, -10)
 			_check(reactor.position.is_equal_approx(offset.rotated(sprite.rotation)) and is_equal_approx(reactor.rotation, PI + sprite.rotation), "reactor positions and exhaust direction follow the hull")
 		_check(hunter.get_node("anim").current_animation == "start", "heading does not mix fixed banking poses with rotation")
