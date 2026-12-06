@@ -11,6 +11,9 @@ var _build_controls := {}
 var _defense_controls := {}
 var _level_label: Label
 var _xp_bar: ProgressBar
+var _xp_fill: NinePatchRect
+var _shown_level := 0
+var _level_tween: Tween
 const FONT := preload("res://assets/fonts/slkscr.ttf")
 const ART := preload("res://assets/sprites/ui/phase_3_upgrade_ui.png")
 const MINI_ICONS := preload("res://assets/sprites/ui/upgrade_miniatures.png")
@@ -202,17 +205,65 @@ func _on_progression_changed(snapshot: Dictionary) -> void:
 		_xp_bar.custom_minimum_size = Vector2(84, 5)
 		_xp_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_xp_bar.show_percentage = false
-		for state in ["background", "fill"]:
-			var style := StyleBoxTexture.new()
-			style.texture = ART
-			style.region_rect = Rect2(0 if state == "background" else 8, 48, 8, 4)
-			style.texture_margin_left = 2
-			style.texture_margin_right = 2
-			_xp_bar.add_theme_stylebox_override(state, style)
+		var style := StyleBoxTexture.new()
+		style.texture = ART
+		style.region_rect = Rect2(0, 48, 8, 4)
+		style.texture_margin_left = 2
+		style.texture_margin_right = 2
+		_xp_bar.add_theme_stylebox_override("background", style)
+		# The colored fill is its own node so it can zoom on XP gain without moving the empty track.
+		_xp_bar.add_theme_stylebox_override("fill", StyleBoxEmpty.new())
+		_xp_fill = NinePatchRect.new()
+		_xp_fill.name = "Fill"
+		_xp_fill.texture = ART
+		_xp_fill.region_rect = Rect2(8, 48, 8, 4)
+		_xp_fill.patch_margin_left = 2
+		_xp_fill.patch_margin_right = 2
+		_xp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_xp_bar.add_child(_xp_fill)
+		_xp_bar.resized.connect(_sync_xp_fill)
 		holder.add_child(_xp_bar)
-	_level_label.text = "LEVEL %d" % snapshot.level
+	var level := int(snapshot.level)
+	var leveled := _shown_level > 0 and level > _shown_level
+	var gained: bool = not leveled and snapshot.xp > _xp_bar.value
+	_shown_level = level
+	_level_label.text = "LEVEL %d" % level
 	_xp_bar.max_value = snapshot.next_threshold
 	_xp_bar.value = snapshot.xp
+	_sync_xp_fill()
+	if leveled:
+		_play_level_up()
+	elif gained and (_level_tween == null or not _level_tween.is_running()):
+		_xp_fill.scale = Vector2(1.06, 1.75)
+		_xp_fill.self_modulate = Color(1.7, 1.7, 1.7)
+		_level_tween = _ui_tween().set_parallel()
+		_level_tween.tween_property(_xp_fill, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_level_tween.tween_property(_xp_fill, "self_modulate", Color.WHITE, 0.18)
+
+# Matches ProgressBar's own fill width (minimum patch width plus the filled share of the rest), centered for the zoom.
+func _sync_xp_fill() -> void:
+	var filled := roundf(_xp_bar.ratio * (_xp_bar.size.x - 4.0))
+	_xp_fill.visible = filled > 0.0
+	_xp_fill.size = Vector2(filled + 4.0, _xp_bar.size.y)
+	_xp_fill.pivot_offset = _xp_fill.size * 0.5
+
+# The bar burns white and the label pops in gold; tweens keep running while the upgrade screen pauses the game.
+func _play_level_up() -> void:
+	if _level_tween:
+		_level_tween.kill()
+	_xp_fill.scale = Vector2.ONE
+	_xp_fill.self_modulate = Color.WHITE
+	_level_label.pivot_offset = _level_label.size * 0.5
+	_level_label.scale = Vector2.ONE * 1.4
+	_level_label.add_theme_color_override("font_color", Color("ffd35a"))
+	_xp_bar.modulate = Color(3.0, 3.0, 3.0)
+	_level_tween = _ui_tween().set_parallel()
+	_level_tween.tween_property(_level_label, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_level_tween.tween_property(_xp_bar, "modulate", Color.WHITE, 0.45)
+	_level_tween.chain().tween_callback(_level_label.add_theme_color_override.bind("font_color", Color("f3ebdd")))
+
+func _ui_tween() -> Tween:
+	return create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 
 func _text(value: String, font_size: int) -> Label:
 	var label := Label.new()

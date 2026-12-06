@@ -56,7 +56,7 @@ func run() -> void:
 	var p2: Variant = players[0]
 	var orb: Variant = spawn(4, p1.global_position)
 	var large_glow_scale: Vector2 = orb.get_node("XpGlow").scale
-	check(orb.get_node("XpGlow").material.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD, "XP halos must use additive light without changing collection geometry")
+	check(orb.get_node("XpGlow").material.shader == preload("res://scenes/progression/xp_orb_halo.gdshader"), "XP halos must use the additive pixel halo shader without changing collection geometry")
 	orb.area_entered.connect(func(_area): callbacks += 1)
 	for frame in 4: await physics_frame
 	await process_frame
@@ -68,9 +68,10 @@ func run() -> void:
 	check(pool.collected == 4 and pool.lost == 0, "parked exits and repeated release must not spend XP twice")
 	var reused: Variant = spawn(1, Vector2(220, 300))
 	check(reused == orb and not reused.collected and reused.target == null and reused.value == 1, "pool reuse must clear collection and target state")
-	check(reused.get_node("XpGlow").scale.x < large_glow_scale.x and is_equal_approx(reused.get_node("XpGlow").modulate.a, 0.8), "recycled low-value orbs must restore their smaller halo and initial pulse")
+	check(reused.get_node("XpGlow").scale.x < large_glow_scale.x and reused.get_node("XpGlow").get_instance_shader_parameter(&"size_px") == 20.0 and not reused._trail.visible and reused._trail.get_point_count() == 0, "recycled low-value orbs must restore their smaller halo and an empty, hidden trail")
 	reused._physics_process(0.001)
 	check(reused.target.get_ref() == p1, "equal distance must choose P1 even if registration order is reversed")
+	check(reused._trail.visible, "an attracted orb must show its magnet trail")
 	p2.global_position = reused.global_position + Vector2(1, 0)
 	reused._physics_process(0.001)
 	check(reused.target.get_ref() == p1, "a nearer second player must not steal a retained homing target")
@@ -81,7 +82,7 @@ func run() -> void:
 	p2.state = p2.State.DYING
 	var falling: Variant = spawn(2, Vector2(300, 100))
 	falling._physics_process(0.1)
-	check(falling.get_node("XpGlow").modulate.a > 0.8, "active orb halos must pulse while the orb falls")
+	check(falling.get_node("XpGlow").visible and not falling._trail.visible, "falling orbs keep their halo and only show a trail while attracted")
 	check(is_equal_approx(falling.position.y, 106), "unattracted orbs must fall at sixty native pixels per second")
 	falling.global_position.y = root.get_visible_rect().size.y + 30.0
 	falling._physics_process(0.01)

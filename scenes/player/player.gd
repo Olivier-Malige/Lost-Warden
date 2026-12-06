@@ -97,6 +97,7 @@ func _setup_player() -> void:
 	add_to_group("player")
 	_configure_collision()
 	Events.plasma_collected.connect(add_beam_charge)
+	Events.upgrade_choice_applied.connect(_on_upgrade_choice_applied)
 	_emit_upgrade_state()
 	update_beam_charge()
 
@@ -245,6 +246,25 @@ func _update_effects(motion: Vector2, delta: float) -> void:
 
 func team_color() -> Color:
 	return TEAM_COLORS[1 if set_Player_2 else 0]
+
+# Gold sparks rise from the ship that took the upgrade, so each co-op player sees whose build changed.
+func _on_upgrade_choice_applied(_selection_id: int, player_id: StringName) -> void:
+	if player_id != StringName(id_Player) or state >= State.DYING:
+		return
+	var sparks := PixelBurst.spawn(self, global_position, PackedColorArray([PixelBurst.IVORY, Color("ffd35a"), Color("ff9d32")]), 18, 70.0, 0.6)
+	if sparks == null:
+		return
+	# Local coordinates keep the column on the ship while it moves.
+	sparks.local_coords = true
+	sparks.position = Vector2(0, 4)
+	sparks.direction = Vector2.UP
+	sparks.spread = 10.0
+	sparks.gravity = Vector2(0, -90)
+	sparks.damping_min = 0.0
+	sparks.damping_max = 0.0
+	sparks.explosiveness = 0.5
+	sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	sparks.emission_rect_extents = Vector2(9, 3)
 
 # Solid white silhouette, shared with enemies, so a hull hit reads at a glance.
 func play_hit_flash() -> void:
