@@ -30,6 +30,7 @@ const OPTION_NODES := {
 var config = global.saveData.config
 var _first_option: Button
 var _menu_mode: int = MENU_START
+var _entrance: Tween
 
 
 func _input(event: InputEvent) -> void:
@@ -75,6 +76,27 @@ func _show_options(enabled: Array[int]) -> void:
 	show()
 	_first_option = first
 	call_deferred("_enable_visible_options")
+	$Center/Panel.modulate.a = 0.0
+	call_deferred("_play_entrance")
+
+
+# Each menu page grows in from its center while its buttons fade in one after another.
+# Deferred so the panel has its final size before the pivot is taken.
+func _play_entrance() -> void:
+	if _entrance:
+		_entrance.kill()
+	var panel: Control = $Center/Panel
+	panel.pivot_offset = panel.size * 0.5
+	panel.scale = Vector2(0.94, 0.94)
+	_entrance = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel()
+	_entrance.tween_property(panel, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_entrance.tween_property(panel, "modulate:a", 1.0, 0.12)
+	var delay := 0.06
+	for button in get_node(BUTTON_GROUP).get_children():
+		if button is Control and button.visible:
+			button.modulate.a = 0.0
+			_entrance.tween_property(button, "modulate:a", 1.0, 0.12).set_delay(delay)
+			delay += 0.04
 
 
 func _enable_visible_options() -> void:

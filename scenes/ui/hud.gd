@@ -28,6 +28,23 @@ func _ready() -> void:
 	Events.build_changed.connect(_on_build_changed)
 	Events.progression_changed.connect(_on_progression_changed)
 	Events.upgrade_feedback_requested.connect(_on_upgrade_feedback_requested)
+	add_child(BossBanner.new())
+	_play_entrance()
+
+# At run start the side columns slide in from the screen edges, then their rows fade in one after another.
+func _play_entrance() -> void:
+	for side in [[get_node_or_null("LeftColumn"), -1.0], [get_node_or_null("RightColumn"), 1.0]]:
+		var column: Control = side[0]
+		if column == null:
+			continue
+		UiMotion.enter(column, Vector2(side[1] * 40.0, 0.0), 0.1, 0.3)
+		var delay := 0.25
+		for row in column.get_children():
+			if not row is CanvasItem or not row.visible:
+				continue
+			row.modulate.a = 0.0
+			_ui_tween().tween_property(row, "modulate:a", 1.0, 0.15).set_delay(delay)
+			delay += 0.05
 
 func _on_eliminations_changed(count: int) -> void:
 	$LeftColumn/Eliminations.text = "ELIMINATIONS\n%d" % count

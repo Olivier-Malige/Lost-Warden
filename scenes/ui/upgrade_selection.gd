@@ -25,6 +25,8 @@ const INK := Color("101522")
 const WHITE := Color("f3ebdd")
 const GOLD := Color("ffd35a")
 const TEAM := [Color("ff5a4d"), Color("7ad9ff")]
+const CARD_OUTLINE_SHADER := preload("res://scenes/ui/upgrade_card_select.gdshader")
+const OUTLINE_MARGIN := 3.0
 const ICON_IDS: Array[StringName] = [
 	&"speed", &"damage", &"fire_rate", &"orb_magnet", &"side_shot", &"energy", &"shield", &"score",
 	&"piercing", &"critical_hits", &"micro_missiles", &"escort_drone", &"orbiting_satellites",
@@ -55,6 +57,7 @@ var _tweens: Array[Tween] = []
 var _title: Label
 var _progress: Label
 var _art: Texture2D
+var _card_outline: ShaderMaterial
 
 func _ready() -> void:
 	_dim = ColorRect.new()
@@ -129,8 +132,7 @@ func open(id: int, snapshots: Dictionary, progression: Dictionary, gameplay_musi
 			effect.tween_property(panel, "modulate:a", 1.0, 0.18)
 			var cards: Array = panel.get_meta("cards")
 			for card_index in cards.size():
-				cards[card_index].modulate.a = 0
-				effect.tween_property(cards[card_index], "modulate:a", 1.0, 0.18).set_delay(card_index * 0.04)
+				UiMotion.enter(cards[card_index], Vector2(0, 10), 0.06 + card_index * 0.05, 0.24)
 	else:
 		var transition := _tween().set_parallel(true)
 		for panel in old_panels:
@@ -195,6 +197,7 @@ func select_card(player_id: StringName, index: int) -> void:
 		return
 	cursors[player_id] = index
 	_refresh_panel(player_id)
+	UiMotion.pop(_panels[player_id].get_meta("cards")[index], 1.04)
 	audio.navigate()
 
 func confirm_choice(id: int, player_id: StringName, upgrade_id: StringName) -> bool:
@@ -295,6 +298,12 @@ func _build_panel(player_id: StringName, team: int, solo: bool) -> void:
 		_label(card, _effect_lines(offer), Rect2(12 if solo else 76, 149 if solo else 26, 166 if solo else 188, 38), 10)
 		cards.append(card)
 	panel.set_meta("cards", cards)
+	var outline := ColorRect.new()
+	outline.name = "SelectOutline"
+	outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outline.material = _outline_material()
+	panel.add_child(outline)
+	panel.set_meta("outline", outline)
 	var confirm := Button.new()
 	confirm.name = "Confirm"
 	confirm.text = "CONFIRM"
@@ -322,8 +331,27 @@ func _refresh_panel(player_id: StringName) -> void:
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			cards[index].add_theme_stylebox_override(state, style)
 		cards[index].disabled = ready_players[player_id]
+	if not cards.is_empty():
+		_place_outline(panel.get_meta("outline"), cards[cursors[player_id]], GOLD if ready_players[player_id] else TEAM[team])
 	panel.get_node("Confirm").text = "READY" if ready_players[player_id] else "CONFIRM"
 	panel.get_node("Confirm").disabled = ready_players[player_id]
+
+# One animated outline per panel follows the cursor; it sits just outside the card so it never covers card text.
+func _place_outline(outline: ColorRect, card: Control, color: Color) -> void:
+	if outline.get_parent() != card:
+		if outline.get_parent():
+			outline.get_parent().remove_child(outline)
+		card.add_child(outline)
+	outline.position = -Vector2.ONE * OUTLINE_MARGIN
+	outline.size = card.size + Vector2.ONE * OUTLINE_MARGIN * 2.0
+	outline.color = color
+	outline.set_instance_shader_parameter(&"size_px", outline.size)
+
+func _outline_material() -> ShaderMaterial:
+	if _card_outline == null:
+		_card_outline = ShaderMaterial.new()
+		_card_outline.shader = CARD_OUTLINE_SHADER
+	return _card_outline
 
 func _category_text(category: UpgradeDefinition.Category) -> String:
 	match category:
