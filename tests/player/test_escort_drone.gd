@@ -152,7 +152,7 @@ func movement_and_reactors() -> void:
 				for reactor in support._reactors:
 					check(is_equal_approx(reactor.scale.y, player.effects._reactor_length_scale) and is_equal_approx(reactor.modulate.a, player.effects._reactor_brightness), "escort exhaust length and brightness use the player's smoothed reactor state")
 					for particles in reactor.get_children():
-						check(is_equal_approx(particles.amount_ratio, player.effects._reactor_amount_ratio) and is_equal_approx(particles.speed_scale, player.effects._reactor_speed_scale), "forward, braking and idle emission match the existing player reactor response")
+						check(is_equal_approx(particles.self_modulate.a, player.effects._reactor_amount_ratio) and is_equal_approx(particles.speed_scale, player.effects._reactor_speed_scale), "forward, braking and idle emission match the existing player reactor response")
 		player._motion = Vector2.ZERO
 	enemy(&"dual_p1", Vector2(230, 210), 100)
 	enemy(&"dual_p2", Vector2(420, 210), 100)
