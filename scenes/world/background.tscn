@@ -54,6 +54,7 @@ motion_mirroring = Vector2(640, 450)
 _sections_unfolded = [ "Material", "Motion", "Transform3D", "Visibility", "Z" ]
 
 [node name="stars" type="Sprite2D" parent="b1" index="0"]
+light_mask = 5
 
 material = SubResource( "NearObjects" )
 z_index = 4
@@ -80,6 +81,7 @@ motion_mirroring = Vector2(640, 450)
 _sections_unfolded = [ "Material", "Motion", "Transform3D", "Visibility", "Z" ]
 
 [node name="stars2" type="Sprite2D" parent="b2" index="0"]
+light_mask = 5
 
 material = SubResource( "MidCloud" )
 z_index = 1
@@ -91,6 +93,7 @@ centered = false
 _sections_unfolded = [ "Animation", "Material", "Offset", "Region", "Transform3D", "Visibility", "Z" ]
 
 [node name="Incoming" type="Sprite2D" parent="b2" index="1"]
+light_mask = 5
 material = SubResource( "MidCloud" )
 z_index = 1
 z_as_relative = false
@@ -104,6 +107,7 @@ motion_offset = Vector2(0.5, 0.5)
 motion_mirroring = Vector2(640, 450)
 
 [node name="Planets" type="Sprite2D" parent="PlanetsLayer" index="0"]
+light_mask = 5
 material = SubResource( "MidPlanets" )
 z_index = 3
 z_as_relative = false
@@ -119,6 +123,7 @@ motion_mirroring = Vector2(640, 450)
 _sections_unfolded = [ "Material", "Motion", "Transform3D", "Visibility", "Z" ]
 
 [node name="stars" type="Sprite2D" parent="b3" index="0"]
+light_mask = 5
 
 material = SubResource("FarCloud")
 z_index = 0
@@ -130,6 +135,7 @@ centered = false
 _sections_unfolded = [ "Animation", "Material", "Offset", "Region", "Transform3D", "Visibility", "Z" ]
 
 [node name="Incoming" type="Sprite2D" parent="b3" index="1"]
+light_mask = 5
 material = SubResource("FarCloud")
 z_index = 0
 z_as_relative = false

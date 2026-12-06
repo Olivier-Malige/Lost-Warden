@@ -14,6 +14,8 @@ const ENERGY_WIDTH_RATIO := 2.0
 const BODY_COLORS := [Color("c82436"), Color("216bc2")]
 const CORE_COLORS := [Color("ff3d45"), Color("42b8ff")]
 const OVERDRIVE_PULSE_SPEED := 28.0
+const MUZZLE_LIGHT_RADII := [28.0, 40.0]
+const IMPACT_LIGHT_RADII := [32.0, 48.0]
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var halo_line: Line2D = $HaloLine
@@ -47,6 +49,8 @@ var _halo_segments: Array[Line2D] = []
 var _energy_segments: Array[Line2D] = []
 var _pulse_time := 0.0
 var _collision_segments: Array[CollisionShape2D] = []
+var _muzzle_light := PixelLight.new()
+var _impact_light := PixelLight.new()
 
 func _ready() -> void:
 	collision_layer = 0
@@ -62,6 +66,10 @@ func _ready() -> void:
 	_energy_segments.append(energy_line)
 	for glow in [muzzle_glow, impact_glow]:
 		FlashDisc.setup_glow(glow)
+	_muzzle_light.position = muzzle_glow.position
+	add_child(_muzzle_light)
+	add_child(_impact_light)
+	BloomLayer.mark(self)
 	_collision_segments.append(collision_shape)
 	for index in MAX_EXTRA_TARGETS:
 		var outer := outer_line.duplicate() as Line2D
@@ -250,6 +258,8 @@ func _update_width() -> void:
 	outer_line.width = width
 	for line in _outer_segments:
 		(line.material as ShaderMaterial).set_shader_parameter("overdrive", overdrive)
+	_muzzle_light.set_radius(MUZZLE_LIGHT_RADII[int(overdrive)])
+	_impact_light.set_radius(IMPACT_LIGHT_RADII[int(overdrive)])
 
 # Overdrive pulses the halo and whitens the core so a full-reserve beam never reads as an ordinary one.
 func _update_pulse(delta: float) -> void:
@@ -265,9 +275,13 @@ func _update_pulse(delta: float) -> void:
 	var flicker := 1.0 + 0.15 * sin(_pulse_time * 40.0)
 	FlashDisc.set_glow_radius(muzzle_glow, width * 2.0 * flicker)
 	impact_glow.visible = not _contacts.is_empty()
+	_muzzle_light.energy = lerpf(1.6, 2.2, wave) if overdrive else 1.2
+	_impact_light.visible = impact_glow.visible
 	if impact_glow.visible:
 		impact_glow.position = _contacts.back().point
 		FlashDisc.set_glow_radius(impact_glow, width * (1.7 + 0.5 * wave))
+		_impact_light.position = impact_glow.position.round()
+		_impact_light.energy = lerpf(2.0, 2.6, wave) if overdrive else 1.5
 
 func _apply_player_color() -> void:
 	var color := PLAYER_ONE_COLOR if player_id == "player1" else PLAYER_TWO_COLOR
@@ -279,5 +293,7 @@ func _apply_player_color() -> void:
 		(line.material as ShaderMaterial).set_shader_parameter("core_color", CORE_COLORS[team])
 	muzzle_glow.modulate = Color(CORE_COLORS[team], 0.8)
 	impact_glow.modulate = Color(CORE_COLORS[team], 0.8)
+	_muzzle_light.color = CORE_COLORS[team]
+	_impact_light.color = CORE_COLORS[team]
 	for line in _outer_segments:
 		(line.material as ShaderMaterial).set_shader_parameter("team_row", 0.0 if player_id == "player1" else 1.0)

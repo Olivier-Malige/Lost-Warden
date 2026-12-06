@@ -21,6 +21,8 @@ const TEAM_COLORS := [Color("ff5a4d"), Color("7ad9ff")]
 const HIT_FLASH_MATERIAL := preload("res://scenes/effects/enemy_hit_flash.tres")
 const HIT_FLASH_HOLD := 0.1
 const HIT_FLASH_FADE := 0.2
+const REACTOR_LIGHT_RADIUS := 16.0
+const REACTOR_LIGHT_ENERGY := 0.9
 
 @onready var effects: PlayerEffects = $Runtime/Effects
 @onready var ship_sprite: Sprite2D = $Visuals/sprite
@@ -65,6 +67,7 @@ var _movement_animation := StringName()
 var _overdrive_ready := false
 var _reserve_pulse_tween: Tween
 var _hit_flash_tween: Tween
+var _reactor_light: PixelLight
 
 func _ready() -> void:
 	energy = mini(STATS.starting_energy, STATS.energy_max)
@@ -91,6 +94,10 @@ func _setup_player() -> void:
 	effects.setup(charge_texture, set_Player_2)
 	_ship_rest_position = ship_sprite.position
 	ship_sprite.material = HIT_FLASH_MATERIAL
+	PixelLight.light_up(ship_sprite)
+	_reactor_light = PixelLight.create(team_color(), REACTOR_LIGHT_RADIUS, REACTOR_LIGHT_ENERGY)
+	_reactor_light.position = $Visuals/Reactor.position
+	$Visuals.add_child(_reactor_light)
 	update_controller()
 	update_energy()
 	shooting_delay_timer.set_wait_time(loadout.fire_delay)
@@ -414,6 +421,8 @@ func _on_anim_animation_finished(n: StringName) -> void:
 		queue_free()
 
 func play_death_effect() -> void:
+	_reactor_light.hide()
+	PixelLight.flash(get_parent(), global_position, team_color(), 56.0, 2.0, 0.4)
 	ship_sprite.visible = false
 	explosion_sprite.visible = true
 	explosion_sprite.frame = 0

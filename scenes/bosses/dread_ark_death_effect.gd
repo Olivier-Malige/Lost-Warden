@@ -42,6 +42,7 @@ func _process(delta: float) -> void:
 		_small_sound.play()
 		Events.screen_shake_requested.emit(6.0, 0.2)
 		PixelBurst.spawn(get_parent(), to_global(BURSTS[_next_burst][1]), PackedColorArray(BURST_COLORS), 12, 90.0, 0.45)
+		PixelLight.flash(get_parent(), to_global(BURSTS[_next_burst][1]), BURST_COLORS[2], 40.0, 1.8, 0.3)
 		_next_burst += 1
 	if not _final_fired and _elapsed >= FINAL_TIME:
 		_final_fired = true
@@ -50,6 +51,7 @@ func _process(delta: float) -> void:
 		Events.screen_flash_requested.emit(Color(1.0, 0.72, 0.35, 0.18), 0.24)
 		PixelBurst.spawn(get_parent(), global_position, PackedColorArray(BURST_COLORS), 24, 160.0, 0.6)
 		FlashDisc.spawn(get_parent(), global_position, Color("ffe6a0", 0.6), 44.0, 0.32)
+		PixelLight.flash(get_parent(), global_position, BURST_COLORS[1], 96.0, 2.4, 0.6)
 	queue_redraw()
 	if _elapsed >= DURATION:
 		queue_free()
@@ -58,7 +60,9 @@ func _draw() -> void:
 	if hull_texture and _elapsed < FINAL_TIME:
 		var source := Rect2((hull_frame % 12) * 128, floori(hull_frame / 12.0) * 96, 128, 96)
 		var alpha := 1.0 - clampf((_elapsed - 0.6) / 0.36, 0.0, 1.0)
-		draw_texture_rect_region(hull_texture, Rect2(-64, -48, 128, 96), source, Color(1, 1, 1, alpha))
+		# Keeps the ambience shade of the live hull, so the wreck does not brighten when it takes over.
+		var shade := Color.WHITE - PixelLight.AMBIENT_SHADE
+		draw_texture_rect_region(hull_texture, Rect2(-64, -48, 128, 96), source, Color(shade, alpha))
 	for burst in BURSTS:
 		_draw_burst(_elapsed - burst[0], burst[1], burst[2])
 	var final_age := _elapsed - FINAL_TIME

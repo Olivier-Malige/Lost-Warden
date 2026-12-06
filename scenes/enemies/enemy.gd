@@ -68,6 +68,7 @@ func _ready() -> void:
 		_hit_sprite = get_node_or_null("SpriteAsteroid") as Sprite2D
 	if _hit_sprite:
 		_hit_sprite.material = HIT_FLASH_MATERIAL
+		PixelLight.light_up(_hit_sprite)
 	if elite:
 		_setup_elite_indicator()
 
@@ -393,6 +394,9 @@ func _destroy() -> void:
 	if shake_strength >= 4.0:
 		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, 0.08), 0.08)
 	_spawn_destruction_burst(shake_strength)
+	# The explosion frames are a light source, so they leave the ambience shading.
+	if _hit_sprite:
+		PixelLight.light_up(_hit_sprite, false)
 	$sound_Explode.playing = true
 	$anim.play("explode")
 	$CollisionShape2D.set_deferred("disabled", true)
@@ -411,8 +415,10 @@ func _spawn_destruction_burst(strength: float) -> void:
 	if colors.is_empty():
 		return
 	var weight := inverse_lerp(3.0, 14.0, strength)
+	var hot := colors[mini(1, colors.size() - 1)]
 	PixelBurst.spawn(get_parent(), global_position, colors, roundi(lerpf(8.0, 18.0, weight)), lerpf(60.0, 115.0, weight), lerpf(0.3, 0.45, weight))
-	FlashDisc.spawn(get_parent(), global_position, Color(colors[mini(1, colors.size() - 1)], 0.5), lerpf(10.0, 24.0, weight), lerpf(0.14, 0.22, weight))
+	FlashDisc.spawn(get_parent(), global_position, Color(hot, 0.5), lerpf(10.0, 24.0, weight), lerpf(0.14, 0.22, weight))
+	PixelLight.flash(get_parent(), global_position, hot, lerpf(28.0, 60.0, weight), lerpf(1.6, 2.2, weight), lerpf(0.22, 0.36, weight))
 
 func impact_colors() -> PackedColorArray:
 	return definition.burst_colors if definition else PackedColorArray()

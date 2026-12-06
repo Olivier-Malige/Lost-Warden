@@ -35,6 +35,7 @@ func _ready() -> void:
 	_ring = ShockRing.create(self, Color(team, 0.6))
 	ShockRing.set_state(_ring, RING_RADII[rank - 1], 0.0)
 	PixelBurst.spawn(get_parent(), global_position, PackedColorArray([PixelBurst.IVORY, Color("ffd35a"), team]), 8, 85.0, 0.28)
+	PixelLight.flash(get_parent(), global_position, team, RING_RADII[rank - 1] + 8.0, 1.4, 0.25)
 
 # The combat service owns the clock so the bright front and damage cannot drift apart.
 func set_elapsed(elapsed: float, lifetime: float) -> void:

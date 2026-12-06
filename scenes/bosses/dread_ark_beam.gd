@@ -4,6 +4,10 @@ const TEXTURE := preload("res://assets/sprites/combat/animation_rework/dread_ark
 const ENERGY_SHADER := preload("res://scenes/bosses/dread_ark_beam.gdshader")
 # Relative to the damage lane, so the glow hugs the real hitbox instead of the wider sprite tile.
 const ENERGY_WIDTH_RATIO := 1.8
+const LANE_LIGHT_COLOR := Color("f05a9d")
+# The lane light starts this far above the lane top so it also catches the cannon firing it.
+const LANE_LIGHT_LEAD := 16.0
+const LANE_LIGHT_SPREAD := 1.4
 
 @export var offsets := PackedFloat32Array([0.0])
 # Side cannons sit higher than the main muzzle, so their lanes start this far above the beam origin.
@@ -18,6 +22,7 @@ var _elapsed := 0.0
 var _contact_cooldowns: Dictionary[int, float] = {}
 var _energy_lines: Array[Line2D] = []
 var _muzzle_glows: Array[Sprite2D] = []
+var _lane_lights: Array[PixelLight] = []
 
 func warn() -> void:
 	active = false
@@ -94,11 +99,17 @@ func _sync_energy() -> void:
 		glow.modulate = Color("f05a9d", 0.7)
 		add_child(glow)
 		_muzzle_glows.append(glow)
+		var light := PixelLight.create_column(LANE_LIGHT_COLOR, width * ENERGY_WIDTH_RATIO * LANE_LIGHT_SPREAD)
+		add_child(light)
+		_lane_lights.append(light)
+		BloomLayer.mark(line)
+		BloomLayer.mark(glow)
 	var length := _length()
 	for index in _energy_lines.size():
 		var used := index < offsets.size()
 		_energy_lines[index].visible = used
 		_muzzle_glows[index].visible = used
+		_lane_lights[index].visible = used
 		if not used:
 			continue
 		var offset := offsets[index]
@@ -112,6 +123,9 @@ func _sync_energy() -> void:
 		material.set_shader_parameter("width_px", energy_width)
 		_muzzle_glows[index].position = Vector2(offset, top)
 		FlashDisc.set_glow_radius(_muzzle_glows[index], energy_width * (0.7 + 0.15 * sin(_elapsed * 30.0)))
+		_lane_lights[index].position = Vector2(offset, top - LANE_LIGHT_LEAD)
+		_lane_lights[index].set_column_width(energy_width * LANE_LIGHT_SPREAD)
+		_lane_lights[index].energy = 1.6 + 0.3 * sin(_elapsed * 30.0)
 
 func _lane_top(offset: float) -> float:
 	return 0.0 if is_zero_approx(offset) else side_lane_top
