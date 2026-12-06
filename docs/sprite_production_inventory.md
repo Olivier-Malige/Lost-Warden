@@ -93,7 +93,7 @@ This inventory follows the approved Lost Warden universe bible and the 64-color 
 | Phase 5 | `explosion_bursts` | Enemy, hazard, and heavy-ship explosion effects | Layered colored pixel bursts; preserve gameplay visibility. Done in 5a (2026-12-06): per-enemy `burst_colors` with a dithered pixel halo; authored explosion sheets unchanged. |
 | Phase 5 | `orb_feedback` | Orb trail and collection burst | Must make XP collection clear without being mistaken for plasma or pickups. Done in 5b (2026-12-06): runtime gold `PixelTrail` while attracted and a gold `PixelBurst` on collection. |
 | Phase 5 | `level_up_ring` | Level-up ring effect | Short, readable player-centered confirmation effect. Done in 5b (2026-12-06) as rising gold sparks on the upgraded ship instead of a ring. |
-| Phase 5 | `bonus_shaders` | Orb halo and selected-upgrade-card outline/pulse | GL Compatibility-safe CanvasItem shaders. |
+| Phase 5 | `bonus_shaders` | Orb halo and selected-upgrade-card outline/pulse | GL Compatibility-safe CanvasItem shaders. Done: `xp_orb_halo.gdshader` in 5b and `upgrade_card_select.gdshader` in 5c (2026-12-06). |
 
 ## Generated 32-Pixel Reference Boards
 

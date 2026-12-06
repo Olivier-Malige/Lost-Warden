@@ -26,7 +26,7 @@ The split is implemented locally. [Validation](../aidd_docs/tasks/2026_10/2026_1
 | 2 — Continuous survival | Seeded encounters, elites, first boss, survival UI and records | Complete; solo accepted, co-op playtest deferred |
 | 3 — Experience and power-ups | XP, personal builds, original weapon sprites and audiovisual level-up choices | In progress; steps 1-4 and 6-13 implemented; plasma piercing, criticals, chains, micro-missiles, escort drones, orbiting satellites, impact explosions, guard blades and ricochet shards playable; human XP acceptance deferred |
 | 4 — Enemies and density | Six combat roles, multidirectional entries, obstacle passages and escalating endless survival | Implemented for playtest; solo/co-op gameplay and XP pacing acceptance pending |
-| 5 — Combat effects | Impacts, explosions, collections, upgrade feedback, UI motion, dynamic lighting and effects quality | In progress on `feat/phase-5-vfx`; 5a and 5b accepted, then 5c, 5d and 5e |
+| 5 — Combat effects | Impacts, explosions, collections, upgrade feedback, UI motion, dynamic lighting and effects quality | In progress on `feat/phase-5-vfx`; 5a, 5b and 5c accepted, then 5d and 5e |
 | 6 — Final balance | Complete solo/co-op runs, performance and regression checks | Planned; includes deferred co-op gameplay acceptance after power-up and balance rework |
 | T — Player telemetry | Anonymous PostHog events for runs, builds, deaths and abandons on web, Linux and Windows | Complete (2026-12-04); release events confirmed in PostHog and the itch.io notice is published; feeds Phase 6 balance |
 
@@ -113,7 +113,11 @@ Delivered on `feat/phase-5-vfx` in sub-steps. Each one is restated before work a
   - HUD: the gold XP fill zooms and brightens on each gain while the empty track stays still. On level-up the bar flashes and the level label pops in gold, even while the upgrade screen pauses the game.
   - Upgrades: gold sparks rise from the ship that took one. They replace the planned level-up ring, which the maintainer rejected for player hits.
   - Validation: XP orb, HUD, level-up, selection and regression suites pass. Failures in `test_upgrade_offers`, `test_progression_activation` and `test_xp_economy` predate the change.
-- **5c — UI motion:** selected upgrade-card shader and entrance motion for the upgrade screen, HUD, menus and boss banners.
+- **5c — UI motion:** accepted by the maintainer on 2026-12-06.
+  - Upgrade screen: the selected card gets a rounded pixel outline shader in team color, with two runners circling it. It turns gold once the choice is confirmed, and changing card pops it. Cards slide in one after another.
+  - Screens: the shared `UiMotion` helper slides the HUD columns in at run start. Menus grow in with staggered buttons, the pause overlay fades in with a dropping header, and the game-over title stamps down before its stats.
+  - Boss banner: a hazard-striped WARNING banner inside the playfield on boss start, and a gold DESTROYED variant on defeat.
+  - Validation: selection, HUD, boss, debug, native-scale and start-screen suites pass. Failures in `test_screen_fades` and `test_wave_progression` predate the change.
 - **5d — Dynamic lighting (added 2026-12-06):** a dimmed `CanvasModulate` ambience with pooled `PointLight2D` lights for beams, explosions, the boss beam and reactors. A stepped, dithered light texture keeps the pixel-art look. Enemy shots stay out of the light mask so threats remain readable. The light count is capped and measured on the web build. Normal maps for the player and boss stay optional until the maintainer approves their art cost.
 - **5e — Performance and effects quality (added 2026-12-06):**
   - Profile the web build during a dense wave and a boss fight: frame time and active effect, particle and light counts.
