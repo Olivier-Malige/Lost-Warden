@@ -676,12 +676,16 @@ Planned commits:
   - an outline and pulse for selected upgrade cards.
 - Keep particle counts bounded and compatible with the GL Compatibility renderer.
 - Preserve the current 8-bit/Pico-8-inspired visual language and reuse existing sounds during this phase.
+- Add dynamic 2D lighting as the last sub-step (approved 2026-12-06): dimmed ambience, capped `PointLight2D` lights with a stepped pixel texture, and enemy shots excluded from lighting.
+- Finish with a performance pass on the web build and a saved `FULL / REDUCED` effects option (approved 2026-12-06); reduced mode never removes readability cues.
 
 Validation:
 
 - Shaders compile without errors under GL Compatibility.
 - Bonuses remain recognizable in the supported presentation.
 - Effects and helper nodes do not accumulate without bounds.
+- Lights stay bounded, enemy shots stay readable, and the web build keeps an acceptable frame time.
+- The effects option persists across sessions, loads old saves as `FULL`, and measurably lowers frame time in reduced mode.
 
 Planned commit:
 

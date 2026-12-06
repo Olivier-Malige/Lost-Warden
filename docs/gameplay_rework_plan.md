@@ -1,6 +1,6 @@
 # Gameplay roadmap
 
-Updated: 2026-10-30.
+Updated: 2026-12-06.
 
 **Goal:** a continuous survival shmup with varied builds, enemies and formations, increasing pressure over time, solo and local co-op.
 
@@ -26,7 +26,7 @@ The split is implemented locally. [Validation](../aidd_docs/tasks/2026_10/2026_1
 | 2 — Continuous survival | Seeded encounters, elites, first boss, survival UI and records | Complete; solo accepted, co-op playtest deferred |
 | 3 — Experience and power-ups | XP, personal builds, original weapon sprites and audiovisual level-up choices | In progress; steps 1-4 and 6-13 implemented; plasma piercing, criticals, chains, micro-missiles, escort drones, orbiting satellites, impact explosions, guard blades and ricochet shards playable; human XP acceptance deferred |
 | 4 — Enemies and density | Six combat roles, multidirectional entries, obstacle passages and escalating endless survival | Implemented for playtest; solo/co-op gameplay and XP pacing acceptance pending |
-| 5 — Combat effects | Impacts, explosions, collections and upgrade feedback | Planned |
+| 5 — Combat effects | Impacts, explosions, collections, upgrade feedback, UI motion, dynamic lighting and effects quality | In progress on `feat/phase-5-vfx`; 5a and 5b accepted, then 5c, 5d and 5e |
 | 6 — Final balance | Complete solo/co-op runs, performance and regression checks | Planned; includes deferred co-op gameplay acceptance after power-up and balance rework |
 | T — Player telemetry | Anonymous PostHog events for runs, builds, deaths and abandons on web, Linux and Windows | Complete (2026-12-04); release events confirmed in PostHog and the itch.io notice is published; feeds Phase 6 balance |
 
@@ -97,6 +97,31 @@ Ranks provide one / two / three contact orbiters at radius 32 px, fixed period 2
 The first Dread Ark victory unlocks an authored side pincer and an endless catalog of fleet, ambush, debris, elite hunt and crossfire encounters. Regular combat time drives three-minute tiers after the first victory. Bosses return after five minutes of regular combat and preserve the attained tier. The six new families are the dive hunter, bomber, sniper, rear stalker, bastion and assault commander. Rear entries reserve a slot before showing their one-second warning, and commander reinforcements wait for its signal. Three debris rows share an opening, and advanced debris passages add a bomber on the opposite side. Elite hunts recur within five encounters and carry an unfulfilled promotion forward if all three elite slots are occupied.
 
 The Phase 4 headless suite exercises deferred spawning, seed reproducibility and one hour of scheduling in solo and co-op with simulated kills and boss defeats. Native gameplay acceptance and an in-game XP-per-minute comparison remain open.
+
+## Phase 5 — Combat effects
+
+Delivered on `feat/phase-5-vfx` in sub-steps. Each one is restated before work and stops for a maintainer playtest.
+
+- **5a — Combat feedback:** accepted by the maintainer on 2026-12-06.
+  - Effects: impact sparks, enemy explosions, white hit flashes, a plasma beam energy shader with overdrive pulse, and a dedicated boss beam shader whose side lanes start at the cannons.
+  - Power-ups: lightning bolts, impact rings, missile and ricochet trails, blade afterimages, satellite wakes, a pulse ring and sphere effects.
+  - Player hits get a hit-stop with steel chips.
+  - Remaining player particles were converted to `CPUParticles2D` for the web build.
+  - Validation: targeted headless suites pass and GL Compatibility captures were checked. Failures in `test_alpha_9_balance`, `test_boss_pressure`, `test_boss_parts`, `test_progression_activation` and `test_enemy_feedback` predate the change.
+- **5b — Orbs and level-up:** accepted by the maintainer on 2026-12-06.
+  - Orbs: a pulsing pixel halo shader with a per-orb phase taken from the spawn position, so no seeded randomness is used. A gold trail shows only while an orb is attracted, and collection spawns a small gold burst.
+  - HUD: the gold XP fill zooms and brightens on each gain while the empty track stays still. On level-up the bar flashes and the level label pops in gold, even while the upgrade screen pauses the game.
+  - Upgrades: gold sparks rise from the ship that took one. They replace the planned level-up ring, which the maintainer rejected for player hits.
+  - Validation: XP orb, HUD, level-up, selection and regression suites pass. Failures in `test_upgrade_offers`, `test_progression_activation` and `test_xp_economy` predate the change.
+- **5c — UI motion:** selected upgrade-card shader and entrance motion for the upgrade screen, HUD, menus and boss banners.
+- **5d — Dynamic lighting (added 2026-12-06):** a dimmed `CanvasModulate` ambience with pooled `PointLight2D` lights for beams, explosions, the boss beam and reactors. A stepped, dithered light texture keeps the pixel-art look. Enemy shots stay out of the light mask so threats remain readable. The light count is capped and measured on the web build. Normal maps for the player and boss stay optional until the maintainer approves their art cost.
+- **5e — Performance and effects quality (added 2026-12-06):**
+  - Profile the web build during a dense wave and a boss fight: frame time and active effect, particle and light counts.
+  - Remove the costs found, for example per-spawn group scans used for effect caps, unshared materials, or particle and light budgets.
+  - Add an `EFFECTS: FULL / REDUCED` toggle to the main menu options, saved in `config`. Old saves default to `FULL`.
+  - Reduced mode lowers particle counts, drops trails, afterimages and dynamic lighting, and softens screen shake and flashes. Readability cues (hit flashes, shots, warnings) never change.
+
+All particles use `CPUParticles2D`, because GPU particle shaders fail on the web build.
 
 ## Track T — Player telemetry
 
