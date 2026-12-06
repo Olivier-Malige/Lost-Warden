@@ -59,6 +59,7 @@ position = Vector2(0, 42)
 show_behind_parent = true
 script = ExtResource("7")
 offsets = PackedFloat32Array(-40, 0, 40)
+side_lane_top = -16.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 6)

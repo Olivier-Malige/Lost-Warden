@@ -17,6 +17,10 @@ var previous_impact := Vector2.ZERO
 var impact_left := 0.0
 var last_group: StringName
 var visited := {}
+var _trail: PixelTrail
+
+func _ready() -> void:
+	_trail = PixelTrail.attach(self, PackedColorArray([Color("ff5a4d")]), 7, 2.0)
 
 func configure(packet: PlayerHitSnapshot, effects: PlayerHitEffects, key: StringName, budget: int, exclude: Array[RID], initial_target: WeakRef = null, origin_group: StringName = &"") -> void:
 	hit = packet
@@ -27,6 +31,9 @@ func configure(packet: PlayerHitSnapshot, effects: PlayerHitEffects, key: String
 	impact_age = -1.0
 	exclusions = exclude.duplicate()
 	team_row = 0 if hit.owner_id() == &"player1" else 1
+	if _trail:
+		_trail.set_colors(PackedColorArray([Color("ff5a4d") if team_row == 0 else Color("7ad9ff"), PixelBurst.IVORY]))
+		_trail.reset()
 	impact_left = 0.0
 	last_group = origin_group
 	visited = {origin_group: true}

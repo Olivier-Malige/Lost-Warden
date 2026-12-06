@@ -57,6 +57,7 @@ func _rebuild_orbiters() -> void:
 		sprite.vframes = 2
 		sprite.z_index = 4
 		orb.add_child(sprite)
+		PixelTrail.attach(orb, PackedColorArray([Color("74777d"), Color("ff5a4d") if _team == 0 else Color("7ad9ff")]), 7, 2.0)
 		add_child(orb)
 		_orbiters.append(orb)
 		_flashes.append(0.0)

@@ -24,3 +24,4 @@ xp_drop_chance = 35
 xp_value = 1
 movement_profile = ExtResource("2")
 sprite_variants = 3
+burst_colors = PackedColorArray(0.9529412, 0.92156863, 0.8666667, 1, 0.7490196, 0.53333336, 0.23921569, 1, 0.45490196, 0.46666667, 0.49019608, 1, 0.39607844, 0.2627451, 0.14509805, 1)

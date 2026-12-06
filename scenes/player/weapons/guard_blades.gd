@@ -6,6 +6,9 @@ const Feedback := preload("res://scenes/effects/combat_feedback.gd")
 const Layers := preload("res://core/collision_layers.gd")
 const ANGLE_STEP := 5.0
 const MOTION_STEP := 4.0
+const GHOST_LAGS := [0.035, 0.07]
+const GHOST_ALPHAS := [0.5, 0.22]
+const TEAM_TINTS := [Color("ff5a4d"), Color("7ad9ff")]
 
 var rank := 0
 var interval := 0.0
@@ -19,6 +22,7 @@ var _previous_origin := Vector2.ZERO
 var _hit: PlayerHitSnapshot
 var _service: WeakRef
 var _sprites: Array[Sprite2D] = []
+var _ghosts: Array[Sprite2D] = []
 var _warning_visible := false
 
 func _ready() -> void:
@@ -35,6 +39,16 @@ func _ready() -> void:
 		sprite.hide()
 		add_child(sprite)
 		_sprites.append(sprite)
+		for lag in GHOST_LAGS:
+			var ghost := Sprite2D.new()
+			ghost.texture = SHEET
+			ghost.hframes = 10
+			ghost.vframes = 6
+			ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			ghost.z_index = 4
+			ghost.hide()
+			add_child(ghost)
+			_ghosts.append(ghost)
 	_update_warning()
 
 func sync_rank(value: int) -> void:
@@ -181,6 +195,15 @@ func _update_visuals() -> void:
 		_sprites[index].rotation = deg_to_rad(_angle(index, age) + 90.0)
 		_sprites[index].flip_h = index == 1 and age < DATA.sweep_motion_duration
 		_sprites[index].frame = (maxi(1, _salvo_rank) - 1) * 20 + team * 10 + frame
+		# Afterimages replay the same sweep slightly late, so they only show while the blades still move.
+		for lag_index in GHOST_LAGS.size():
+			var ghost := _ghosts[index * GHOST_LAGS.size() + lag_index]
+			var lag_age: float = age - GHOST_LAGS[lag_index]
+			ghost.visible = _sprites[index].visible and lag_age > 0.0 and lag_age < DATA.sweep_motion_duration
+			ghost.rotation = deg_to_rad(_angle(index, lag_age) + 90.0)
+			ghost.flip_h = _sprites[index].flip_h
+			ghost.frame = _sprites[index].frame
+			ghost.modulate = Color(TEAM_TINTS[team], GHOST_ALPHAS[lag_index])
 
 func _update_warning() -> void:
 	_warning_visible = not _stopped and rank > 0 and cooldown_left > 0.0 and cooldown_left <= DATA.sweep_warning_duration

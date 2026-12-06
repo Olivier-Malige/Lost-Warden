@@ -15,6 +15,7 @@ const BURSTS := [
 ]
 const FINAL_TIME := 0.96
 const DURATION := 1.9
+const BURST_COLORS := [Color("fff8e8"), Color("ffe6a0"), Color("ff9d32"), Color("f05a9d")]
 
 var hull_texture: Texture2D
 var hull_frame := 0
@@ -40,12 +41,15 @@ func _process(delta: float) -> void:
 		_small_sound.position = BURSTS[_next_burst][1]
 		_small_sound.play()
 		Events.screen_shake_requested.emit(6.0, 0.2)
+		PixelBurst.spawn(get_parent(), to_global(BURSTS[_next_burst][1]), PackedColorArray(BURST_COLORS), 12, 90.0, 0.45)
 		_next_burst += 1
 	if not _final_fired and _elapsed >= FINAL_TIME:
 		_final_fired = true
 		_final_sound.play()
 		Events.screen_shake_requested.emit(52.0, 1.15)
 		Events.screen_flash_requested.emit(Color(1.0, 0.72, 0.35, 0.18), 0.24)
+		PixelBurst.spawn(get_parent(), global_position, PackedColorArray(BURST_COLORS), 24, 160.0, 0.6)
+		FlashDisc.spawn(get_parent(), global_position, Color("ffe6a0", 0.6), 44.0, 0.32)
 	queue_redraw()
 	if _elapsed >= DURATION:
 		queue_free()

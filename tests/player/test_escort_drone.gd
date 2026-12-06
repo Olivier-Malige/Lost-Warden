@@ -14,7 +14,7 @@ func reset_case() -> void:
 	for shot in active_bolts(): ProjectilePool.despawn(shot)
 	for target in get_nodes_in_group(&"enemy"):
 		if stage.is_ancestor_of(target): target.free()
-	for group in [&"critical_impact", &"energy_chain", &"combat_feedback"]:
+	for group in [&"critical_impact", &"energy_chain", &"combat_feedback", &"pixel_burst", &"flash_disc"]:
 		for visual in get_nodes_in_group(group):
 			if stage.is_ancestor_of(visual): visual.free()
 	for player in [p1, p2]:

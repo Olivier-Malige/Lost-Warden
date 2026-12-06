@@ -3,11 +3,13 @@ extends Node2D
 const SHEET := preload("res://assets/sprites/combat/impact_explosion.png")
 const FRAME_COUNT := 8
 const MAX_ACTIVE := 8
+const RING_RADII := [24.0, 30.0, 36.0]
 
 var owner_id: StringName = &""
 var rank := 0
 var age := 0.0
 var _sprite: Sprite2D
+var _ring: Sprite2D
 
 func configure(at: Vector2, player_id: StringName, effect_rank: int) -> void:
 	position = at.round()
@@ -29,9 +31,15 @@ func _ready() -> void:
 	_sprite.vframes = 6
 	add_child(_sprite)
 	_sprite.frame = ((3 if owner_id == &"player2" else 0) + rank - 1) * FRAME_COUNT
+	var team := Color("ff5a4d") if owner_id != &"player2" else Color("7ad9ff")
+	_ring = ShockRing.create(self, Color(team, 0.6))
+	ShockRing.set_state(_ring, RING_RADII[rank - 1], 0.0)
+	PixelBurst.spawn(get_parent(), global_position, PackedColorArray([PixelBurst.IVORY, Color("ffd35a"), team]), 8, 85.0, 0.28)
 
 # The combat service owns the clock so the bright front and damage cannot drift apart.
 func set_elapsed(elapsed: float, lifetime: float) -> void:
 	age = elapsed
+	if _ring:
+		ShockRing.set_state(_ring, RING_RADII[rank - 1], sqrt(clampf(age / lifetime, 0.0, 1.0)))
 	var row := (3 if owner_id == &"player2" else 0) + rank - 1
 	_sprite.frame = row * FRAME_COUNT + mini(int(age * FRAME_COUNT / lifetime), FRAME_COUNT - 1)

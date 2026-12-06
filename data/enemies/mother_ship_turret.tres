@@ -23,3 +23,4 @@ plasma_drop_chance = 30
 xp_drop_chance = 60
 xp_value = 2
 movement_profile = ExtResource("2")
+burst_colors = PackedColorArray(1, 0.972549, 0.9098039, 1, 0.92941177, 0.7137255, 0.29411766, 1, 1, 0.6156863, 0.19607843, 1, 0.61960787, 0.41960785, 0.1764706, 1)

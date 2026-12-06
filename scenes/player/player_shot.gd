@@ -169,6 +169,19 @@ func setPowerAnim() -> void:
 	$anim.advance(0.0)
 
 
+# Sparks blend the shooter's team color into the target's palette so both sides of the hit stay readable.
+func _spawn_impact_sparks(area: Area2D, armored: bool) -> void:
+	var team := Color("ff5a4d") if player_Id == "player1" else Color("7ad9ff")
+	var colors := PackedColorArray([PixelBurst.IVORY, team])
+	if armored:
+		colors.append(Color("96a5b5"))
+	elif area.has_method("impact_colors"):
+		var target_colors: PackedColorArray = area.impact_colors()
+		if target_colors.size() > 1:
+			colors.append(target_colors[1])
+	PixelBurst.spawn(get_parent(), global_position, colors, 9, 95.0, 0.26, PixelBurst.SPARK_LIMIT)
+	FlashDisc.spawn(get_parent(), global_position, team, 7.0, 0.1, FlashDisc.IMPACT_LIMIT)
+
 func _on_area_entered(area: Area2D) -> void:
 	if get_meta("pooled", false):
 		return
@@ -187,6 +200,7 @@ func _on_area_entered(area: Area2D) -> void:
 		if armored or accepted:
 			if not (accepted and hit_snapshot and hit_snapshot.is_critical()):
 				_Feedback.spawn(get_parent(), global_position, Color("96a5b5") if armored else _Feedback.GOLD)
+			_spawn_impact_sparks(area, armored)
 		if armored:
 			ProjectilePool.despawn(self)
 		elif accepted and remaining_penetrations > 0:

@@ -1,6 +1,9 @@
 class_name PlayerVitals
 extends RefCounted
 
+const HIT_STOP := 0.06
+const HIT_STOP_DEATH := 0.12
+
 var player: Player
 
 func _init(p_player: Player) -> void:
@@ -22,12 +25,15 @@ func hit(_dmg := 1, continuous_damage := false, body_contact := false, source: S
 		return false
 	if player.defenses.absorb_hull_hit(body_contact):
 		return false
+	_spawn_hull_breach(player.energy <= 1)
+	if not continuous_damage:
+		HitStop.trigger(player.get_tree(), HIT_STOP_DEATH if player.energy <= 1 else HIT_STOP)
 	if player.energy > 1:
 		player.hit_audio.playing = true
 		player.energy -= 1
 		player.update_energy()
 		player.touched_reset_timer.start()
-		player.ship_sprite.set_modulate(Color(2, 0.4, 0.4, 1))
+		player.play_hit_flash()
 		player.malusSpeed = player.STATS.malus_speed
 		player.touched = true
 		player.set_state(Player.State.HIT)
@@ -52,3 +58,7 @@ func hit(_dmg := 1, continuous_damage := false, body_contact := false, source: S
 		player.set_deferred("monitorable", false)
 	Events.player_damaged.emit(StringName(player.id_Player), source, player.energy, body_contact)
 	return true
+
+# A short pop of steel hull chips that reads during the hit-stop, unlike the orange enemy explosions.
+func _spawn_hull_breach(fatal: bool) -> void:
+	PixelBurst.spawn(player.get_parent(), player.global_position, PackedColorArray([PixelBurst.IVORY, Color("b8b6ae"), Color("74777d")]), 14 if fatal else 10, 70.0, 0.2)

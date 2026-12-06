@@ -4,10 +4,15 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player/beam.png" id="2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/beam.mp3" id="3"]
 [ext_resource type="Shader" path="res://scenes/player/beam/beam_flow.gdshader" id="4"]
+[ext_resource type="Shader" path="res://scenes/player/beam/beam_energy.gdshader" id="5"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flow"]
 resource_local_to_scene = true
 shader = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_energy"]
+resource_local_to_scene = true
+shader = ExtResource("5")
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_additive"]
 blend_mode = 1
@@ -27,6 +32,13 @@ end_cap_mode = 2
 antialiased = true
 material = SubResource("CanvasItemMaterial_additive")
 
+[node name="EnergyLine" type="Line2D" parent="."]
+material = SubResource("ShaderMaterial_energy")
+texture = ExtResource("2")
+texture_mode = 2
+joint_mode = 1
+antialiased = false
+
 [node name="OuterLine" type="Line2D" parent="."]
 material = SubResource("ShaderMaterial_flow")
 texture_filter = 1
@@ -37,6 +49,11 @@ begin_cap_mode = 0
 end_cap_mode = 0
 antialiased = false
 default_color = Color(1, 1, 1, 1)
+
+[node name="MuzzleGlow" type="Sprite2D" parent="."]
+
+[node name="ImpactGlow" type="Sprite2D" parent="."]
+visible = false
 
 [node name="BeamAudio" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3")

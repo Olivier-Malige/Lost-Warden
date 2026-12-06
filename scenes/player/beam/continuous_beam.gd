@@ -10,10 +10,17 @@ const HALO_ALPHA := 0.14
 const FLOW_FRAME_DURATION := 0.16
 const PIERCING_RETAINED := 0.8
 const MAX_EXTRA_TARGETS := 3
+const ENERGY_WIDTH_RATIO := 2.0
+const BODY_COLORS := [Color("c82436"), Color("216bc2")]
+const CORE_COLORS := [Color("ff3d45"), Color("42b8ff")]
+const OVERDRIVE_PULSE_SPEED := 28.0
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var halo_line: Line2D = $HaloLine
 @onready var outer_line: Line2D = $OuterLine
+@onready var energy_line: Line2D = $EnergyLine
+@onready var muzzle_glow: Sprite2D = $MuzzleGlow
+@onready var impact_glow: Sprite2D = $ImpactGlow
 @onready var flow_material: ShaderMaterial = $OuterLine.material
 @onready var beam_audio: AudioStreamPlayer2D = $BeamAudio
 @onready var impact_cast: ShapeCast2D = $ImpactCast
@@ -37,6 +44,8 @@ var _segments: Array[Dictionary] = []
 var _contacts: Array[Dictionary] = []
 var _outer_segments: Array[Line2D] = []
 var _halo_segments: Array[Line2D] = []
+var _energy_segments: Array[Line2D] = []
+var _pulse_time := 0.0
 var _collision_segments: Array[CollisionShape2D] = []
 
 func _ready() -> void:
@@ -50,6 +59,9 @@ func _ready() -> void:
 	impact_cast.collision_mask = collision_mask
 	_outer_segments.append(outer_line)
 	_halo_segments.append(halo_line)
+	_energy_segments.append(energy_line)
+	for glow in [muzzle_glow, impact_glow]:
+		FlashDisc.setup_glow(glow)
 	_collision_segments.append(collision_shape)
 	for index in MAX_EXTRA_TARGETS:
 		var outer := outer_line.duplicate() as Line2D
@@ -61,6 +73,12 @@ func _ready() -> void:
 		halo.name = "PiercingHalo%d" % index
 		add_child(halo)
 		_halo_segments.append(halo)
+		var energy := energy_line.duplicate() as Line2D
+		energy.name = "PiercingEnergy%d" % index
+		energy.material = energy_line.material.duplicate()
+		add_child(energy)
+		move_child(energy, outer.get_index())
+		_energy_segments.append(energy)
 		var collision := CollisionShape2D.new()
 		collision.name = "PiercingCollision%d" % index
 		collision.shape = RectangleShape2D.new()
@@ -120,6 +138,7 @@ func _physics_process(delta: float) -> void:
 	_flow_time = fmod(_flow_time + delta, FLOW_FRAME_DURATION * 4.0)
 	for line in _outer_segments:
 		(line.material as ShaderMaterial).set_shader_parameter("frame_index", floorf(_flow_time / FLOW_FRAME_DURATION))
+	_update_pulse(delta)
 	_damage_accumulator += delta
 	while _damage_accumulator >= damage_interval:
 		_damage_accumulator -= damage_interval
@@ -137,6 +156,7 @@ func _damage_overlaps() -> void:
 			continue
 		var color := Color("96a5b5") if target.get("armored") == true else (PLAYER_ONE_COLOR if player_id == "player1" else PLAYER_TWO_COLOR)
 		IMPACT_FEEDBACK.spawn(target.get_parent(), to_global(contact.point), color)
+		PixelBurst.spawn(target.get_parent(), to_global(contact.point), PackedColorArray([PixelBurst.IVORY, color]), 12 if overdrive else 7, 140.0 if overdrive else 95.0, 0.24, PixelBurst.SPARK_LIMIT)
 		if effects:
 			if hit: effects.resolve_hit(hit.scaled_direct(contact.scale), target, false, to_global(contact.point))
 		elif target.has_method("receive_player_hit"):
@@ -194,14 +214,21 @@ func _apply_segments() -> void:
 		var used := index < _segments.size()
 		_outer_segments[index].visible = used
 		_halo_segments[index].visible = used
+		_energy_segments[index].visible = used
 		_collision_segments[index].set_deferred("disabled", not (used and active))
 		if not used: continue
 		var segment := _segments[index]
 		var points := PackedVector2Array([Vector2(0, -segment.start), Vector2(0, -segment.start - segment.length)])
 		_outer_segments[index].points = points
 		_halo_segments[index].points = points
+		_energy_segments[index].points = points
 		_outer_segments[index].width = segment.width
 		_halo_segments[index].width = segment.width * 1.35
+		var energy_width := roundf(segment.width * ENERGY_WIDTH_RATIO)
+		_energy_segments[index].width = energy_width
+		var energy_material := _energy_segments[index].material as ShaderMaterial
+		energy_material.set_shader_parameter("length_px", segment.length)
+		energy_material.set_shader_parameter("width_px", energy_width)
 		var segment_material := _outer_segments[index].material as ShaderMaterial
 		segment_material.set_shader_parameter("flow_length", segment.length * (16.0 if overdrive else 8.0) / segment.width)
 		_collision_segments[index].shape.size = Vector2(segment.width * collision_width_multiplier, segment.length)
@@ -224,8 +251,33 @@ func _update_width() -> void:
 	for line in _outer_segments:
 		(line.material as ShaderMaterial).set_shader_parameter("overdrive", overdrive)
 
+# Overdrive pulses the halo and whitens the core so a full-reserve beam never reads as an ordinary one.
+func _update_pulse(delta: float) -> void:
+	_pulse_time += delta
+	var wave := 0.5 + 0.5 * sin(_pulse_time * OVERDRIVE_PULSE_SPEED)
+	var color := PLAYER_ONE_COLOR if player_id == "player1" else PLAYER_TWO_COLOR
+	var halo_alpha := HALO_ALPHA * (lerpf(2.0, 3.2, wave) if overdrive else 1.0)
+	for halo in _halo_segments: halo.modulate = Color(color, halo_alpha)
+	var energy := lerpf(0.75, 1.0, wave) if overdrive else 0.0
+	for line in _energy_segments:
+		(line.material as ShaderMaterial).set_shader_parameter("energy", energy)
+	var width := overdrive_width if overdrive else beam_width
+	var flicker := 1.0 + 0.15 * sin(_pulse_time * 40.0)
+	FlashDisc.set_glow_radius(muzzle_glow, width * 2.0 * flicker)
+	impact_glow.visible = not _contacts.is_empty()
+	if impact_glow.visible:
+		impact_glow.position = _contacts.back().point
+		FlashDisc.set_glow_radius(impact_glow, width * (1.7 + 0.5 * wave))
+
 func _apply_player_color() -> void:
 	var color := PLAYER_ONE_COLOR if player_id == "player1" else PLAYER_TWO_COLOR
+	var team := 0 if player_id == "player1" else 1
+	_pulse_time = 0.0
 	for halo in _halo_segments: halo.modulate = Color(color.r, color.g, color.b, HALO_ALPHA)
+	for line in _energy_segments:
+		(line.material as ShaderMaterial).set_shader_parameter("body_color", BODY_COLORS[team])
+		(line.material as ShaderMaterial).set_shader_parameter("core_color", CORE_COLORS[team])
+	muzzle_glow.modulate = Color(CORE_COLORS[team], 0.8)
+	impact_glow.modulate = Color(CORE_COLORS[team], 0.8)
 	for line in _outer_segments:
 		(line.material as ShaderMaterial).set_shader_parameter("team_row", 0.0 if player_id == "player1" else 1.0)
