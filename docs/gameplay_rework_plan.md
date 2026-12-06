@@ -26,7 +26,7 @@ The split is implemented locally. [Validation](../aidd_docs/tasks/2026_10/2026_1
 | 2 — Continuous survival | Seeded encounters, elites, first boss, survival UI and records | Complete; solo accepted, co-op playtest deferred |
 | 3 — Experience and power-ups | XP, personal builds, original weapon sprites and audiovisual level-up choices | In progress; steps 1-4 and 6-13 implemented; plasma piercing, criticals, chains, micro-missiles, escort drones, orbiting satellites, impact explosions, guard blades and ricochet shards playable; human XP acceptance deferred |
 | 4 — Enemies and density | Six combat roles, multidirectional entries, obstacle passages and escalating endless survival | Implemented for playtest; solo/co-op gameplay and XP pacing acceptance pending |
-| 5 — Combat effects | Impacts, explosions, collections, upgrade feedback, UI motion, dynamic lighting and effects quality | In progress on `feat/phase-5-vfx`; 5a, 5b and 5c accepted, then 5d and 5e |
+| 5 — Combat effects | Impacts, explosions, collections, upgrade feedback, UI motion, dynamic lighting and effects quality | In progress on `feat/phase-5-vfx`; 5a to 5d accepted, then 5e |
 | 6 — Final balance | Complete solo/co-op runs, performance and regression checks | Planned; includes deferred co-op gameplay acceptance after power-up and balance rework |
 | T — Player telemetry | Anonymous PostHog events for runs, builds, deaths and abandons on web, Linux and Windows | Complete (2026-12-04); release events confirmed in PostHog and the itch.io notice is published; feeds Phase 6 balance |
 
@@ -118,12 +118,17 @@ Delivered on `feat/phase-5-vfx` in sub-steps. Each one is restated before work a
   - Screens: the shared `UiMotion` helper slides the HUD columns in at run start. Menus grow in with staggered buttons, the pause overlay fades in with a dropping header, and the game-over title stamps down before its stats.
   - Boss banner: a hazard-striped WARNING banner inside the playfield on boss start, and a gold DESTROYED variant on defeat.
   - Validation: selection, HUD, boss, debug, native-scale and start-screen suites pass. Failures in `test_screen_fades` and `test_wave_progression` predate the change.
-- **5d — Dynamic lighting (added 2026-12-06):** a dimmed `CanvasModulate` ambience with pooled `PointLight2D` lights for beams, explosions, the boss beam and reactors. A stepped, dithered light texture keeps the pixel-art look. Enemy shots stay out of the light mask so threats remain readable. The light count is capped and measured on the web build. Normal maps for the player and boss stay optional until the maintainer approves their art cost.
+- **5d — Dynamic lighting:** accepted by the maintainer on 2026-12-06.
+  - Ambience: a subtractive light limited to a light-mask bit shades ships, enemies and the boss. Shots, pickups and effects keep full brightness, so threats stay readable. `CanvasModulate` was dropped because it dims everything on its canvas. A `Shade` modulate darkens only the gameplay background.
+  - Lights: capped `PixelLight` points with a stepped, dithered texture light reactors, the plasma beam muzzle and impact, explosions and the boss death. Magenta columns follow the boss beam lanes. Background clouds, planets and debris catch the lights without the ambience, and explosion frames leave the ambience as light sources.
+  - Bloom: the Compatibility renderer has no 2D glow. Shots, missiles and beams are drawn again into a quarter-resolution capture, blurred there and added over the world. The glow stays off beam bodies, which keep their colors.
+  - Cost on desktop: about 0.1 ms per frame for lights and 0.2–0.3 ms for bloom; 5e measures the web build. Normal maps stay optional until the maintainer approves their art cost.
+  - Validation: every suite matches a baseline run of the branch before 5d.
 - **5e — Performance and effects quality (added 2026-12-06):**
   - Profile the web build during a dense wave and a boss fight: frame time and active effect, particle and light counts.
   - Remove the costs found, for example per-spawn group scans used for effect caps, unshared materials, or particle and light budgets.
   - Add an `EFFECTS: FULL / REDUCED` toggle to the main menu options, saved in `config`. Old saves default to `FULL`.
-  - Reduced mode lowers particle counts, drops trails, afterimages and dynamic lighting, and softens screen shake and flashes. Readability cues (hit flashes, shots, warnings) never change.
+  - Reduced mode lowers particle counts, drops trails, afterimages, dynamic lighting and bloom, and softens screen shake and flashes. Readability cues (hit flashes, shots, warnings) never change.
 
 All particles use `CPUParticles2D`, because GPU particle shaders fail on the web build.
 

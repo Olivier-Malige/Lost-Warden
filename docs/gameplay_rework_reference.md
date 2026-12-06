@@ -676,7 +676,7 @@ Planned commits:
   - an outline and pulse for selected upgrade cards.
 - Keep particle counts bounded and compatible with the GL Compatibility renderer.
 - Preserve the current 8-bit/Pico-8-inspired visual language and reuse existing sounds during this phase.
-- Add dynamic 2D lighting as the last sub-step (approved 2026-12-06): dimmed ambience, capped `PointLight2D` lights with a stepped pixel texture, and enemy shots excluded from lighting.
+- Add dynamic 2D lighting as the last sub-step (approved 2026-12-06): dimmed ambience, capped `PointLight2D` lights with a stepped pixel texture, and enemy shots excluded from lighting. A subtle selective bloom on shots, missiles and beams was added during the same sub-step.
 - Finish with a performance pass on the web build and a saved `FULL / REDUCED` effects option (approved 2026-12-06); reduced mode never removes readability cues.
 
 Validation:
