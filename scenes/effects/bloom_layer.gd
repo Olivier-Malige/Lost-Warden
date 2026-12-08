@@ -64,11 +64,22 @@ func _ready() -> void:
 	add_child(_composite)
 	get_viewport().size_changed.connect(_resize)
 	_resize()
+	add_to_group(EffectsQuality.GROUP)
+	apply_effects_quality(EffectsQuality.reduced)
 
 
 # Follows the world camera, including screen shake, at the capture's lower resolution.
 func _process(_delta: float) -> void:
 	_capture.canvas_transform = Transform2D().scaled(Vector2.ONE / DOWNSCALE) * get_viewport().canvas_transform
+
+
+# Hiding the layer alone would keep both captures rendering every frame, which is the actual cost.
+func apply_effects_quality(reduced: bool) -> void:
+	visible = not reduced
+	set_process(not reduced)
+	var mode := SubViewport.UPDATE_DISABLED if reduced else SubViewport.UPDATE_ALWAYS
+	_capture.render_target_update_mode = mode
+	_blur.render_target_update_mode = mode
 
 
 func _resize() -> void:

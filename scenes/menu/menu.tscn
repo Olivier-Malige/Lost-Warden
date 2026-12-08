@@ -289,6 +289,21 @@ theme_override_styles/focus = SubResource( "StyleButtonHover" )
 theme_override_styles/disabled = SubResource( "StyleButtonDisabled" )
 text = "FULLSCREEN"
 
+[node name="effects" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
+
+custom_minimum_size = Vector2(0, 23)
+layout_mode = 2
+theme_override_colors/font_color = Color( 0.839216, 0.839216, 0.32549, 1 )
+theme_override_colors/font_hover_color = Color( 0.952941, 0.921569, 0.866667, 1 )
+theme_override_fonts/font = ExtResource( 2 )
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource( "StyleButtonNormal" )
+theme_override_styles/hover = SubResource( "StyleButtonHover" )
+theme_override_styles/pressed = SubResource( "StyleButtonPressed" )
+theme_override_styles/focus = SubResource( "StyleButtonHover" )
+theme_override_styles/disabled = SubResource( "StyleButtonDisabled" )
+text = "EFFECTS : FULL"
+
 [node name="hiscore" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
 custom_minimum_size = Vector2(0, 23)
@@ -352,5 +367,6 @@ bus = &"Sounds"
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/coop" to="." method="_on_Coop_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/options" to="." method="_on_options_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/fullscreen" to="." method="_on_fullscreen_button_down"]
+[connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/effects" to="." method="_on_effects_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/hiscore" to="." method="_on_Hiscore_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/exit" to="." method="_on_Exit_button_down"]

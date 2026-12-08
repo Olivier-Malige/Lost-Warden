@@ -3,7 +3,7 @@ extends Control
 enum {
 	OPTION_RETURN, OPTION_CONTROLLER, OPTION_PLAYER1, OPTION_PLAYER2, OPTION_MUSIC, OPTION_SOUND,
 	OPTION_RESUME, OPTION_RESTART, OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE,
-	OPTION_EXIT, OPTION_FULLSCREEN
+	OPTION_EXIT, OPTION_FULLSCREEN, OPTION_EFFECTS
 }
 enum {MODE_SOLO, MODE_COOP}
 enum {MENU_START, MENU_OPTIONS, MENU_PAUSE, MENU_CONTROLLER}
@@ -25,6 +25,7 @@ const OPTION_NODES := {
 	OPTION_HISCORE: BUTTON_GROUP + "/hiscore",
 	OPTION_EXIT: BUTTON_GROUP + "/exit",
 	OPTION_FULLSCREEN: BUTTON_GROUP + "/fullscreen",
+	OPTION_EFFECTS: BUTTON_GROUP + "/effects",
 }
 
 var config = global.saveData.config
@@ -49,10 +50,11 @@ func set_mode(menu_mode: int) -> void:
 		MENU_START:
 			enabled = [OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE, OPTION_EXIT]
 		MENU_OPTIONS:
-			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_FULLSCREEN]
+			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_FULLSCREEN, OPTION_EFFECTS]
 			_set_toggle(BUTTON_GROUP + "/music", "MUSIC : ", config.music)
 			_set_toggle(BUTTON_GROUP + "/sound", "SOUND : ", config.sound)
 			_set_toggle(BUTTON_GROUP + "/fullscreen", _fullscreen_label().to_upper(), config.fullscreen)
+			_set_effects_label()
 		MENU_PAUSE:
 			enabled = [OPTION_RESUME, OPTION_OPTIONS, OPTION_RESTART, OPTION_EXIT]
 		MENU_CONTROLLER:
@@ -232,6 +234,13 @@ func _on_fullscreen_button_down() -> void:
 	call_deferred("_release_gameplay_input")
 
 
+func _on_effects_button_down() -> void:
+	config.reduced_effects = not config.reduced_effects
+	_set_effects_label()
+	global.setReducedEffects(config.reduced_effects)
+	global.save_Data()
+
+
 func _on_player1_button_down() -> void:
 	_cycle_controller(1)
 
@@ -260,6 +269,10 @@ func _set_toggle(path: String, prefix: String, on: bool) -> void:
 
 func _fullscreen_label() -> String:
 	return "BROWSER FULLSCREEN : " if OS.has_feature("web") else "FULLSCREEN : "
+
+
+func _set_effects_label() -> void:
+	get_node(BUTTON_GROUP + "/effects").set_text("EFFECTS : " + ("REDUCED" if config.reduced_effects else "FULL"))
 
 
 func _release_gameplay_input() -> void:

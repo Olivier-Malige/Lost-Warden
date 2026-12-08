@@ -45,7 +45,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var host := get_parent() as Node2D
-	if host == null or not host.is_visible_in_tree() or host.get_meta("pooled", false):
+	if EffectsQuality.reduced or host == null or not host.is_visible_in_tree() or host.get_meta("pooled", false):
 		if get_point_count() > 0:
 			clear_points()
 		return

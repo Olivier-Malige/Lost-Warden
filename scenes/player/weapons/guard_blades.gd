@@ -199,7 +199,7 @@ func _update_visuals() -> void:
 		for lag_index in GHOST_LAGS.size():
 			var ghost := _ghosts[index * GHOST_LAGS.size() + lag_index]
 			var lag_age: float = age - GHOST_LAGS[lag_index]
-			ghost.visible = _sprites[index].visible and lag_age > 0.0 and lag_age < DATA.sweep_motion_duration
+			ghost.visible = not EffectsQuality.reduced and _sprites[index].visible and lag_age > 0.0 and lag_age < DATA.sweep_motion_duration
 			ghost.rotation = deg_to_rad(_angle(index, lag_age) + 90.0)
 			ghost.flip_h = _sprites[index].flip_h
 			ghost.frame = _sprites[index].frame

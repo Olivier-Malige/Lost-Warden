@@ -28,8 +28,8 @@ static func light_up(item: CanvasItem, lit := true) -> void:
 
 
 # A flat subtractive light instead of CanvasModulate, which would also dim shots and effects.
-static func create_ambience() -> PointLight2D:
-	var light := PointLight2D.new()
+static func create_ambience() -> PixelLight:
+	var light := PixelLight.new()
 	light.name = "Ambience"
 	var image := Image.create(4, 4, false, Image.FORMAT_L8)
 	image.fill(Color.WHITE)
@@ -62,7 +62,7 @@ static func create_column(color: Color, half_width: float, energy := 1.0) -> Pix
 
 # Short light that fades out, for explosions; capped so a dense wave cannot pile lights up.
 static func flash(parent: Node, at: Vector2, color: Color, radius: float, energy := 1.0, duration := 0.25) -> void:
-	if parent == null or not parent.is_inside_tree() or _flashes >= MAX_FLASHES:
+	if parent == null or not parent.is_inside_tree() or _flashes >= MAX_FLASHES or EffectsQuality.reduced:
 		return
 	var light := create(color, radius, energy)
 	_flashes += 1
@@ -97,6 +97,16 @@ func _init() -> void:
 	range_item_cull_mask = LIT_MASK | BACKDROP_MASK
 	range_layer_min = BACKDROP_LAYER
 	texture_scale = 1.0
+
+
+# Reduced effects switch every light off, the ambience included, so ships return to full brightness.
+func _ready() -> void:
+	add_to_group(EffectsQuality.GROUP)
+	apply_effects_quality(EffectsQuality.reduced)
+
+
+func apply_effects_quality(reduced: bool) -> void:
+	enabled = not reduced
 
 
 static func _round_level(at: Vector2, radius: float) -> float:

@@ -15,7 +15,8 @@ static func spawn(parent: Node, at: Vector2, colors: PackedColorArray, count := 
 	if _active >= mini(limit, MAX_ACTIVE):
 		return null
 	var burst := PixelBurst.new()
-	burst.amount = clampi(count, 1, MAX_AMOUNT)
+	var scaled := ceili(count * 0.5) if EffectsQuality.reduced else count
+	burst.amount = clampi(scaled, 1, MAX_AMOUNT)
 	burst.lifetime = duration
 	burst.one_shot = true
 	burst.explosiveness = 1.0
