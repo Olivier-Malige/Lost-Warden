@@ -6,6 +6,7 @@ const FRAME_COUNT := 4
 const MAX_ACTIVE := 16
 const BOLT_SHADER := preload("res://scenes/combat/lightning_bolt.gdshader")
 const BOLT_WIDTH := 14.0
+static var _active := 0
 
 var links: Array[PackedVector2Array] = []
 var owner_id: StringName
@@ -22,8 +23,14 @@ func configure(segments: Array[PackedVector2Array], player_id: StringName, track
 	owner_id = player_id
 	_tracked_anchors.assign(tracked.duplicate(true))
 
+func _enter_tree() -> void:
+	_active += 1
+
+func _exit_tree() -> void:
+	_active -= 1
+
 func _ready() -> void:
-	if get_tree().get_nodes_in_group(&"energy_chain").size() >= MAX_ACTIVE:
+	if _active > MAX_ACTIVE:
 		set_process(false)
 		queue_free()
 		return

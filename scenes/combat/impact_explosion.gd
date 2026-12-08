@@ -4,6 +4,7 @@ const SHEET := preload("res://assets/sprites/combat/impact_explosion.png")
 const FRAME_COUNT := 8
 const MAX_ACTIVE := 8
 const RING_RADII := [24.0, 30.0, 36.0]
+static var _active := 0
 
 var owner_id: StringName = &""
 var rank := 0
@@ -17,8 +18,14 @@ func configure(at: Vector2, player_id: StringName, effect_rank: int) -> void:
 	rank = clampi(effect_rank, 1, 3)
 	age = 0.0
 
+func _enter_tree() -> void:
+	_active += 1
+
+func _exit_tree() -> void:
+	_active -= 1
+
 func _ready() -> void:
-	if get_tree().get_nodes_in_group(&"impact_explosion").size() >= MAX_ACTIVE:
+	if _active > MAX_ACTIVE:
 		set_process(false)
 		queue_free()
 		return

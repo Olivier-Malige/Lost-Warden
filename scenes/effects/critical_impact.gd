@@ -4,18 +4,25 @@ const SHEET := preload("res://assets/sprites/effects/critical_impact_sheet.png")
 const MAX_ACTIVE := 32
 const FRAME_SECONDS := 0.05
 const FRAME_COUNT := 6
+static var _active := 0
 
 var age := 0.0
 var team := 0
 
 static func spawn(parent: Node, at: Vector2, player_id: StringName) -> Sprite2D:
-	if parent.get_tree().get_nodes_in_group(&"critical_impact").size() >= MAX_ACTIVE:
+	if _active >= MAX_ACTIVE:
 		return null
 	var effect := new()
 	effect.team = 1 if player_id == &"player2" else 0
 	parent.add_child(effect)
 	effect.global_position = at.round()
 	return effect
+
+func _enter_tree() -> void:
+	_active += 1
+
+func _exit_tree() -> void:
+	_active -= 1
 
 func _ready() -> void:
 	add_to_group(&"critical_impact")

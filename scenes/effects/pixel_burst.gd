@@ -5,13 +5,14 @@ const MAX_ACTIVE := 40
 const MAX_AMOUNT := 32
 const SPARK_LIMIT := 28
 const IVORY := Color("fff8e8")
+static var _active := 0
 
 # One-shot square-pixel burst. CPU particles avoid the GPU particle shaders that fail on some web drivers.
 # Small frequent bursts pass a lower limit so they never starve explosions of slots.
 static func spawn(parent: Node, at: Vector2, colors: PackedColorArray, count := 8, speed := 60.0, duration := 0.3, limit := MAX_ACTIVE) -> PixelBurst:
 	if parent == null or not parent.is_inside_tree() or colors.is_empty():
 		return null
-	if parent.get_tree().get_nodes_in_group(&"pixel_burst").size() >= mini(limit, MAX_ACTIVE):
+	if _active >= mini(limit, MAX_ACTIVE):
 		return null
 	var burst := PixelBurst.new()
 	burst.amount = clampi(count, 1, MAX_AMOUNT)
@@ -49,6 +50,14 @@ static func fading_ramp(colors: PackedColorArray) -> Gradient:
 	gradient.offsets = offsets
 	gradient.colors = stops
 	return gradient
+
+
+func _enter_tree() -> void:
+	_active += 1
+
+
+func _exit_tree() -> void:
+	_active -= 1
 
 
 func _ready() -> void:

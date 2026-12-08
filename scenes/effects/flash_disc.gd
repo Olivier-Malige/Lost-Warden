@@ -8,12 +8,13 @@ const PIXEL_GLOW := preload("res://scenes/effects/pixel_glow.gdshader")
 
 static var _white_texture: ImageTexture
 static var _material: ShaderMaterial
+static var _active := 0
 
 # Brief pixelated glow that grows while fading out, so explosions get a hot core without new sprites.
 static func spawn(parent: Node, at: Vector2, color: Color, radius := 16.0, duration := 0.18, limit := MAX_ACTIVE) -> FlashDisc:
 	if parent == null or not parent.is_inside_tree():
 		return null
-	if parent.get_tree().get_nodes_in_group(&"flash_disc").size() >= mini(limit, MAX_ACTIVE):
+	if _active >= mini(limit, MAX_ACTIVE):
 		return null
 	var disc := FlashDisc.new()
 	disc.modulate = color
@@ -58,6 +59,14 @@ static func pixel_material() -> ShaderMaterial:
 
 func set_radius(radius: float) -> void:
 	set_glow_radius(self, radius)
+
+
+func _enter_tree() -> void:
+	_active += 1
+
+
+func _exit_tree() -> void:
+	_active -= 1
 
 
 func _ready() -> void:

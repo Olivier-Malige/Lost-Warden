@@ -9,6 +9,7 @@ const ART_RADII := [48.0, 80.0, 96.0]
 const AMBER := Color("ffb34a")
 # The ring is drawn larger than the damage range so its front can lead past it while fading out.
 const RING_LEAD := 0.8
+static var _active := 0
 
 var age := 0.0
 var rank := 0
@@ -33,8 +34,11 @@ func configure(player: Player, request: Dictionary) -> bool:
 	position = request.position
 	return true
 
+func _enter_tree() -> void:
+	_active += 1
+
 func _ready() -> void:
-	visible = get_tree().get_nodes_in_group(&"retaliation_pulse").size() < MAX_VISUALS
+	visible = _active <= MAX_VISUALS
 	_sprite = Sprite2D.new()
 	_sprite.texture = SHEET
 	_sprite.hframes = 8
@@ -99,4 +103,5 @@ func _release() -> void:
 	_hit = null
 
 func _exit_tree() -> void:
+	_active -= 1
 	_release()
