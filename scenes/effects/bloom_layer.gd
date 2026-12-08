@@ -7,8 +7,8 @@ const GLOW_LAYER := 1 << 9
 const DOWNSCALE := 4.0
 const BLUR_SHADER := preload("res://scenes/effects/bloom_blur.gdshader")
 
-@export var intensity := 1.2
-@export var spread := 1.0
+@export var intensity := 0.8
+@export var spread := 0.85
 
 var _capture := SubViewport.new()
 var _blur := SubViewport.new()

@@ -2,8 +2,8 @@ shader_type canvas_item;
 
 // Runs on the low-resolution glow capture, so a wide kernel stays cheap.
 uniform sampler2D source : filter_linear;
-uniform float intensity = 1.2;
-uniform float spread = 1.0;
+uniform float intensity = 0.8;
+uniform float spread = 0.85;
 // Share of the unblurred source removed from the glow: at 1 the glow stays off the bodies of
 // beams, which keep their own colors, and only spreads around the edges of every source.
 uniform float core_cut = 1.0;
