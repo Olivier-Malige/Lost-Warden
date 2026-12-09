@@ -389,11 +389,11 @@ func _destroy() -> void:
 	if _elite_indicator:
 		_elite_indicator.hide()
 	_report_debug_removal("killed" if hitByPlayerShot else "other")
-	var shake_strength := clampf(3.0 + sqrt(float(maxi(points, 0))) * 0.2, 3.0, 14.0)
-	Events.screen_shake_requested.emit(shake_strength, 0.08 + shake_strength * 0.015)
-	if shake_strength >= 4.0:
-		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, 0.08), 0.08)
-	_spawn_destruction_burst(shake_strength)
+	var weight := explosion_weight()
+	Events.screen_shake_requested.emit(lerpf(8.0, 26.0, weight), lerpf(0.25, 0.45, weight))
+	if weight >= 0.1:
+		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, lerpf(0.08, 0.14, weight)), lerpf(0.08, 0.14, weight))
+	_spawn_destruction_burst(weight)
 	# The explosion frames are a light source, so they leave the ambience shading.
 	if _hit_sprite:
 		PixelLight.light_up(_hit_sprite, false)
@@ -409,16 +409,22 @@ func _destroy() -> void:
 	if definition.drops_on_destroy:
 		call_deferred("_drop_debris")
 
-# Scales with the same strength as the screen shake so heavy ships explode visibly bigger than fodder.
-func _spawn_destruction_burst(strength: float) -> void:
+# Score tracks threat, elites included, so heavy ships shake the screen harder than fodder.
+func explosion_weight() -> float:
+	return clampf(sqrt(float(maxi(points, 0))) / 45.0, 0.0, 1.0)
+
+# The fireball spans the hull's collision footprint, so a large ship explodes visibly bigger; rocks shed no hull debris.
+func _spawn_destruction_burst(weight: float) -> void:
 	var colors := definition.burst_colors
 	if colors.is_empty():
 		return
-	var weight := inverse_lerp(3.0, 14.0, strength)
 	var hot := colors[mini(1, colors.size() - 1)]
-	PixelBurst.spawn(get_parent(), global_position, colors, roundi(lerpf(8.0, 18.0, weight)), lerpf(60.0, 115.0, weight), lerpf(0.3, 0.45, weight))
-	FlashDisc.spawn(get_parent(), global_position, Color(hot, 0.5), lerpf(10.0, 24.0, weight), lerpf(0.14, 0.22, weight))
-	PixelLight.flash(get_parent(), global_position, hot, lerpf(28.0, 60.0, weight), lerpf(1.6, 2.2, weight), lerpf(0.22, 0.36, weight))
+	var hull := $CollisionShape2D as CollisionShape2D
+	var footprint := hull.shape.get_rect().size * hull.scale.abs() if hull.shape else Vector2(24, 24)
+	var debris := definition.durability != EnemyDefinition.Durability.HAZARD
+	PixelExplosion.spawn(get_parent(), global_position, colors, maxf(footprint.x, footprint.y) * 0.5, weight, debris)
+	PixelBurst.spawn(get_parent(), global_position, colors, roundi(lerpf(8.0, 18.0, weight)), lerpf(70.0, 130.0, weight), lerpf(0.3, 0.45, weight))
+	PixelLight.flash(get_parent(), global_position, hot, lerpf(40.0, 96.0, weight), lerpf(1.6, 2.2, weight), lerpf(0.25, 0.4, weight))
 
 func impact_colors() -> PackedColorArray:
 	return definition.burst_colors if definition else PackedColorArray()
