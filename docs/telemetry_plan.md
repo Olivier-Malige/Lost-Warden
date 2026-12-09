@@ -1,6 +1,6 @@
 # Player telemetry plan
 
-Created: 2026-12-02. Status: **approved as track T** of the [gameplay roadmap](gameplay_rework_plan.md), on branch `feat/telemetry`. Steps T1-T6 are implemented (see progress sections); played-run checks of the T3/T4 events remain. Maintainer decisions are recorded at the end.
+Created: 2026-12-02. Status: **approved as track T** of the [gameplay roadmap](gameplay_rework_plan.md), merged to `master` on 2026-12-04. Steps T1-T6 are implemented (see progress sections); Windows/Linux export checks, played-run checks of the T2-T4 events and publishing the T5 notice remain. Maintainer decisions are recorded at the end.
 
 **Goal:** learn how real players play (survival time, deaths, builds, abandons) on itch.io web, Linux and Windows, with readable events that answer concrete balancing questions. Free and anonymous.
 

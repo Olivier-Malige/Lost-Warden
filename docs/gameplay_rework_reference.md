@@ -563,7 +563,7 @@ Planned commits:
 
 ## Phase 3 — Add experience orbs and run levels
 
-Delivery update on 2026-10-20: steps 1-4 of the [detailed step plan](../aidd_docs/tasks/2026_10/2026_10_19_phase_3_survival_builds/plan.md) are complete, with a first playable foundation: shared XP, personal ranks/offers, native selection/HUD, bounded orbs and paired art. The [contract](../aidd_docs/tasks/2026_10/2026_10_19_phase_3_survival_builds/contract.md) controls current native-scale prototype values and later synergies. See [validation evidence](phase_3_validation.md); calibration and the eight new offensive effects remain pending. The maintainer confirmed a four-offensive/three-utility build, XP/choices/synergies without rarity, and Nomad's manual secondary plasma signature outside slots. Future ships remain planning-only.
+Delivery update on 2026-10-20: steps 1-4 of the detailed step plan are complete, with a first playable foundation: shared XP, personal ranks/offers, native selection/HUD, bounded orbs and paired art. The contract controls current native-scale prototype values and later synergies. See [validation evidence](phase_3_validation.md); calibration and the eight new offensive effects remain pending. The maintainer confirmed a four-offensive/three-utility build, XP/choices/synergies without rarity, and Nomad's manual secondary plasma signature outside slots. Future ships remain planning-only.
 
 Maintainer revision on 2026-10-17: expand the power-up catalog to enable substantially different survival builds, then verify progression before redesigning the full enemy roster, formations, or density curve. The ranked stat upgrades below are the starting foundation, not the complete intended catalog.
 
