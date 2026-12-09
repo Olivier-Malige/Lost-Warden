@@ -1,22 +1,66 @@
 # Lost Warden
 
-8-bit shmup (8×8 sprites, Pico-8 palette) started at the OFFGame 2017 jam. Phaser prototype was dropped; the game was finished in Godot. Survive enemy waves, stack power-ups, chase high scores.
+Pixel-art survival shmup for one player or two in local co-op. Survive a continuous, escalating assault, collect XP from destroyed ships, pick upgrades at each level-up and shape every run into your own build until the Dread Ark arrives.
 
+**Current release:** Alpha 10 (`0.10.0`, 2026-12-02), see [release notes](docs/releases/alpha_10.md) and [devlog](docs/releases/alpha_10_devlog.md)  
+**Play:** [arknoid.itch.io/lost-warden](https://arknoid.itch.io/lost-warden), in the browser or as Windows and Linux downloads  
 **Engine:** Godot **4.7** (GL Compatibility)  
-**Main scene:** `res://scenes/main/main.tscn`  
-**Source:** https://github.com/Olivier-Malige/Lost-Warden
+**Main scene:** `res://scenes/main/main.tscn`
 
-## Run
+Started at the OFFGame 2017 jam as an 8-bit shmup; the jam prototype was dropped and the game continued in Godot.
+
+## Gameplay
+
+- **Continuous survival:** seeded encounters, a survival timer, an elimination counter and survival-time records, solo and co-op kept separately.
+- **XP and builds:** destroyed ships drop XP orbs. Each level-up pauses the action and offers upgrade cards. Every pilot has three offensive and three utility slots; picking a family again raises its rank. In co-op, XP is shared and each pilot picks their own upgrades.
+- **Offensive families:** side shots, critical hits, energy chains, micro-missiles, escort drones, orbiting satellites, impact explosions, guard blades and ricochet shards.
+- **Utilities:** speed, damage, fire rate, XP attraction, plasma reserve and recovery, piercing beam, Reflector Sphere, Reactive Armor and Retaliation Pulse.
+- **Dread Ark:** a two-phase boss with destructible cannons, hunter drone launches and a sustained beam, returning every five minutes of combat.
+- **Enemies:** formation drones, hunters, dive hunters, bombers, snipers, rear stalkers, bastions, assault commanders, asteroids and elite variants, with harder encounters after the first boss victory.
+
+Alpha 10 is experimental: upgrade strength, XP pacing, enemy health, boss difficulty and co-op pressure are still being balanced. The [gameplay roadmap](docs/gameplay_rework_plan.md) tracks what is done and what comes next.
+
+## Controls
+
+| Action | Keyboard | Gamepad |
+|--------|----------|---------|
+| Move | Arrows, WASD or ZQSD | Left stick / D-pad |
+| Fire (hold) | Space, keypad `+` or Insert | A / Cross |
+| Charge plasma beam | Left Shift | B / Circle |
+| Pause | Enter or R | Start or Back |
+| Confirm upgrade | Enter or keypad Enter | Start |
+
+In co-op, P1 uses gamepad 1 and P2 uses the keyboard by default (`global.saveData.config`).
+
+## Run from source
 
 1. Install [Godot 4.7](https://godotengine.org/download).
 2. Import this repo (or open `project.godot`).
-3. Press F5 — the main scene runs.
+3. Press F5: the main scene runs.
 
-See [AGENTS.md](AGENTS.md) for layout, naming, and coding conventions.
+See [AGENTS.md](AGENTS.md) for layout, naming and coding conventions.
+
+**Tests** are headless scripts in `tests/` (`extends SceneTree`), for example:
+
+```sh
+godot --headless -s tests/test_xp_orbs.gd
+```
+
+**Debug keys** (editor and debug builds only, off in release exports):
+
+| Key | Action |
+|-----|--------|
+| F1 / F2 | Lower / raise danger |
+| N | Skip the current encounter |
+| L | Gain a level |
+| F3–F9 | Speed, damage, side shot, shield, fire rate, plasma, max stats |
+| F10 | Paused full [debug inspector](docs/debug_screen.md) |
+| F11 | Compact metrics |
+| F12 | Start the boss now |
 
 ### Telemetry key (optional)
 
-The game sends anonymous play analytics to PostHog (EU) only when a project key is present. Without it, telemetry stays off and nothing is sent or queued.
+Release builds send anonymous play analytics to PostHog (EU) only when a project key is present. Without it, telemetry stays off and nothing is sent or queued.
 
 1. In PostHog, copy the **Project API key** (Settings → Project → General). It starts with `phc_`. Never use a personal API key.
 2. Create `data/telemetry/posthog_key.cfg`:
@@ -33,20 +77,23 @@ The file is git-ignored and never committed. Export presets include it explicitl
 ## Structure
 
 ```
-scenes/main/      entry, loader, star field, lights
-scenes/world/     playfield, background
-scenes/menu/      menu, start, game over, hi-score
-scenes/player/    ship, shield, beam
-scenes/enemies/   TIE, interceptor, turret, mother ship, asteroids
-scenes/combat/    enemy shots, projectile pool
-scenes/ui/        HUD, pause, power-ups
-scenes/waves/     wave spawner
-data/player/      player stats
-data/weapons/     weapon definitions (.tres)
-data/upgrades/    power-up definitions
-data/waves/       catalog + wave definitions
-core/             autoloads and save
-assets/           sprites, audio, fonts, ui, art, sources
+scenes/main/        entry, loader, star field, lights
+scenes/world/       playfield, background
+scenes/menu/        menu, start, game over, hi-score
+scenes/player/      ship, shield, beam
+scenes/enemies/     enemy families, asteroids
+scenes/bosses/      Dread Ark
+scenes/combat/      shots, projectile pool, combat effects
+scenes/effects/     hit flashes, critical impacts
+scenes/progression/ XP orbs, progression controller
+scenes/ui/          HUD, pause, upgrade selection, boss health
+scenes/waves/       encounter spawner
+scenes/debug/       debug inspector
+data/               player, weapons, upgrades, progression, enemies, bosses, waves, telemetry
+core/               autoloads, save, collision layers, seeded random
+assets/             sprites, audio, fonts, ui, art, sources
+tests/              headless test scripts
+docs/               roadmap, plans, validation, release notes
 ```
 
 Scripts sit next to their scenes. Resource scripts (`class_name` + `.tres`) live in `data/`.
@@ -57,41 +104,22 @@ Scripts sit next to their scenes. Resource scripts (`class_name` + `.tres`) live
 
 | Name | Script |
 |------|--------|
-| `global` | `core/global.gd` — score, wave, config, save |
-| `Events` | `core/events.gd` — event bus |
-| `PostHog` | `addons/posthog/posthog.gd` — PostHog SDK (third-party) |
-| `Telemetry` | `core/telemetry.gd` — anonymous play analytics, only caller of `PostHog` |
+| `global` | `core/global.gd`: score, run state, config, save |
+| `Events` | `core/events.gd`: event bus |
+| `Telemetry` | `core/telemetry.gd`: anonymous play analytics, only caller of `PostHog` |
+| `PostHog` | `addons/posthog/posthog.gd`: PostHog SDK (third-party) |
 
 JSON save via `core/save_service.gd` (`user://data.json`).
 
-**EventBus** (`Events`):
+**Event bus:** HUD, combat, progression and screen flow talk through `Events` signals (`score_changed`, `run_time_changed`, `energy_changed`, `player_damaged`, `upgrade_selection_requested`, `build_changed`, `boss_started`, `game_over_requested`, …). See `core/events.gd` for the full list.
 
-- `score_changed(score)`
-- `wave_changed(wave)`
-- `energy_changed(player_id, energy)`
-- `player_died`
-- `game_over_requested`
-- `powerup_collected(upgrade)`
-
-**Data-driven waves:** `data/waves/wave_catalog.tres` (`WaveDefinition` + `SpawnRule`). Runtime: `scenes/waves/wave_spawner.gd`.
-
-**Weapons / upgrades:** `WeaponDefinition`, `UpgradeDefinition`, `UpgradeTable` in `data/`. Runtime loadout: `PlayerLoadout`.
+**Data-driven content:** encounters in `data/waves/` (runtime `scenes/waves/wave_spawner.gd`); weapons and upgrades as `WeaponDefinition` / `UpgradeDefinition` resources, with the runtime `PlayerLoadout`.
 
 **Player:** `player.gd` + `player_weapons.gd` + `player_vitals.gd` + `player_loadout.gd`.
 
 **Projectiles:** pool in `scenes/combat/projectile_pool.gd`.
 
 **Collision layers** (`project.godot`): `player`, `enemy`, `player_shot`, `enemy_shot`, `pickup`, `asteroid`.
-
-**Debug:** enabled automatically in editor and debug builds, disabled in release exports. In game: F1/F2 previous/next wave; F3 speed; F4 damage; F5 side shot; F6 shield; F7 fire rate; F8 beam; F9 max stats, energy, and shield.
-
-## Controls
-
-Keyboard (AZERTY / QWERTY / arrows): Space (or keypad `+` / Insert) fires continuously; left Shift charges the plasma beam.
-
-Gamepad: stick / D-pad; A/Cross fires continuously and B/Circle charges the plasma beam. Pause: Enter, R, or Start / L1.
-
-In co-op, P1 is gamepad 0, P2 is keyboard (change in `global.saveData.config`).
 
 ## License
 
@@ -108,4 +136,4 @@ Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-OFFGame jam 2017 — Max, Dicard, Mike (O’clock). Godot continuation: Arknoid / Olivier Malige.
+OFFGame jam 2017: Max, Dicard, Mike (O’clock). Godot continuation: Arknoid / Olivier Malige.
