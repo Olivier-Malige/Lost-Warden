@@ -23,8 +23,9 @@
 /addons/.godot_ai_update/
 /override.cfg
 
-# Docs: only lasting references are tracked; plans, validation logs and art-pass journals stay local
+# Docs: only lasting references and the active roadmap are tracked; validation logs and art-pass journals stay local
 /docs/*
+!/docs/gameplay_rework_plan.md
 !/docs/universe_bible.md
 !/docs/color_palette.md
 !/docs/dark_space_generation_style.md
