@@ -25,6 +25,8 @@ func _ready() -> void:
 	$waveGenerator.enemy_spawned.connect(_on_debug_enemy_spawned)
 	get_viewport().size_changed.connect(_layout_for_viewport)
 	_layout_for_viewport()
+	add_child(PixelLight.create_ambience())
+	add_child(BloomLayer.new())
 	global.reset_run()
 	Events.score_changed.emit(0)
 	if $music.stream:

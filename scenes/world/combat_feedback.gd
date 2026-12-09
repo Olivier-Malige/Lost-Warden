@@ -3,6 +3,7 @@ extends Camera2D
 const MAX_SHAKE := 13.0
 const MAX_STRONG_SHAKE := 26.0
 const NOISE_SPEED := 36.0
+const REDUCED_FEEDBACK := 0.5
 
 var _noise := FastNoiseLite.new()
 var _noise_position := 0.0
@@ -41,6 +42,8 @@ func _process(delta: float) -> void:
 # Scripted heavy impacts can exceed the normal cap without amplifying ordinary combat.
 func _on_screen_shake_requested(strength: float, duration: float) -> void:
 	var impulse := maxf(strength, 0.0) * 0.5
+	if EffectsQuality.reduced:
+		impulse *= REDUCED_FEEDBACK
 	var limit := clampf(maxf(_shake_strength, impulse), MAX_SHAKE, MAX_STRONG_SHAKE)
 	_shake_strength = minf(_shake_strength + impulse, limit)
 	_shake_time = maxf(_shake_time, duration)
@@ -50,5 +53,7 @@ func _on_screen_flash_requested(color: Color, duration: float) -> void:
 	if _flash_tween:
 		_flash_tween.kill()
 	_flash.color = color
+	if EffectsQuality.reduced:
+		_flash.color.a *= REDUCED_FEEDBACK
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_flash, "color:a", 0.0, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

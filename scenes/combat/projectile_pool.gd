@@ -122,6 +122,7 @@ static func spawn(packed: PackedScene, world_pos: Vector2, parent: Node) -> Node
 	parent.add_child(node)
 	if node is Node2D:
 		(node as Node2D).global_position = world_pos
+		BloomLayer.mark(node)
 	return node
 
 

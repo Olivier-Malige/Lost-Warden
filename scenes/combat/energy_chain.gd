@@ -4,6 +4,9 @@ const SHEET := preload("res://assets/sprites/combat/energy_chain.png")
 const FRAME_SECONDS := 0.06
 const FRAME_COUNT := 4
 const MAX_ACTIVE := 16
+const BOLT_SHADER := preload("res://scenes/combat/lightning_bolt.gdshader")
+const BOLT_WIDTH := 14.0
+static var _active := 0
 
 var links: Array[PackedVector2Array] = []
 var owner_id: StringName
@@ -20,8 +23,14 @@ func configure(segments: Array[PackedVector2Array], player_id: StringName, track
 	owner_id = player_id
 	_tracked_anchors.assign(tracked.duplicate(true))
 
+func _enter_tree() -> void:
+	_active += 1
+
+func _exit_tree() -> void:
+	_active -= 1
+
 func _ready() -> void:
-	if get_tree().get_nodes_in_group(&"energy_chain").size() >= MAX_ACTIVE:
+	if _active > MAX_ACTIVE:
 		set_process(false)
 		queue_free()
 		return
@@ -32,17 +41,28 @@ func _ready() -> void:
 	for link in links:
 		var start := to_local(link[0]).round()
 		var finish := to_local(link[1]).round()
+		var team_color := Color("ff5a4d") if row == 0 else Color("7ad9ff")
 		var line := Line2D.new()
-		line.width = 3
-		line.default_color = Color("ff5a4d") if row == 0 else Color("7ad9ff")
+		line.width = BOLT_WIDTH
+		line.texture = FlashDisc.white_texture()
+		line.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+		var bolt := ShaderMaterial.new()
+		bolt.shader = BOLT_SHADER
+		bolt.set_shader_parameter("bolt_color", team_color)
+		bolt.set_shader_parameter("width_px", BOLT_WIDTH)
+		bolt.set_shader_parameter("length_px", maxf(start.distance_to(finish), 1.0))
+		bolt.set_shader_parameter("seed", float(_lines.size()) * 17.0 + float(get_instance_id() % 997))
+		line.material = bolt
 		add_child(line)
 		_lines.append(line)
-		var core := line.duplicate() as Line2D
+		PixelBurst.spawn(get_parent(), link[1], PackedColorArray([PixelBurst.IVORY, team_color]), 8, 90.0, 0.25, PixelBurst.SPARK_LIMIT)
+		FlashDisc.spawn(get_parent(), link[1], team_color, 8.0, 0.16, FlashDisc.IMPACT_LIMIT)
+		var core := Line2D.new()
 		core.width = 1
 		core.default_color = Color("fff8e8")
 		add_child(core)
 		_cores.append(core)
-		var sparks := line.duplicate() as Line2D
+		var sparks := Line2D.new()
 		sparks.width = 8
 		sparks.default_color = Color.WHITE
 		sparks.texture_mode = Line2D.LINE_TEXTURE_TILE
@@ -82,6 +102,7 @@ func _update_links() -> void:
 		var normal := direction.normalized().orthogonal()
 		var points := PackedVector2Array([start, (start + direction * 0.25 + normal * 3).round(), (start + direction * 0.5 - normal * 3).round(), (start + direction * 0.75 + normal * 2).round(), finish])
 		_lines[index].points = points
+		(_lines[index].material as ShaderMaterial).set_shader_parameter("length_px", maxf(start.distance_to(finish), 1.0))
 		_cores[index].points = points
 		_sparks[index].points = points
 		_anchors[index * 2].position = start
@@ -101,7 +122,6 @@ func _process(delta: float) -> void:
 	for anchor in _anchors:
 		anchor.region_rect.position.x = index * 48 + 32
 	for line in _lines:
-		line.width = 3 if index < 2 else 2
-		line.default_color = (Color("ff5a4d") if owner_id == &"player1" else Color("7ad9ff")) if index < 2 else (Color("c82436") if owner_id == &"player1" else Color("216bc2"))
+		(line.material as ShaderMaterial).set_shader_parameter("fade", 1.0 - age / (FRAME_SECONDS * FRAME_COUNT))
 	for core in _cores:
 		core.visible = index < 3

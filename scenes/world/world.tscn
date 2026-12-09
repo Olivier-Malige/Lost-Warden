@@ -373,4 +373,7 @@ speed_Y = 40.0
 speed_X = 0.0
 wave_theme_enabled = true
 
+[node name="Shade" type="CanvasModulate" parent="background"]
+color = Color(0.65, 0.65, 0.7, 1)
+
 [node name="ForegroundSpeedParticles" parent="." unique_id=452622272 instance=ExtResource("11")]

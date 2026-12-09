@@ -2,16 +2,23 @@ extends Sprite2D
 
 const SHEET := preload("res://assets/sprites/player/weapons/micro_missile_sheet.png")
 const MAX_ACTIVE := 24
+static var _active := 0
 var age := 0.0
 var team := 0
 
 static func spawn(parent: Node, at: Vector2, player_id: StringName) -> void:
-	if parent.get_tree().get_nodes_in_group(&"micro_missile_impact").size() >= MAX_ACTIVE:
+	if _active >= MAX_ACTIVE:
 		return
 	var effect := new()
 	effect.team = 1 if player_id == &"player2" else 0
 	parent.add_child(effect)
 	effect.global_position = at.round()
+
+func _enter_tree() -> void:
+	_active += 1
+
+func _exit_tree() -> void:
+	_active -= 1
 
 func _ready() -> void:
 	add_to_group(&"micro_missile_impact")

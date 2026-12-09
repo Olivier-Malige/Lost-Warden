@@ -3,6 +3,7 @@ extends Node2D
 const MAX_ACTIVE := 64
 const GOLD := Color("ffd35a")
 const IVORY := Color("fff8e8")
+static var _active := 0
 
 var collecting := false
 var accent := GOLD
@@ -13,7 +14,7 @@ var destination := Vector2.ZERO
 
 
 static func spawn(parent: Node, at: Vector2, color: Color = GOLD, collector: Node2D = null) -> Node2D:
-	if parent.get_tree().get_nodes_in_group(&"combat_feedback").size() >= MAX_ACTIVE:
+	if _active >= MAX_ACTIVE:
 		return null
 	var effect := new()
 	effect.accent = color
@@ -25,6 +26,14 @@ static func spawn(parent: Node, at: Vector2, color: Color = GOLD, collector: Nod
 	if collector != null:
 		effect.destination = effect.to_local(collector.global_position)
 	return effect
+
+
+func _enter_tree() -> void:
+	_active += 1
+
+
+func _exit_tree() -> void:
+	_active -= 1
 
 
 func _ready() -> void:

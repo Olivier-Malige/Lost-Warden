@@ -68,6 +68,7 @@ func _ready() -> void:
 		_hit_sprite = get_node_or_null("SpriteAsteroid") as Sprite2D
 	if _hit_sprite:
 		_hit_sprite.material = HIT_FLASH_MATERIAL
+		PixelLight.light_up(_hit_sprite)
 	if elite:
 		_setup_elite_indicator()
 
@@ -354,8 +355,8 @@ func _flash_hit(critical := false) -> void:
 		_hit_flash_tween.kill()
 	_set_hit_flash(1.0)
 	_hit_flash_tween = create_tween()
-	_hit_flash_tween.tween_interval(0.08 if critical else 0.04)
-	_hit_flash_tween.tween_method(_set_hit_flash, 1.0, 0.0, 0.12 if critical else 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_hit_flash_tween.tween_interval(0.1 if critical else 0.05)
+	_hit_flash_tween.tween_method(_set_hit_flash, 1.0, 0.0, 0.14 if critical else 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _set_hit_flash(amount: float) -> void:
 	_hit_sprite.set_instance_shader_parameter(&"hit_flash", amount)
@@ -392,6 +393,10 @@ func _destroy() -> void:
 	Events.screen_shake_requested.emit(shake_strength, 0.08 + shake_strength * 0.015)
 	if shake_strength >= 4.0:
 		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, 0.08), 0.08)
+	_spawn_destruction_burst(shake_strength)
+	# The explosion frames are a light source, so they leave the ambience shading.
+	if _hit_sprite:
+		PixelLight.light_up(_hit_sprite, false)
 	$sound_Explode.playing = true
 	$anim.play("explode")
 	$CollisionShape2D.set_deferred("disabled", true)
@@ -403,6 +408,20 @@ func _destroy() -> void:
 		_award_player_kill()
 	if definition.drops_on_destroy:
 		call_deferred("_drop_debris")
+
+# Scales with the same strength as the screen shake so heavy ships explode visibly bigger than fodder.
+func _spawn_destruction_burst(strength: float) -> void:
+	var colors := definition.burst_colors
+	if colors.is_empty():
+		return
+	var weight := inverse_lerp(3.0, 14.0, strength)
+	var hot := colors[mini(1, colors.size() - 1)]
+	PixelBurst.spawn(get_parent(), global_position, colors, roundi(lerpf(8.0, 18.0, weight)), lerpf(60.0, 115.0, weight), lerpf(0.3, 0.45, weight))
+	FlashDisc.spawn(get_parent(), global_position, Color(hot, 0.5), lerpf(10.0, 24.0, weight), lerpf(0.14, 0.22, weight))
+	PixelLight.flash(get_parent(), global_position, hot, lerpf(28.0, 60.0, weight), lerpf(1.6, 2.2, weight), lerpf(0.22, 0.36, weight))
+
+func impact_colors() -> PackedColorArray:
+	return definition.burst_colors if definition else PackedColorArray()
 
 func _award_player_kill() -> void:
 	global.register_kill(points, definition.id not in [&"asteroid_small", &"asteroid_large"])

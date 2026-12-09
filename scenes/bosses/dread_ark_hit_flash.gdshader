@@ -12,5 +12,5 @@ void fragment() {
 	float core = step(52.0, pixel.x) * (1.0 - step(76.0, pixel.x))
 		* step(16.0, pixel.y) * (1.0 - step(92.0, pixel.y));
 	float flash = max(core * hit_flash, max(port * port_hit_flash, starboard * starboard_hit_flash));
-	COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.94, 0.84), flash * 0.9);
+	COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.97, 0.92), flash);
 }

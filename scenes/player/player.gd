@@ -17,6 +17,12 @@ const IDLE_ANIMATION := &"idle"
 const LEFT_ANIMATION := &"left"
 const RIGHT_ANIMATION := &"right"
 const EXPLODE_ANIMATION := &"explode"
+const TEAM_COLORS := [Color("ff5a4d"), Color("7ad9ff")]
+const HIT_FLASH_MATERIAL := preload("res://scenes/effects/enemy_hit_flash.tres")
+const HIT_FLASH_HOLD := 0.1
+const HIT_FLASH_FADE := 0.2
+const REACTOR_LIGHT_RADIUS := 16.0
+const REACTOR_LIGHT_ENERGY := 0.9
 
 @onready var effects: PlayerEffects = $Runtime/Effects
 @onready var ship_sprite: Sprite2D = $Visuals/sprite
@@ -58,6 +64,10 @@ var _ship_rest_position := Vector2.ZERO
 var _motion := Vector2.ZERO
 var _beam_overdrive_left := 0.0
 var _movement_animation := StringName()
+var _overdrive_ready := false
+var _reserve_pulse_tween: Tween
+var _hit_flash_tween: Tween
+var _reactor_light: PixelLight
 
 func _ready() -> void:
 	energy = mini(STATS.starting_energy, STATS.energy_max)
@@ -83,12 +93,18 @@ func _setup_player() -> void:
 	var charge_texture := load("res://assets/sprites/player/" + id_Player + "_particle.png") as Texture2D
 	effects.setup(charge_texture, set_Player_2)
 	_ship_rest_position = ship_sprite.position
+	ship_sprite.material = HIT_FLASH_MATERIAL
+	PixelLight.light_up(ship_sprite)
+	_reactor_light = PixelLight.create(team_color(), REACTOR_LIGHT_RADIUS, REACTOR_LIGHT_ENERGY)
+	_reactor_light.position = $Visuals/Reactor.position
+	$Visuals.add_child(_reactor_light)
 	update_controller()
 	update_energy()
 	shooting_delay_timer.set_wait_time(loadout.fire_delay)
 	add_to_group("player")
 	_configure_collision()
 	Events.plasma_collected.connect(add_beam_charge)
+	Events.upgrade_choice_applied.connect(_on_upgrade_choice_applied)
 	_emit_upgrade_state()
 	update_beam_charge()
 
@@ -215,6 +231,11 @@ func _start_beam() -> void:
 	var kick := 4.0 if overdrive else 2.0
 	play_shot_recoil(kick, 0.1)
 	Events.screen_shake_requested.emit(kick, 0.1)
+	if overdrive:
+		var flash := team_color()
+		flash.a = 0.16
+		Events.screen_flash_requested.emit(flash, 0.12)
+		PixelBurst.spawn(get_parent(), primary_origin.global_position, PackedColorArray([PixelBurst.IVORY, team_color()]), 16, 110.0, 0.3)
 
 func _stop_beam() -> void:
 	if not beam_active:
@@ -230,6 +251,48 @@ func reset_weapon_input() -> void:
 func _update_effects(motion: Vector2, delta: float) -> void:
 	effects.update_reactor(motion.y, delta)
 
+func team_color() -> Color:
+	return TEAM_COLORS[1 if set_Player_2 else 0]
+
+# Gold sparks rise from the ship that took the upgrade, so each co-op player sees whose build changed.
+func _on_upgrade_choice_applied(_selection_id: int, player_id: StringName) -> void:
+	if player_id != StringName(id_Player) or state >= State.DYING:
+		return
+	var sparks := PixelBurst.spawn(self, global_position, PackedColorArray([PixelBurst.IVORY, Color("ffd35a"), Color("ff9d32")]), 18, 70.0, 0.6)
+	if sparks == null:
+		return
+	# Local coordinates keep the column on the ship while it moves.
+	sparks.local_coords = true
+	sparks.position = Vector2(0, 4)
+	sparks.direction = Vector2.UP
+	sparks.spread = 10.0
+	sparks.gravity = Vector2(0, -90)
+	sparks.damping_min = 0.0
+	sparks.damping_max = 0.0
+	sparks.explosiveness = 0.5
+	sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	sparks.emission_rect_extents = Vector2(9, 3)
+
+# Solid white silhouette, shared with enemies, so a hull hit reads at a glance.
+func play_hit_flash() -> void:
+	if _hit_flash_tween:
+		_hit_flash_tween.kill()
+	_set_hit_flash(1.0)
+	_hit_flash_tween = create_tween()
+	_hit_flash_tween.tween_interval(HIT_FLASH_HOLD)
+	_hit_flash_tween.tween_method(_set_hit_flash, 1.0, 0.0, HIT_FLASH_FADE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _set_hit_flash(amount: float) -> void:
+	ship_sprite.set_instance_shader_parameter(&"hit_flash", amount)
+
+func _play_reserve_ready_pulse() -> void:
+	if _reserve_pulse_tween:
+		_reserve_pulse_tween.kill()
+	ship_sprite.self_modulate = Color(1.9, 1.9, 1.9)
+	_reserve_pulse_tween = create_tween()
+	_reserve_pulse_tween.tween_property(ship_sprite, "self_modulate", Color.WHITE, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	PixelBurst.spawn(get_parent(), global_position, PackedColorArray([PixelBurst.IVORY, Color("72e0d1"), team_color()]), 14, 70.0, 0.35)
+
 func add_beam_charge(amount: float) -> void:
 	if state == State.DYING or state == State.DEAD or not is_finite(amount) or amount <= 0.0:
 		return
@@ -238,7 +301,11 @@ func add_beam_charge(amount: float) -> void:
 
 func update_beam_charge() -> void:
 	effects.update_plasma_reserve(beam_charge / loadout.beam_capacity)
-	Events.beam_charge_changed.emit(id_Player, beam_charge, loadout.beam_capacity, is_equal_approx(beam_charge, loadout.beam_capacity))
+	var reserve_full := is_equal_approx(beam_charge, loadout.beam_capacity)
+	if reserve_full and not _overdrive_ready and is_node_ready():
+		_play_reserve_ready_pulse()
+	_overdrive_ready = reserve_full
+	Events.beam_charge_changed.emit(id_Player, beam_charge, loadout.beam_capacity, reserve_full)
 
 
 func play_shot_recoil(amount := 1.0, duration := 0.07) -> void:
@@ -354,6 +421,8 @@ func _on_anim_animation_finished(n: StringName) -> void:
 		queue_free()
 
 func play_death_effect() -> void:
+	_reactor_light.hide()
+	PixelLight.flash(get_parent(), global_position, team_color(), 56.0, 2.0, 0.4)
 	ship_sprite.visible = false
 	explosion_sprite.visible = true
 	explosion_sprite.frame = 0

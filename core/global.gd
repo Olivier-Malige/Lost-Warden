@@ -27,6 +27,7 @@ var saveData := {
 		music = true,
 		sound = true,
 		fullscreen = true,
+		reduced_effects = false,
 		player1 = "gamepad1",
 		player2 = "keyboard",
 	}
@@ -46,12 +47,17 @@ func _ready() -> void:
 	saveData = _Save.load_data(saveData)
 	setSound(saveData.config.sound)
 	setMusic(saveData.config.music)
+	EffectsQuality.reduced = saveData.config.reduced_effects
 
 func setSound(state: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Sounds"), not state)
 
 func setMusic(state: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), not state)
+
+func setReducedEffects(state: bool) -> void:
+	EffectsQuality.reduced = state
+	get_tree().call_group(EffectsQuality.GROUP, &"apply_effects_quality", state)
 
 func save_Data() -> void:
 	_Save.save_data(saveData)

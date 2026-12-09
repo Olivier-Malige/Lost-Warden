@@ -3,7 +3,7 @@ extends Control
 enum {
 	OPTION_RETURN, OPTION_CONTROLLER, OPTION_PLAYER1, OPTION_PLAYER2, OPTION_MUSIC, OPTION_SOUND,
 	OPTION_RESUME, OPTION_RESTART, OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE,
-	OPTION_EXIT, OPTION_FULLSCREEN
+	OPTION_EXIT, OPTION_FULLSCREEN, OPTION_EFFECTS
 }
 enum {MODE_SOLO, MODE_COOP}
 enum {MENU_START, MENU_OPTIONS, MENU_PAUSE, MENU_CONTROLLER}
@@ -25,11 +25,13 @@ const OPTION_NODES := {
 	OPTION_HISCORE: BUTTON_GROUP + "/hiscore",
 	OPTION_EXIT: BUTTON_GROUP + "/exit",
 	OPTION_FULLSCREEN: BUTTON_GROUP + "/fullscreen",
+	OPTION_EFFECTS: BUTTON_GROUP + "/effects",
 }
 
 var config = global.saveData.config
 var _first_option: Button
 var _menu_mode: int = MENU_START
+var _entrance: Tween
 
 
 func _input(event: InputEvent) -> void:
@@ -48,10 +50,11 @@ func set_mode(menu_mode: int) -> void:
 		MENU_START:
 			enabled = [OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE, OPTION_EXIT]
 		MENU_OPTIONS:
-			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_FULLSCREEN]
+			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_FULLSCREEN, OPTION_EFFECTS]
 			_set_toggle(BUTTON_GROUP + "/music", "MUSIC : ", config.music)
 			_set_toggle(BUTTON_GROUP + "/sound", "SOUND : ", config.sound)
 			_set_toggle(BUTTON_GROUP + "/fullscreen", _fullscreen_label().to_upper(), config.fullscreen)
+			_set_effects_label()
 		MENU_PAUSE:
 			enabled = [OPTION_RESUME, OPTION_OPTIONS, OPTION_RESTART, OPTION_EXIT]
 		MENU_CONTROLLER:
@@ -75,6 +78,27 @@ func _show_options(enabled: Array[int]) -> void:
 	show()
 	_first_option = first
 	call_deferred("_enable_visible_options")
+	$Center/Panel.modulate.a = 0.0
+	call_deferred("_play_entrance")
+
+
+# Each menu page grows in from its center while its buttons fade in one after another.
+# Deferred so the panel has its final size before the pivot is taken.
+func _play_entrance() -> void:
+	if _entrance:
+		_entrance.kill()
+	var panel: Control = $Center/Panel
+	panel.pivot_offset = panel.size * 0.5
+	panel.scale = Vector2(0.94, 0.94)
+	_entrance = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel()
+	_entrance.tween_property(panel, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_entrance.tween_property(panel, "modulate:a", 1.0, 0.12)
+	var delay := 0.06
+	for button in get_node(BUTTON_GROUP).get_children():
+		if button is Control and button.visible:
+			button.modulate.a = 0.0
+			_entrance.tween_property(button, "modulate:a", 1.0, 0.12).set_delay(delay)
+			delay += 0.04
 
 
 func _enable_visible_options() -> void:
@@ -210,6 +234,13 @@ func _on_fullscreen_button_down() -> void:
 	call_deferred("_release_gameplay_input")
 
 
+func _on_effects_button_down() -> void:
+	config.reduced_effects = not config.reduced_effects
+	_set_effects_label()
+	global.setReducedEffects(config.reduced_effects)
+	global.save_Data()
+
+
 func _on_player1_button_down() -> void:
 	_cycle_controller(1)
 
@@ -238,6 +269,10 @@ func _set_toggle(path: String, prefix: String, on: bool) -> void:
 
 func _fullscreen_label() -> String:
 	return "BROWSER FULLSCREEN : " if OS.has_feature("web") else "FULLSCREEN : "
+
+
+func _set_effects_label() -> void:
+	get_node(BUTTON_GROUP + "/effects").set_text("EFFECTS : " + ("REDUCED" if config.reduced_effects else "FULL"))
 
 
 func _release_gameplay_input() -> void:

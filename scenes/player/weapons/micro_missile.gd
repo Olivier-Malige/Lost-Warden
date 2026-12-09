@@ -19,11 +19,13 @@ var age := 0.0
 var player_Id := ""
 var damage := 0.0
 var upgrade_rank := 1
+var _trail: PixelTrail
 
 func _ready() -> void:
 	super._ready()
 	add_to_group(&"micro_missile")
 	$CollisionShape2D.shape = $CollisionShape2D.shape.duplicate()
+	_trail = PixelTrail.attach(self, PackedColorArray([Color("464a52"), Color("b8b6ae"), Color("ff9d32")]), 10, 3.0)
 
 func prepare() -> void:
 	reset_hit_state()
@@ -63,6 +65,7 @@ func configure_missile(hit: PlayerHitSnapshot, service: Node, reservation: Strin
 	$CollisionShape2D.shape.size = weapon.collision_sizes[rank - 1]
 	$CollisionShape2D.position = weapon.collision_offsets[rank - 1]
 	$Sprite2D.frame = (16 if player_Id == "player2" else 0) + (rank - 1) * 4
+	if _trail: _trail.reset()
 
 func reset_hit_state() -> void:
 	var service = _hit_effects.get_ref() if _hit_effects else null

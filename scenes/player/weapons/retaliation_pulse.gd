@@ -6,6 +6,10 @@ const Feedback := preload("res://scenes/effects/combat_feedback.gd")
 const Layers := preload("res://core/collision_layers.gd")
 const MAX_VISUALS := 4
 const ART_RADII := [48.0, 80.0, 96.0]
+const AMBER := Color("ffb34a")
+# The ring is drawn larger than the damage range so its front can lead past it while fading out.
+const RING_LEAD := 0.8
+static var _active := 0
 
 var age := 0.0
 var rank := 0
@@ -14,6 +18,7 @@ var _hit: PlayerHitSnapshot
 var _service: WeakRef
 var visual_radius := 0.0
 var _sprite: Sprite2D
+var _ring: Sprite2D
 var _circle := CircleShape2D.new()
 var _cancelled := false
 
@@ -29,14 +34,20 @@ func configure(player: Player, request: Dictionary) -> bool:
 	position = request.position
 	return true
 
+func _enter_tree() -> void:
+	_active += 1
+
 func _ready() -> void:
-	visible = get_tree().get_nodes_in_group(&"retaliation_pulse").size() < MAX_VISUALS
+	visible = _active <= MAX_VISUALS
 	_sprite = Sprite2D.new()
 	_sprite.texture = SHEET
 	_sprite.hframes = 8
 	_sprite.vframes = 3
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
+	_ring = ShockRing.create(self, AMBER)
+	if visible:
+		PixelBurst.spawn(get_parent(), global_position, PackedColorArray([PixelBurst.IVORY, AMBER, Color("e15a43")]), 18, 150.0, 0.4)
 	add_to_group(&"retaliation_pulse")
 	z_index = 6
 	_advance(0.0)
@@ -73,6 +84,9 @@ func _advance(delta: float) -> void:
 		frame = 4 + mini(int((age - DATA.blast_active_duration) * 4 / (DATA.blast_visual_duration - DATA.blast_active_duration)), 3)
 		_sprite.scale = Vector2.ONE * DATA.range_value(rank) / ART_RADII[rank - 1]
 	_sprite.frame = (rank - 1) * 8 + frame
+	var ring_size := DATA.range_value(rank) / RING_LEAD
+	var fade_out := clampf((age - DATA.blast_active_duration) / (DATA.blast_visual_duration - DATA.blast_active_duration), 0.0, 1.0)
+	ShockRing.set_state(_ring, ring_size, visual_radius / ring_size + fade_out * (1.0 - RING_LEAD))
 	if age >= DATA.blast_visual_duration: cancel()
 
 func cancel() -> void:
@@ -89,4 +103,5 @@ func _release() -> void:
 	_hit = null
 
 func _exit_tree() -> void:
+	_active -= 1
 	_release()

@@ -30,10 +30,13 @@ func impacted() -> void:
 
 func reflected() -> void:
 	if not $sound_trowback.playing: $sound_trowback.play()
+	FlashDisc.spawn(_world(), global_position, _tint(), 14.0, 0.14, FlashDisc.IMPACT_LIMIT)
 
 func ruptured() -> void:
 	_rupture = BREAK_DURATION
 	if $SoundBreak.stream: $SoundBreak.play()
+	PixelBurst.spawn(_world(), global_position, PackedColorArray([PixelBurst.IVORY, Color("b979c8"), _tint()]), 20, 140.0, 0.4)
+	FlashDisc.spawn(_world(), global_position, Color("b979c8"), 24.0, 0.22)
 
 func returned() -> void:
 	_return = 0.12
@@ -65,3 +68,10 @@ func _draw() -> void:
 			var point := Vector2(side * 22, 0)
 			draw_line(point, point + Vector2(side * 6, 0), tint, 1.0)
 			draw_polyline(PackedVector2Array([point + Vector2(side * 3, -3), point + Vector2(side * 6, 0), point + Vector2(side * 3, 3)]), tint, 1.0)
+
+func _tint() -> Color:
+	return Color("ff5a4d") if _team == 0 else Color("7ad9ff")
+
+# Effects live in the world so they keep playing when the player moves or dies.
+func _world() -> Node:
+	return get_parent().get_parent()
