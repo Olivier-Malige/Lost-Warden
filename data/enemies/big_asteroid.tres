@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bq3xyl864avq8" path="res://data/enemies/enemy_definition.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/asteroid.tscn" id="2"]
 [ext_resource type="Resource" path="res://data/enemies/movement/big_asteroid_drift.tres" id="3"]
+[ext_resource type="Resource" path="res://data/effects/explosion_rock_l.tres" id="explosion_style"]
 
 [resource]
 script = ExtResource("1")
@@ -29,3 +30,4 @@ drop_scene = ExtResource("2")
 drop_count = 5
 sprite_variants = 4
 burst_colors = PackedColorArray(0.9529412, 0.92156863, 0.8666667, 1, 0.7490196, 0.53333336, 0.23921569, 1, 0.45490196, 0.46666667, 0.49019608, 1, 0.39607844, 0.2627451, 0.14509805, 1)
+explosion = ExtResource("explosion_style")

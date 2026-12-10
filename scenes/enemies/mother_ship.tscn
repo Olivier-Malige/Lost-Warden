@@ -1,7 +1,6 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource path="res://scenes/enemies/mother_ship.gd" type="Script" id=1]
-[ext_resource path="res://assets/sprites/enemies/grave_carrier_runtime.png" type="Texture2D" id=2]
 [ext_resource path="res://scenes/enemies/drone_reactor_particles.tscn" type="PackedScene" id=3]
 [ext_resource path="res://assets/audio/sfx/enemies/mother_ship_hit.wav" type="AudioStream" id=4]
 [ext_resource path="res://assets/audio/sfx/enemies/mother_ship_explode.wav" type="AudioStream" id=5]
@@ -15,16 +14,16 @@ length = 1.0
 loop_mode = 0
 step = 0.1
 tracks/0/type = "value"
-tracks/0/path = NodePath("ExplosionSprite:frame")
+tracks/0/path = NodePath("Sprite2D:visible")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.18, 0.36, 0.54, 0.72, 0.9),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [4, 5, 6, 7, 8, 9]
+"values": [false]
 }
 tracks/1/type = "value"
 tracks/1/path = NodePath("droneReactorParticles:visible")
@@ -74,22 +73,6 @@ tracks/4/keys = {
 "update": 1,
 "values": [ false ]
 }
-tracks/5/type = "value"
-tracks/5/path = NodePath("Sprite2D:visible")
-tracks/5/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [false]
-}
-tracks/6/type = "value"
-tracks/6/path = NodePath("ExplosionSprite:visible")
-tracks/6/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [true]
-}
 
 [sub_resource type="Animation" id=3]
 
@@ -126,11 +109,6 @@ shoot_timer_paths = [NodePath("shootTimer")]
 scale = Vector2(1, 1)
 texture = ExtResource("8")
 _sections_unfolded = [ "Transform3D" ]
-
-[node name="ExplosionSprite" type="Sprite2D" parent="." index="1"]
-visible = false
-texture = ExtResource( 2 )
-hframes = 10
 
 [node name="anim" type="AnimationPlayer" parent="." index="1"]
 libraries = {

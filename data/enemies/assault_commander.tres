@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://data/enemies/enemy_definition.gd" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/movement/interceptor_strafe.tres" id="2"]
+[ext_resource type="Resource" path="res://data/effects/explosion_m.tres" id="explosion_style"]
 
 [resource]
 script = ExtResource("1")
@@ -14,3 +15,4 @@ durability = 4
 xp_value = 5
 xp_drop_chance = 100
 movement_profile = ExtResource("2")
+explosion = ExtResource("explosion_style")

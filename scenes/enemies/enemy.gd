@@ -6,6 +6,8 @@ const EliteIndicatorScene := preload("res://scenes/enemies/elite_indicator.gd")
 const PlasmaCellScene := preload("res://scenes/ui/plasma_cell.tscn")
 const PROJECTILE_SPEED_MULTIPLIER := 1.1
 const HIT_FLASH_MATERIAL := preload("res://scenes/effects/enemy_hit_flash.tres")
+const ELITE_EXPLOSION_SCALE := 1.25
+const ELITE_CAMERA_BOOST := 1.4
 
 enum RewardDrop { NONE, PLASMA, POWER_UP }
 enum PatrolState { ENTERING, PATROLLING, EXITING }
@@ -390,13 +392,12 @@ func _destroy() -> void:
 		_elite_indicator.hide()
 	_report_debug_removal("killed" if hitByPlayerShot else "other")
 	var weight := explosion_weight()
-	Events.screen_shake_requested.emit(lerpf(8.0, 26.0, weight), lerpf(0.25, 0.45, weight))
-	if weight >= 0.1:
-		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, lerpf(0.08, 0.14, weight)), lerpf(0.08, 0.14, weight))
+	# Elites share their tier's explosion, larger and with a heavier camera kick.
+	var camera := ELITE_CAMERA_BOOST if elite else 1.0
+	Events.screen_shake_requested.emit(lerpf(8.0, 26.0, weight) * camera, lerpf(0.25, 0.45, weight) * camera)
+	if weight >= 0.1 or elite:
+		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, lerpf(0.08, 0.14, weight) * camera), lerpf(0.08, 0.14, weight))
 	_spawn_destruction_burst(weight)
-	# The explosion frames are a light source, so they leave the ambience shading.
-	if _hit_sprite:
-		PixelLight.light_up(_hit_sprite, false)
 	$sound_Explode.playing = true
 	$anim.play("explode")
 	$CollisionShape2D.set_deferred("disabled", true)
@@ -413,16 +414,12 @@ func _destroy() -> void:
 func explosion_weight() -> float:
 	return clampf(sqrt(float(maxi(points, 0))) / 45.0, 0.0, 1.0)
 
-# The fireball spans the hull's collision footprint, so a large ship explodes visibly bigger; rocks shed no hull debris.
 func _spawn_destruction_burst(weight: float) -> void:
+	SpriteExplosion.spawn(get_parent(), global_position, definition.explosion, ELITE_EXPLOSION_SCALE if elite else 1.0)
 	var colors := definition.burst_colors
 	if colors.is_empty():
 		return
 	var hot := colors[mini(1, colors.size() - 1)]
-	var hull := $CollisionShape2D as CollisionShape2D
-	var footprint := hull.shape.get_rect().size * hull.scale.abs() if hull.shape else Vector2(24, 24)
-	var debris := definition.durability != EnemyDefinition.Durability.HAZARD
-	PixelExplosion.spawn(get_parent(), global_position, colors, maxf(footprint.x, footprint.y) * 0.5, weight, debris)
 	PixelBurst.spawn(get_parent(), global_position, colors, roundi(lerpf(8.0, 18.0, weight)), lerpf(70.0, 130.0, weight), lerpf(0.3, 0.45, weight))
 	PixelLight.flash(get_parent(), global_position, hot, lerpf(40.0, 96.0, weight), lerpf(1.6, 2.2, weight), lerpf(0.25, 0.4, weight))
 

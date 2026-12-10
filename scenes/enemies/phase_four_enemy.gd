@@ -165,7 +165,6 @@ func _fire_fan(count: int, angle: float, speed: float) -> void:
 func _destroy() -> void:
 	super._destroy()
 	_hull_sprite.hide()
-	$Sprite2D.show()
 	queue_redraw()
 
 func _draw() -> void:

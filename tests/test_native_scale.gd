@@ -57,7 +57,7 @@ func _run() -> void:
 	_check(carrier.get_node("CollisionShape2D").shape.size * carrier.scale == Vector2(80, 96), "carrier hull collision must fit the broad hull")
 	var carrier_animations: AnimationPlayer = carrier.get_node("anim")
 	_check(not carrier_animations.has_animation(&"hit"), "carrier atlas must rely on the shared hit shader")
-	_check(carrier.get_node("ExplosionSprite").hframes == 10, "carrier explosion must retain the authored sequence")
+	_check(not carrier.has_node("ExplosionSprite") and carrier.definition.explosion.resource_path.ends_with("explosion_l.tres"), "carrier must use the shared large explosion")
 	_check(carrier.get_node("LeftTurretMount").position == Vector2(-14, -5) and carrier.get_node("RightTurretMount").position == Vector2(14, -5), "carrier turret mounts must align with hull sockets")
 	_check(carrier.get_node("LeftFrontCannon").position == Vector2(-14, 15) and carrier.get_node("RightFrontCannon").position == Vector2(14, 15), "carrier shots must start from the two front cannon muzzles")
 	var standalone_sprite: Sprite2D = standalone_turret.get_node("Sprite2D")
