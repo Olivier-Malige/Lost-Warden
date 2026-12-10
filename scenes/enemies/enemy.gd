@@ -394,7 +394,10 @@ func _destroy() -> void:
 	var weight := explosion_weight()
 	# Elites share their tier's explosion, larger and with a heavier camera kick.
 	var camera := ELITE_CAMERA_BOOST if elite else 1.0
-	Events.screen_shake_requested.emit(lerpf(8.0, 26.0, weight) * camera, lerpf(0.25, 0.45, weight) * camera)
+	var style := definition.explosion
+	var shake := style.shake if style else lerpf(8.0, 26.0, weight)
+	var shake_time := style.shake_time if style else lerpf(0.25, 0.45, weight)
+	Events.screen_shake_requested.emit(shake * camera, shake_time * camera)
 	if weight >= 0.1 or elite:
 		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, lerpf(0.08, 0.14, weight) * camera), lerpf(0.08, 0.14, weight))
 	_spawn_destruction_burst(weight)

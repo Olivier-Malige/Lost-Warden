@@ -7,6 +7,9 @@ extends Resource
 @export var sheet: Texture2D
 @export var frame_durations := PackedFloat32Array()
 @export_range(0, 8, 1) var debris := 0
+## Camera kick of one explosion of this tier, before the elite boost. Close deaths stack in the camera.
+@export var shake := 12.0
+@export var shake_time := 0.25
 
 
 func is_valid() -> bool:

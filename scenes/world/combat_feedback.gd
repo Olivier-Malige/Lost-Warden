@@ -1,7 +1,7 @@
 extends Camera2D
 
-const MAX_SHAKE := 13.0
-const MAX_STRONG_SHAKE := 26.0
+const MAX_SHAKE := 20.0
+const MAX_STRONG_SHAKE := 36.0
 const NOISE_SPEED := 36.0
 const REDUCED_FEEDBACK := 0.5
 
@@ -39,15 +39,20 @@ func _process(delta: float) -> void:
 		_noise.get_noise_2d(0.0, _noise_position) * strength
 	)
 
-# Scripted heavy impacts can exceed the normal cap without amplifying ordinary combat.
+# Explosions stack: each impulse adds to what is still shaking, so a burst of deaths kicks harder
+# than one. Stacking stops at MAX_SHAKE; one scripted heavy impact may reach MAX_STRONG_SHAKE alone.
 func _on_screen_shake_requested(strength: float, duration: float) -> void:
 	var impulse := maxf(strength, 0.0) * 0.5
 	if EffectsQuality.reduced:
 		impulse *= REDUCED_FEEDBACK
-	var limit := clampf(maxf(_shake_strength, impulse), MAX_SHAKE, MAX_STRONG_SHAKE)
-	_shake_strength = minf(_shake_strength + impulse, limit)
+	var current := 0.0
+	if _shake_time > 0.0:
+		var decay := _shake_time / maxf(_shake_duration, 0.001)
+		current = _shake_strength * decay * decay
+	var limit := clampf(maxf(current, impulse), MAX_SHAKE, MAX_STRONG_SHAKE)
+	_shake_strength = minf(current + impulse, limit)
 	_shake_time = maxf(_shake_time, duration)
-	_shake_duration = maxf(_shake_duration, _shake_time)
+	_shake_duration = _shake_time
 
 func _on_screen_flash_requested(color: Color, duration: float) -> void:
 	if _flash_tween:

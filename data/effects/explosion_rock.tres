@@ -7,3 +7,5 @@
 script = ExtResource("1")
 sheet = ExtResource("2")
 frame_durations = PackedFloat32Array(0.04, 0.04, 0.05, 0.05, 0.06, 0.06, 0.07, 0.08)
+shake = 14.0
+shake_time = 0.26

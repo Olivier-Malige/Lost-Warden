@@ -26,15 +26,16 @@ func _run() -> void:
 	stage.add_child(feedback)
 	feedback.set_process(false)
 	feedback._noise_position = 0.0
-	feedback._on_screen_shake_requested(26.0, 0.9)
+	for hit in 3:
+		feedback._on_screen_shake_requested(26.0, 0.9)
 	feedback._process(0.05)
 	var normal_offset: float = feedback.offset.length()
-	_check(feedback._shake_strength == feedback.MAX_SHAKE, "ordinary combat impacts retain their original shake cap")
+	_check(feedback._shake_strength == feedback.MAX_SHAKE, "stacked ordinary impacts stop at the normal shake cap")
 	feedback._process(2.0)
 	feedback._noise_position = 0.0
-	feedback._on_screen_shake_requested(52.0, 1.15)
+	feedback._on_screen_shake_requested(72.0, 1.2)
 	feedback._process(0.05)
-	_check(feedback.offset.length() > normal_offset * 1.9, "the heavier boss impulse produces roughly twice the actual camera displacement")
+	_check(feedback.offset.length() > normal_offset * 1.6, "the boss impulse clearly outweighs a capped stack of ordinary impacts")
 	feedback._process(2.0)
 	var events = root.get_node("Events")
 	var shakes: Array[Vector2] = []
@@ -71,8 +72,8 @@ func _run() -> void:
 	paused = false
 	effect._process(0.61)
 	_check(effect._next_burst == 8 and effect._final_fired, "eight hull explosions lead into a larger central detonation")
-	_check(shakes.back() == Vector2(52.0, 1.15), "the final detonation requests a stronger and longer boss shake")
-	_check(feedback._shake_strength == feedback.MAX_STRONG_SHAKE and feedback._shake_time >= 1.15, "the world camera reaches its larger scripted-impact limit at the final blast")
+	_check(shakes.back() == Vector2(72.0, 1.2), "the final detonation requests a stronger and longer boss shake")
+	_check(feedback._shake_strength == feedback.MAX_STRONG_SHAKE and feedback._shake_time >= 1.2, "the world camera reaches its larger scripted-impact limit at the final blast")
 	feedback._on_screen_shake_requested(6.0, 0.2)
 	_check(feedback._shake_strength == feedback.MAX_STRONG_SHAKE, "a small subsequent impact does not truncate the stronger boss shake")
 	_check(flash.color.a > 0.0 and layer.transform == Transform2D.IDENTITY, "the final blast flashes briefly without displacing the HUD layer")
@@ -84,8 +85,9 @@ func _run() -> void:
 	_check(is_instance_valid(effect) and effect.global_position == position_before, "the destruction sequence survives removal of the original boss actor")
 	feedback._process(1.3)
 	_check(feedback.offset == Vector2.ZERO and feedback._shake_strength == 0.0, "the strong shake decays completely without leaving the camera offset")
-	feedback._on_screen_shake_requested(26.0, 0.45)
-	_check(feedback._shake_strength == feedback.MAX_SHAKE, "ordinary combat returns to its normal shake cap after the boss effect ends")
+	for hit in 3:
+		feedback._on_screen_shake_requested(26.0, 0.45)
+	_check(feedback._shake_strength == feedback.MAX_SHAKE, "stacked ordinary impacts return to the normal shake cap after the boss effect ends")
 	effect._process(1.0)
 	await process_frame
 	_check(not is_instance_valid(effect), "the effect cleans itself up after the final blast")

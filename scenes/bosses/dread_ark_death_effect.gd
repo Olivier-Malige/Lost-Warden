@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 		var at := to_global(BURSTS[_next_burst][1])
 		_small_sound.position = BURSTS[_next_burst][1]
 		_small_sound.play()
-		Events.screen_shake_requested.emit(6.0, 0.2)
+		Events.screen_shake_requested.emit(10.0, 0.22)
 		var blast := SpriteExplosion.spawn(get_parent(), at, SMALL, BURSTS[_next_burst][2])
 		# Secondary blasts burn on top of the fading wreck, not under it like ordinary deaths.
 		if blast:
@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 	if not _final_fired and _elapsed >= FINAL_TIME:
 		_final_fired = true
 		_final_sound.play()
-		Events.screen_shake_requested.emit(52.0, 1.15)
+		Events.screen_shake_requested.emit(72.0, 1.2)
 		Events.screen_flash_requested.emit(Color(1.0, 0.72, 0.35, 0.18), 0.24)
 		SpriteExplosion.spawn(get_parent(), global_position, LARGE, FINAL_SCALE)
 		PixelBurst.spawn(get_parent(), global_position, PackedColorArray(BURST_COLORS), 24, 160.0, 0.6)

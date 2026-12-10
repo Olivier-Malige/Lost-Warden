@@ -39,6 +39,7 @@ func _check_styles() -> void:
 		check(style(id).is_valid(), id + ": one duration per square sheet cell")
 	check(style("s").duration() < style("m").duration() and style("m").duration() < style("l").duration(), "bigger tiers burn longer")
 	check(style("rock_l").sheet.get_height() > style("rock").sheet.get_height(), "the big asteroid breaks into a larger rock burst")
+	check(style("s").shake < style("m").shake and style("m").shake < style("l").shake and style("rock").shake < style("rock_l").shake, "bigger explosions shake the camera harder")
 	check(style("s").sheet.get_height() < style("m").sheet.get_height() and style("m").sheet.get_height() < style("l").sheet.get_height(), "bigger tiers use bigger cells")
 	for kind in ENEMIES:
 		var enemy = load("res://scenes/enemies/" + kind + ".tscn").instantiate()
