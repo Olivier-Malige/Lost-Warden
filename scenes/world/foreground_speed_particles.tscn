@@ -7,10 +7,10 @@ blend_mode = 1
 
 [node name="ForegroundSpeedParticles" type="CPUParticles2D"]
 z_as_relative = false
-z_index = 20
+z_index = -1
 position = Vector2(320, -16)
 material = SubResource("CanvasItemMaterial_streak")
-amount = 40
+amount = 28
 lifetime = 2.1
 preprocess = 2.1
 randomness = 0.35
