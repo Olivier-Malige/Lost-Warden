@@ -3,6 +3,12 @@ extends Node2D
 
 signal enemy_spawned(enemy: Enemy)
 
+# Same blue as the Grave Carrier warp-in, so every arrival reads as one family of cues.
+const ENTRY_CUE := Color("42b8ff")
+const ENTRY_LEAD := 0.6
+const ENTRY_INSET := 7.0
+const ENTRY_FADE := 0.4
+
 @export var catalog: WaveCatalog
 @export var config: WaveSpawnerConfig
 
@@ -28,6 +34,7 @@ var _boss: Enemy
 var _boss_data: BossDefinition
 var _reserved_boss_adds := 0
 var _boss_clear_left := 0.0
+var _entry_fades: Array[Dictionary] = []
 
 func _ready() -> void:
 	call_deferred("start_run")
@@ -565,6 +572,55 @@ func _draw() -> void:
 		var warning := Color("#ff9e68")
 		draw_polyline(PackedVector2Array([center + Vector2(-9, 5), center + Vector2(0, -5), center + Vector2(9, 5)]), warning, 2.0)
 		draw_line(center + Vector2(-10, 8), center + Vector2(10, 8), warning, 1.0)
+	_draw_entry_cues()
+
+# Edge chevrons for arrivals from the top and sides: shortly before a queued spawn and while the
+# ship is still off the playfield, then fading inward once it is in. Never changes when anything spawns.
+func _draw_entry_cues() -> void:
+	var left := (get_node("spawnPos0") as Node2D).position.x - 12.0
+	var right := (get_node("spawnPos%d" % (config.lane_count - 1)) as Node2D).position.x + 12.0
+	for item in _pending:
+		if item.get("edge", SpawnRule.Entry.TOP) != SpawnRule.Entry.BOTTOM and item.at - director.elapsed <= ENTRY_LEAD:
+			_draw_chevron(_entry_cue(item.position, left, right), ENTRY_CUE)
+	for child in get_children():
+		var enemy := child as Enemy
+		if enemy == null or enemy.destroyed or enemy.has_meta(&"entered_at"):
+			continue
+		var cue := _entry_cue(enemy.position, left, right)
+		if cue.is_empty():
+			enemy.set_meta(&"entered_at", director.elapsed)
+			if enemy.has_meta(&"entry_cue"):
+				_entry_fades.append({"cue": enemy.get_meta(&"entry_cue"), "at": director.elapsed})
+		else:
+			enemy.set_meta(&"entry_cue", cue)
+			_draw_chevron(cue, ENTRY_CUE)
+	var index := 0
+	while index < _entry_fades.size():
+		var age: float = director.elapsed - _entry_fades[index].at
+		if age >= ENTRY_FADE:
+			_entry_fades.remove_at(index)
+			continue
+		var cue: Array = _entry_fades[index].cue
+		var amount := age / ENTRY_FADE
+		_draw_chevron([cue[0] + cue[1] * roundf(amount * 6.0), cue[1]], Color(ENTRY_CUE, 1.0 - amount))
+		index += 1
+
+# Returns [center, inward direction] on the playfield edge, or [] once the point is inside.
+func _entry_cue(at: Vector2, left: float, right: float) -> Array:
+	if at.y < 0.0:
+		return [Vector2(at.x, ENTRY_INSET).round(), Vector2.DOWN]
+	if at.x < left:
+		return [Vector2(left + ENTRY_INSET, at.y).round(), Vector2.RIGHT]
+	if at.x > right:
+		return [Vector2(right - ENTRY_INSET, at.y).round(), Vector2.LEFT]
+	return []
+
+func _draw_chevron(cue: Array, color: Color) -> void:
+	if cue.is_empty():
+		return
+	var side: Vector2 = cue[1].orthogonal() * 5.0
+	var back: Vector2 = -cue[1] * 3.0
+	draw_polyline(PackedVector2Array([cue[0] + back + side, cue[0] - back, cue[0] + back - side]), color, 2.0)
 
 func _flush_pending() -> void:
 	var index := 0
