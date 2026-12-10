@@ -8,6 +8,22 @@ const PROJECTILE_SPEED_MULTIPLIER := 1.1
 const HIT_FLASH_MATERIAL := preload("res://scenes/effects/enemy_hit_flash.tres")
 const ELITE_EXPLOSION_SCALE := 1.25
 const ELITE_CAMERA_BOOST := 1.4
+const ROCK_IDS: Array[StringName] = [&"asteroid_small", &"asteroid_large"]
+# Rocks bounce off each other: restitution, how long a fresh rock (a split fragment above all) ignores
+# the others, the share of its drift fall speed a bounce always leaves so rocks never stall on screen,
+# and a cap on the sideways speed a bounce can give.
+const ROCK_BOUNCE := 0.6
+const ROCK_GRACE := 0.4
+const ROCK_MIN_FALL := 0.5
+const ROCK_MAX_SIDE_SPEED := 90.0
+const ROCK_IMPACT_SPEED := 20.0
+# Overlapping rocks (neighbouring spawn lanes, two rocks clamped to the same edge, fresh fragments) ease
+# apart by at most this many pixels a frame, already above the screen, instead of popping. Only rocks past
+# their grace time and fully on screen trade a bounce.
+const ROCK_MAX_PUSH := 3.0
+
+## Live drifting rocks in spawn order, so each pair is resolved once and in a repeatable order.
+static var _rocks: Array[Enemy] = []
 
 enum RewardDrop { NONE, PLASMA, POWER_UP }
 enum PatrolState { ENTERING, PATROLLING, EXITING }
@@ -25,6 +41,7 @@ var points := 0
 var speedX := 0.0
 var speedY := 0.0
 var setRotation := false
+var _rock_age := 0.0
 var speedRotation := 0.0
 var indexSprites: Variant
 var elite := false
@@ -73,6 +90,8 @@ func _ready() -> void:
 		PixelLight.light_up(_hit_sprite)
 	if elite:
 		_setup_elite_indicator()
+	if definition.id in ROCK_IDS:
+		_rocks.append(self)
 
 func _physics_process(delta: float) -> void:
 	if destroyed:
@@ -263,6 +282,61 @@ func _update_strafe(delta: float) -> void:
 func _update_drift(delta: float) -> void:
 	translate(Vector2(speedX, speedY) * delta)
 	_apply_horizontal_bounds()
+	if definition.id in ROCK_IDS:
+		_rock_age += delta
+		_bounce_off_rocks()
+
+func _exit_tree() -> void:
+	_rocks.erase(self)
+
+# Circle-circle bounce weighted by area, so a big rock shoves a small one aside. Rocks of one authored
+# formation (the debris walls) never touch each other, which keeps their dodge opening intact.
+func _bounce_off_rocks() -> void:
+	if destroyed:
+		return
+	var formation: Variant = get_meta(&"survival_formation") if has_meta(&"survival_formation") else null
+	for index in range(_rocks.find(self) + 1, _rocks.size()):
+		var other: Enemy = _rocks[index]
+		if not is_instance_valid(other) or other.destroyed:
+			continue
+		if formation != null and other.has_meta(&"survival_formation") and other.get_meta(&"survival_formation") == formation:
+			continue
+		var offset := other.global_position - global_position
+		var reach := _rock_radius() + other._rock_radius()
+		var distance := offset.length()
+		if distance >= reach:
+			continue
+		var normal := offset / distance if distance > 0.001 else Vector2.RIGHT
+		# Above the screen, overlapping arrivals split sideways so neither is held back from entering;
+		# two rocks stacked on one point (both clamped to an edge) split the same way.
+		var arriving := global_position.y < _rock_radius() or other.global_position.y < other._rock_radius()
+		var push := Vector2(1.0 if offset.x >= 0.0 else -1.0, 0.0) if arriving else normal
+		var mass := _rock_radius() ** 2
+		var other_mass := other._rock_radius() ** 2
+		var overlap := minf(reach - distance, ROCK_MAX_PUSH)
+		global_position -= push * overlap * other_mass / (mass + other_mass)
+		other.global_position += push * overlap * mass / (mass + other_mass)
+		var closing := (Vector2(other.speedX, other.speedY) - Vector2(speedX, speedY)).dot(normal)
+		if closing >= 0.0 or _rock_age < ROCK_GRACE or other._rock_age < ROCK_GRACE:
+			continue
+		if arriving:
+			continue
+		var impulse := -(1.0 + ROCK_BOUNCE) * closing / (1.0 / mass + 1.0 / other_mass)
+		_set_rock_velocity(Vector2(speedX, speedY) - normal * impulse / mass)
+		other._set_rock_velocity(Vector2(other.speedX, other.speedY) + normal * impulse / other_mass)
+		if closing < -ROCK_IMPACT_SPEED:
+			PixelBurst.spawn(get_parent(), global_position + normal * _rock_radius(), definition.burst_colors, 5, 50.0, 0.25)
+			if definition.id == &"asteroid_large" and other.definition.id == &"asteroid_large":
+				Events.screen_shake_requested.emit(2.0, 0.08)
+
+func _rock_radius() -> float:
+	return ($CollisionShape2D.shape as CircleShape2D).radius * absf(global_scale.x)
+
+func _set_rock_velocity(velocity: Vector2) -> void:
+	speedX = clampf(velocity.x, -ROCK_MAX_SIDE_SPEED, ROCK_MAX_SIDE_SPEED)
+	speedY = maxf(velocity.y, _movement_profile.velocity.y * _spawn_context.speed_multiplier * ROCK_MIN_FALL)
+	if not is_zero_approx(speedX):
+		_movement_direction = signf(speedX)
 
 func _update_patrol_exit(delta: float) -> void:
 	match _patrol_state:
