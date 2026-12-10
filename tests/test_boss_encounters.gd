@@ -229,7 +229,7 @@ func _test_fight(coop: bool) -> void:
 	boss._hit_something(boss.life, false)
 	boss._hit_something(1.0, false)
 	_check(defeats.count == 1 and spawner.director.state == EncounterDirector.State.RECOVERY, "a boss death starts recovery exactly once")
-	_check(not boss.combat_active and not boss.get_node("Sprite2D").visible and boss.get_node("ExplosionSprite").visible, "death stops attacks and plays the dedicated explosion")
+	_check(not boss.combat_active and not boss.get_node("Sprite2D").visible and not boss.get_node("ExplosionSprite").visible and not boss.get_tree().get_nodes_in_group("boss_death_effect").is_empty(), "death stops attacks and hands the explosion to the death sequence")
 	await process_frame
 	await process_frame
 	_check(get_nodes_in_group("boss_add").is_empty() and _shots().is_empty() and spawner._reserved_slots == 0, "boss defeat retires reinforcements and enemy projectiles safely")

@@ -426,7 +426,6 @@ func _destroy() -> void:
 	get_parent().add_child(effect)
 	effect.global_position = global_position
 	$Sprite2D.hide()
-	$ExplosionSprite.show()
 	super._destroy()
 	Events.boss_health_changed.emit(0.0, max_life, phase + 1)
 	defeated.emit()
