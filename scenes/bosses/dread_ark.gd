@@ -184,7 +184,7 @@ func _begin_next_attack() -> void:
 			attack = Attack.BEAM_CHARGE
 			_attack_left = boss_data.beam_charge_time
 			_play_visual("beam_charge")
-			_beam.warn()
+			_beam.warn(boss_data.beam_charge_time)
 			return
 		var sides := _available_guns()
 		if not sides.is_empty() and _gun_side not in sides:

@@ -170,6 +170,7 @@ func _test_fight(coop: bool) -> void:
 	boss._attack_cycle = 3
 	boss._physics_process(0.01)
 	_check(boss.attack == boss.Attack.BEAM_CHARGE and boss._beam.warning and not boss._beam.active, "the final phase warns the beam corridor without dealing damage")
+	_check(boss._beam.visible and is_equal_approx(boss._beam._warn_time, boss.boss_data.beam_charge_time) and boss.boss_data.beam_charge_time >= ShotTelegraph.HEAVY_LEAD, "the beam lanes show the charge for at least the heavy telegraph lead")
 	spawner._spawn_boss_reinforcements()
 	_check(spawner._pending.is_empty(), "beam preparation rejects new reinforcement launches")
 	var beam_x: float = boss.global_position.x

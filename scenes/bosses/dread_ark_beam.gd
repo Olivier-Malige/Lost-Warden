@@ -8,6 +8,10 @@ const LANE_LIGHT_COLOR := Color("f05a9d")
 # The lane light starts this far above the lane top so it also catches the cannon firing it.
 const LANE_LIGHT_LEAD := 16.0
 const LANE_LIGHT_SPREAD := 1.4
+const WARNING_DASH := 8.0
+const WARNING_GAP := 6.0
+const WARNING_MARCH := 60.0
+const SPARK_REACH := 18.0
 
 @export var offsets := PackedFloat32Array([0.0])
 # Side cannons sit higher than the main muzzle, so their lanes start this far above the beam origin.
@@ -18,18 +22,22 @@ var warning := false
 var width := 12.0
 var central_width := 12.0
 var damage_interval := 0.35
+var _warn_time := 0.96
 var _elapsed := 0.0
 var _contact_cooldowns: Dictionary[int, float] = {}
 var _energy_lines: Array[Line2D] = []
 var _muzzle_glows: Array[Sprite2D] = []
 var _lane_lights: Array[PixelLight] = []
 
-func warn() -> void:
+# The charge is drawn in the lanes themselves: dashed Hazard Orange corridors that march down and brighten,
+# sparks converging on each cannon mouth, then Flash White for the last part before the beam bites.
+func warn(duration := 0.96) -> void:
 	active = false
 	warning = true
+	_warn_time = maxf(duration, 0.01)
 	_elapsed = 0.0
 	_contact_cooldowns.clear()
-	hide()
+	show()
 	queue_redraw()
 
 func fire() -> void:
@@ -134,6 +142,9 @@ func _length() -> float:
 	return maxf(get_viewport_rect().end.y - global_position.y, 0.0)
 
 func _draw() -> void:
+	if warning:
+		_draw_warning()
+		return
 	if not active:
 		return
 	var length := _length()
@@ -145,3 +156,33 @@ func _draw() -> void:
 		for y in range(0, ceili(length - top), 64):
 			var height := minf(64, length - top - y)
 			draw_texture_rect_region(TEXTURE, Rect2(offset - visual_width * 0.5, top + y, visual_width, height), Rect2(frame * 32, 0, 32, height))
+
+func _draw_warning() -> void:
+	var amount := clampf(_elapsed / _warn_time, 0.0, 1.0)
+	var flashing := amount >= 1.0 - ShotTelegraph.WHITE_PART
+	var color := ShotTelegraph.FLASH if flashing else ShotTelegraph.HAZARD
+	color.a = lerpf(0.45, 1.0, minf(amount * 1.6, 1.0))
+	var length := _length()
+	var reach := lerpf(0.35, 1.0, minf(amount * 2.0, 1.0))
+	var march := fmod(_elapsed * WARNING_MARCH, WARNING_DASH + WARNING_GAP)
+	var sparks := 2 if EffectsQuality.reduced else 4
+	for offset in offsets:
+		var lane_width := central_width if is_zero_approx(offset) else width
+		var top := _lane_top(offset)
+		var bottom := top + (length - top) * reach
+		# Both edges of the real damage corridor, so the player reads its width, not just its centre.
+		for edge in [-0.5, 0.5]:
+			var x := roundf(offset + lane_width * edge)
+			var y := top + march
+			while y < bottom:
+				draw_line(Vector2(x, roundf(y)), Vector2(x, roundf(minf(y + WARNING_DASH, bottom))), color, ShotTelegraph.LINE_WIDTH)
+				y += WARNING_DASH + WARNING_GAP
+		var mouth := Vector2(offset, top)
+		draw_circle(mouth, lerpf(2.0, lane_width * 0.5, amount), color)
+		for index in sparks:
+			var angle := TAU * index / sparks + _elapsed * 3.0
+			var phase := fmod(_elapsed * 2.5 + float(index) / sparks, 1.0)
+			var spark := mouth + Vector2.from_angle(angle) * SPARK_REACH * (1.0 - phase)
+			draw_rect(Rect2(spark.round() - Vector2.ONE, Vector2(2, 2)), color)
+		if flashing:
+			draw_rect(Rect2(offset - lane_width * 0.5, top, lane_width, length - top), Color(ShotTelegraph.FLASH, 0.18))
