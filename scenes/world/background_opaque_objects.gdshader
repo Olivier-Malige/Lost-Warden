@@ -15,10 +15,13 @@ bool is_planet(vec4 source) {
 	return source.a > 0.35 && max(source.r, max(source.g, source.b)) < 0.34;
 }
 
+bool is_warm_star(vec4 source) {
+	return source.a > 0.5 && source.r > 0.55 && source.g > 0.3 && source.b < 0.35 && source.r > source.g * 1.25;
+}
+
 bool is_star(vec4 source) {
 	bool pale = source.r > 0.55 && source.g > 0.55 && source.b > 0.55;
-	bool amber = source.r > 0.55 && source.g > 0.3 && source.b < 0.35 && source.r > source.g * 1.25;
-	return source.a > 0.5 && (pale || amber);
+	return (source.a > 0.5 && pale) || is_warm_star(source);
 }
 
 // Premultiplied color prevents dark halos when blending faint cloud edges.
@@ -33,6 +36,10 @@ void fragment() {
 	vec4 source = texture(TEXTURE, UV);
 	bool planet = is_planet(source);
 	bool star = is_star(source);
+	// Warm amber stars and crosses read like enemy shots and sparks over the playfield.
+	if (is_warm_star(source)) {
+		discard;
+	}
 	if ((draw_mode == 1 || draw_mode == 5) && !star && horizontal_blend_width > 0.0) {
 		float u = fract(UV.x);
 		float edge_distance = min(u, 1.0 - u) / TEXTURE_PIXEL_SIZE.x;

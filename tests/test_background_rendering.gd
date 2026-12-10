@@ -55,10 +55,10 @@ func _check_shader_alpha() -> void:
 		var rendered := await _render(texture, mode)
 		for index in [0, 1, 2]:
 			_check(absf(rendered.get_pixel(index, 0).a - source.get_pixel(index, 0).a * 0.68) < 0.015, "cloud pass %d must retain authored transparency at pixel %d" % [mode, index])
-		for index in [3, 4]:
-			_check(rendered.get_pixel(index, 0).a > 0.98, "cloud pass %d must keep real stars visible" % mode)
+		_check(rendered.get_pixel(4, 0).a < 0.01, "cloud pass %d must hide warm stars that read like shots" % mode)
+		_check(rendered.get_pixel(3, 0).a > 0.98, "cloud pass %d must keep real stars visible" % mode)
 	var stars := await _render(texture, 3)
-	for index in [0, 1, 2, 5]:
+	for index in [0, 1, 2, 4, 5]:
 		_check(stars.get_pixel(index, 0).a < 0.01, "star pass must not turn cloud or edge pixel %d into a bright speck" % index)
 	var debris := await _render(texture, 4)
 	for index in [5, 6]:
