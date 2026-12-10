@@ -39,8 +39,8 @@ func _create_streak_texture() -> GradientTexture2D:
 	gradient.offsets = PackedFloat32Array([0.0, 0.72, 1.0])
 	gradient.colors = PackedColorArray([
 		Color(0.58, 0.72, 0.9, 0.0),
-		Color(0.78, 0.88, 1.0, 0.2),
-		Color(1.0, 0.97, 0.85, 0.5),
+		Color(0.78, 0.88, 1.0, 0.13),
+		Color(1.0, 0.97, 0.85, 0.32),
 	])
 	var streak := GradientTexture2D.new()
 	streak.gradient = gradient
