@@ -362,6 +362,8 @@ func _flash_hit(critical := false) -> void:
 
 func _set_hit_flash(amount: float) -> void:
 	_hit_sprite.set_instance_shader_parameter(&"hit_flash", amount)
+	# The subtractive ambience would dim the white peak to grey, so the hull leaves it while flashing.
+	PixelLight.light_up(_hit_sprite, amount <= 0.0)
 
 func _on_area_entered(area: Area2D) -> void:
 	if area.is_in_group("player") and area.get("defenses") != null:
