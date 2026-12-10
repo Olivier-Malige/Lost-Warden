@@ -5,9 +5,9 @@ enum Role { DIVER, BOMBER, SNIPER, STALKER, BASTION, COMMANDER }
 signal reinforcement_signal
 
 const SHOT := preload("res://scenes/combat/tie_shot.tscn")
-const WARNING := Color("#ffa467")
 const DIVE_WIND_UP := 0.65
-const DIVE_LANE := 70.0
+const AIM_LANE := 70.0
+const COMMAND_RING := 19.0
 const DIVE_RECOIL := 3.0
 const BOMB_WIND_UP := 0.9
 const STALKER_TURN_TIME := 0.35
@@ -24,6 +24,7 @@ var _stage := 0
 var _left := 0.0
 var _aim := Vector2.DOWN
 var _charge := Vector2.DOWN
+var _wind_up := 1.0
 var _bombs: Array[Vector2] = []
 var _entry := Vector2.ZERO
 var _stop := Vector2.ZERO
@@ -117,18 +118,19 @@ func _begin_attack() -> void:
 			_left = 0.65
 		Role.COMMANDER:
 			_left = 0.7
+	_wind_up = _left
 
 func _telegraph(delta: float) -> void:
 	if role == Role.DIVER:
 		# Visual wind-up only: the hull sprite backs off, the collider stays put.
-		_hull_sprite.position = (-_charge * DIVE_RECOIL * _dive_progress()).round()
+		_hull_sprite.position = (-_charge * DIVE_RECOIL * _wind_progress()).round()
 	elif role == Role.SNIPER and _left > 0.8:
 		_aim = _target_direction()
 	elif role == Role.BOMBER:
 		position.x += _horizontal * 82.0 * delta
 
-func _dive_progress() -> float:
-	return clampf(1.0 - _left / DIVE_WIND_UP, 0.0, 1.0)
+func _wind_progress() -> float:
+	return clampf(1.0 - _left / _wind_up, 0.0, 1.0)
 
 func _execute() -> void:
 	_stage = 2
@@ -196,33 +198,37 @@ func _draw() -> void:
 	if role == Role.BOMBER and (_stage == 1 or (_stage == 2 and _left > 0.0)):
 		for bomb in _bombs:
 			var center := to_local(_bomb_world_position(bomb))
-			var zone_color := ShotTelegraph.FLASH if _stage == 2 or bomb_progress() >= 1.0 - ShotTelegraph.WHITE_PART else ShotTelegraph.HAZARD
+			var zone_color := ShotTelegraph.FLASH if _stage == 2 else _telegraph_color(bomb_progress())
 			draw_circle(center, 36.0, Color(zone_color, 0.12 if _stage == 1 else 0.45))
 			draw_arc(center, 36.0, 0.0, TAU, 40, zone_color, 2.0)
 	elif _stage == 1:
 		match role:
 			Role.DIVER:
-				_draw_dive_lane()
-			Role.SNIPER:
-				draw_line(Vector2.ZERO, _aim * 760.0, Color(WARNING, 0.85 if _left <= 0.8 else 0.35), 1.0)
+				_draw_aim_lane(_charge)
+			Role.SNIPER, Role.STALKER, Role.BASTION:
+				_draw_aim_lane(_aim)
 			_:
-				draw_arc(Vector2.ZERO, 19.0, 0.0, TAU, 24, WARNING, 1.0)
+				var amount := _wind_progress()
+				draw_arc(Vector2.ZERO, lerpf(COMMAND_RING, COMMAND_RING * 0.6, amount), 0.0, TAU, 24, _telegraph_color(amount), 2.0)
 
-# Charge lane in the shared telegraph style: 2 px dashes marching along the dive, Hazard Orange
+# Charge or aim lane in the shared telegraph style: 2 px dashes marching along the attack, Hazard Orange
 # turning Flash White for the last part of the wind-up, with an arrow head at the far end.
-func _draw_dive_lane() -> void:
-	var amount := _dive_progress()
-	var color := ShotTelegraph.FLASH if amount >= 1.0 - ShotTelegraph.WHITE_PART else ShotTelegraph.HAZARD
+func _draw_aim_lane(direction: Vector2) -> void:
+	var amount := _wind_progress()
+	var color := _telegraph_color(amount)
 	var start := 14.0
-	var length := lerpf(DIVE_LANE * 0.4, DIVE_LANE, minf(amount * 2.0, 1.0))
+	var length := lerpf(AIM_LANE * 0.4, AIM_LANE, minf(amount * 2.0, 1.0))
 	var march := fmod(amount * 40.0, 10.0)
 	var along := start + march
 	while along < length:
-		draw_line((_charge * along).round(), (_charge * minf(along + 6.0, length)).round(), color, 2.0)
+		draw_line((direction * along).round(), (direction * minf(along + 6.0, length)).round(), color, 2.0)
 		along += 10.0
-	var tip := (_charge * (length + 2.0)).round()
-	var side := _charge.orthogonal() * 3.0
-	draw_polyline(PackedVector2Array([tip - _charge * 3.0 + side, tip, tip - _charge * 3.0 - side]), color, 2.0)
+	var tip := (direction * (length + 2.0)).round()
+	var side := direction.orthogonal() * 3.0
+	draw_polyline(PackedVector2Array([tip - direction * 3.0 + side, tip, tip - direction * 3.0 - side]), color, 2.0)
+
+func _telegraph_color(amount: float) -> Color:
+	return ShotTelegraph.FLASH if amount >= 1.0 - ShotTelegraph.WHITE_PART else ShotTelegraph.HAZARD
 
 ## Strike wind-up from 0 to 1 while the Bomber's zones are marked, -1 once they have struck.
 func bomb_progress() -> float:
