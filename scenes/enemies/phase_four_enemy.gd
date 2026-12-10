@@ -6,6 +6,9 @@ signal reinforcement_signal
 
 const SHOT := preload("res://scenes/combat/tie_shot.tscn")
 const WARNING := Color("#ffa467")
+const DIVE_WIND_UP := 0.65
+const DIVE_LANE := 150.0
+const DIVE_RECOIL := 3.0
 
 @export var role: Role
 @export var hull_texture: Texture2D
@@ -87,7 +90,7 @@ func _begin_attack() -> void:
 	_aim = _target_direction()
 	match role:
 		Role.DIVER:
-			_left = 0.65
+			_left = DIVE_WIND_UP
 			_charge = Vector2(_aim.x, maxf(_aim.y, 0.3)).normalized()
 		Role.BOMBER:
 			_left = 0.9
@@ -103,13 +106,20 @@ func _begin_attack() -> void:
 			_left = 0.7
 
 func _telegraph(delta: float) -> void:
-	if role == Role.SNIPER and _left > 0.8:
+	if role == Role.DIVER:
+		# Visual wind-up only: the hull sprite backs off, the collider stays put.
+		_hull_sprite.position = (-_charge * DIVE_RECOIL * _dive_progress()).round()
+	elif role == Role.SNIPER and _left > 0.8:
 		_aim = _target_direction()
 	elif role == Role.BOMBER:
 		position.x += _horizontal * 82.0 * delta
 
+func _dive_progress() -> float:
+	return clampf(1.0 - _left / DIVE_WIND_UP, 0.0, 1.0)
+
 func _execute() -> void:
 	_stage = 2
+	_hull_sprite.position = Vector2.ZERO
 	match role:
 		Role.BOMBER:
 			for player in get_tree().get_nodes_in_group(&"player"):
@@ -178,8 +188,24 @@ func _draw() -> void:
 	elif _stage == 1:
 		match role:
 			Role.DIVER:
-				draw_line(Vector2.ZERO, _charge * 110.0, WARNING, 1.0)
+				_draw_dive_lane()
 			Role.SNIPER:
 				draw_line(Vector2.ZERO, _aim * 760.0, Color(WARNING, 0.85 if _left <= 0.8 else 0.35), 1.0)
 			_:
 				draw_arc(Vector2.ZERO, 19.0, 0.0, TAU, 24, WARNING, 1.0)
+
+# Charge lane in the shared telegraph style: 2 px dashes marching along the dive, Hazard Orange
+# turning Flash White for the last part of the wind-up, with an arrow head at the far end.
+func _draw_dive_lane() -> void:
+	var amount := _dive_progress()
+	var color := ShotTelegraph.FLASH if amount >= 1.0 - ShotTelegraph.WHITE_PART else ShotTelegraph.HAZARD
+	var start := 14.0
+	var length := lerpf(DIVE_LANE * 0.4, DIVE_LANE, minf(amount * 2.0, 1.0))
+	var march := fmod(amount * 40.0, 10.0)
+	var along := start + march
+	while along < length:
+		draw_line((_charge * along).round(), (_charge * minf(along + 6.0, length)).round(), color, 2.0)
+		along += 10.0
+	var tip := (_charge * (length + 2.0)).round()
+	var side := _charge.orthogonal() * 5.0
+	draw_polyline(PackedVector2Array([tip - _charge * 5.0 + side, tip, tip - _charge * 5.0 - side]), color, 2.0)
