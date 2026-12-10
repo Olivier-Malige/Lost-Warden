@@ -8,6 +8,10 @@ const SHOT := preload("res://scenes/combat/tie_shot.tscn")
 const DIVE_WIND_UP := 0.65
 const AIM_LANE := 70.0
 const COMMAND_RING := 19.0
+# The reinforcement call sends rings out in the arrival blue, tying it to the edge chevrons that follow.
+const CALL_TIME := 0.55
+const CALL_REACH := 56.0
+const CALL_COLOR := Color("42b8ff")
 const DIVE_RECOIL := 3.0
 const BOMB_WIND_UP := 0.9
 const STALKER_TURN_TIME := 0.35
@@ -212,6 +216,12 @@ func _draw() -> void:
 			_:
 				var amount := _wind_progress()
 				draw_arc(Vector2.ZERO, lerpf(COMMAND_RING, COMMAND_RING * 0.6, amount), 0.0, TAU, 24, _telegraph_color(amount), 2.0)
+	elif _stage == 2 and role == Role.COMMANDER and -_left < CALL_TIME:
+		for ring in (1 if EffectsQuality.reduced else 2):
+			var amount := clampf((-_left - ring * 0.12) / (CALL_TIME - 0.12), 0.0, 1.0)
+			if amount > 0.0 or ring == 0:
+				var reach := lerpf(COMMAND_RING * 0.6, CALL_REACH, 1.0 - pow(1.0 - amount, 2.0))
+				draw_arc(Vector2.ZERO, reach, 0.0, TAU, 40, Color(CALL_COLOR, 1.0 - amount), 2.0)
 
 # Charge or aim lane in the shared telegraph style: 2 px dashes marching along the attack, Hazard Orange
 # turning Flash White for the last part of the wind-up, with an arrow head at the far end.
