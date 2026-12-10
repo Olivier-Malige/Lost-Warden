@@ -27,8 +27,9 @@ The split is implemented locally. Validation: 142 targeted reflector checks, 343
 | 3 — Experience and power-ups | XP, personal builds, original weapon sprites and audiovisual level-up choices | In progress; steps 1-4 and 6-13 implemented; plasma piercing, criticals, chains, micro-missiles, escort drones, orbiting satellites, impact explosions, guard blades and ricochet shards playable; human XP acceptance deferred |
 | 4 — Enemies and density | Six combat roles, multidirectional entries, obstacle passages and escalating endless survival | Implemented for playtest; solo/co-op gameplay and XP pacing acceptance pending |
 | 5 — Combat effects | Impacts, explosions, collections, upgrade feedback, UI motion, dynamic lighting and effects quality | Complete (2026-12-08); 5a to 5e accepted, merged to `master` on 2026-12-09 |
-| 6 — Final balance | Complete solo/co-op runs, performance and regression checks | Planned; includes deferred co-op gameplay acceptance after power-up and balance rework |
-| T — Player telemetry | Anonymous PostHog events for runs, builds, deaths and abandons on web, Linux and Windows | Complete (2026-12-04); release events confirmed in PostHog and the itch.io notice is published; feeds Phase 6 balance |
+| 6 — Per-item visual identity | Distinct spawn, telegraph, hit and death visuals for every enemy, power-up and pickup, a shared explosion library and a spectacular Dread Ark death | In progress; 6a audit delivered, 6b explosion library approved |
+| 7 — Final balance | Complete solo/co-op runs, performance and regression checks | Planned; includes deferred co-op gameplay acceptance after power-up and balance rework |
+| T — Player telemetry | Anonymous PostHog events for runs, builds, deaths and abandons on web, Linux and Windows | Complete (2026-12-04); release events confirmed in PostHog and the itch.io notice is published; feeds Phase 7 balance |
 
 ## Phase 2 — Continuous survival foundation
 
@@ -54,7 +55,7 @@ Unmodified player beams stop at the first impact, damage only that obstacle and 
 
 Debug tools: **F11** toggles compact metrics; **F10** opens the [paused full inspector](debug_screen.md); **F12** starts a boss immediately during active gameplay.
 
-No implementation remains in Phase 2. Carry the deferred co-op gameplay acceptance into Phase 6, after the power-up and balance rework.
+No implementation remains in Phase 2. Carry the deferred co-op gameplay acceptance into Phase 7, after the power-up and balance rework.
 
 ## Phase 3 — Create varied survival builds
 
@@ -136,9 +137,24 @@ Delivered on `feat/phase-5-vfx` in sub-steps. Each one is restated before work a
 
 All particles use `CPUParticles2D`, because GPU particle shaders fail on the web build.
 
+## Phase 6 — Per-item visual identity
+
+Give each enemy, power-up and pickup its own readable look in every state (spawn, telegraph, hit, death, elite) instead of the shared Phase 5 effects. Scope: GitHub issue #6. Delivered on `feat/phase-6-vfx` in sub-steps; each one stops for a maintainer playtest.
+
+- **6a — Audit and style guide:** one sheet per item with GL Compatibility captures, readability/identity/cost scores and a keep/tweak/redo decision, kept as a local working document (`docs/phase_6_vfx_audit.md`, untracked like other journals). Role colors, telegraph rules, explosion tiers and budgets extend the [color palette](color_palette.md). No gameplay code.
+- **6b — Explosion library:** shared S/M/L explosions with ragged, see-through smoke, a fireless rock break-up in two sizes, energy and debris sheets, drawn in Aseprite (`assets/sources/effects/explosion_*.aseprite`). Each `EnemyDefinition` picks an `ExplosionStyle` (`data/effects/`), played by `SpriteExplosion`; it replaces the per-enemy `explode` frames and the Phase 5 disc fireball (`PixelExplosion`, removed). Enemy `explode` animations now only hide the hull and time the node. Each style also sets its screen shake; close explosions stack up to a cap of 20 (36 for one scripted heavy impact). Elites reuse their tier at 125% with a 40% stronger shake and flash. The Dread Ark death keeps its hull chain and shockwave but now uses the shared M blasts and a 2.25x L core (full rework stays in 6e). Approved by the maintainer in playtest captures.
+- **6c — Base enemies:** Razor Wing, Razor Fighter, Talon Interceptor, Siege Turret, Grave Carrier and its turret, asteroids.
+- **6d — Phase 4 enemies and elites:** Dive Hunter, Bomber, Sniper, Rear Stalker, Bastion, Assault Commander.
+- **6e — Dread Ark death:** a 3–4 s agony with chained hull explosions, then a layered final blast (flash, fireball, shockwave, spinning hull debris, lingering smoke), hit-stop and stronger shake, with a lighter `REDUCED` version. Original art only.
+- **6f — Offensive power-ups.**
+- **6g — Defensive and foundation power-ups, pickups** (`power_up`, `plasma_cell`).
+- **6h — Web performance and `REDUCED` check.**
+
+Web budget: a dense scene in `FULL` stays at or under 4 ms of main-thread time (5e reference: 3.3 ms), and `REDUCED` costs no more than today. `CPUParticles2D` only, existing caps, no new permanent `PixelLight`, no new full-screen pass, shaders reused. Bonus: prewarm shaders to remove the 33–42 ms boss-appear hitches.
+
 ## Track T — Player telemetry
 
-A parallel track that measures real play to guide Phase 6 balance. The [telemetry plan](telemetry_plan.md) defines the tool (PostHog with the experimental posthog-godot SDK, with a plain HTTP fallback), the readable event catalog, privacy rules, dashboards and steps T1-T6. A single `Telemetry` autoload listens to `Events`; gameplay code never calls the analytics SDK. Gameplay changes are limited to the `player_damaged` and `salvage_recovered` signals and a damage `source` passed along hit calls. Telemetry stays anonymous, is always on in release builds (no in-game toggle), uses the PostHog EU host, and is off in debug and editor runs. The project API key lives in a git-ignored file.
+A parallel track that measures real play to guide Phase 7 balance. The [telemetry plan](telemetry_plan.md) defines the tool (PostHog with the experimental posthog-godot SDK, with a plain HTTP fallback), the readable event catalog, privacy rules, dashboards and steps T1-T6. A single `Telemetry` autoload listens to `Events`; gameplay code never calls the analytics SDK. Gameplay changes are limited to the `player_damaged` and `salvage_recovered` signals and a damage `source` passed along hit calls. Telemetry stays anonymous, is always on in release builds (no in-game toggle), uses the PostHog EU host, and is off in debug and editor runs. The project API key lives in a git-ignored file.
 
 Closed on 2026-12-04: the maintainer confirms release telemetry arrives in PostHog and the itch.io notice is published. Maintainer decisions (2026-12-03) are recorded in the telemetry plan.
 
