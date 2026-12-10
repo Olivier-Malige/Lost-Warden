@@ -62,7 +62,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array( 0 ),
 "transitions": PackedFloat32Array( 1 ),
 "update": 1,
-"values": [ 8 ]
+"values": [ 1 ]
 }
 
 [sub_resource type="Animation" id=9]
@@ -80,7 +80,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array( 0 ),
 "transitions": PackedFloat32Array( 1 ),
 "update": 1,
-"values": [ 9 ]
+"values": [ 2 ]
 }
 
 [sub_resource type="Animation" id=10]
@@ -99,7 +99,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array( 0 ),
 "transitions": PackedFloat32Array( 1 ),
 "update": 1,
-"values": [ 10 ]
+"values": [ 3 ]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_1"]
@@ -130,8 +130,8 @@ definition = ExtResource( 6 )
 
 scale = Vector2(1, 1)
 texture = ExtResource( 3 )
-hframes = 14
-frame = 2
+hframes = 4
+frame = 0
 _sections_unfolded = [ "Animation", "Transform3D", "Visibility" ]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." index="1"]

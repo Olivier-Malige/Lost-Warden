@@ -47,8 +47,8 @@ func _run() -> void:
 	var large_width: float = large_sprite.texture.get_width() / float(large_sprite.hframes) * large.scale.x
 	_check(large_width == 64.0, "large asteroid frames must occupy 64 world pixels")
 	_check(large.get_node("CollisionShape2D").shape.radius * large.scale.x == 26.0, "large asteroid collision must grow with its sprite")
-	_check(small.get_node("SpriteAsteroid").hframes == 8, "small asteroid atlas must exclude obsolete hit frames")
-	_check(large_sprite.hframes == 14 and large_sprite.vframes == 1, "large asteroid atlas must exclude obsolete hit frames")
+	_check(small.get_node("SpriteAsteroid").hframes == 3, "small asteroid atlas must exclude obsolete hit frames")
+	_check(large_sprite.hframes == 4 and large_sprite.vframes == 1, "large asteroid atlas must exclude obsolete hit frames")
 	var carrier_sprite: Sprite2D = carrier.get_node("Sprite2D")
 	var carrier_frame_size := carrier_sprite.texture.get_size() / Vector2(carrier_sprite.hframes, carrier_sprite.vframes)
 	_check(carrier_frame_size == Vector2(48, 56), "carrier hull must use the broader production sprite")
