@@ -108,6 +108,7 @@ shoot_timer_paths = [NodePath("shootTimer")]
 
 scale = Vector2(1, 1)
 texture = ExtResource("8")
+flip_v = true
 _sections_unfolded = [ "Transform3D" ]
 
 [node name="anim" type="AnimationPlayer" parent="." index="1"]
@@ -134,19 +135,19 @@ shape = SubResource( 4 )
 
 [node name="LeftFrontCannon" type="Marker2D" parent="." index="4"]
 
-position = Vector2(-14, 15)
+position = Vector2(-14, 12)
 
 [node name="RightFrontCannon" type="Marker2D" parent="."]
 
-position = Vector2(14, 15)
+position = Vector2(14, 12)
 
 [node name="LeftTurretMount" type="Marker2D" parent="." index="5"]
 
-position = Vector2(-14, -5)
+position = Vector2(-14, 5)
 
 [node name="RightTurretMount" type="Marker2D" parent="." index="6"]
 
-position = Vector2(14, -5)
+position = Vector2(14, 5)
 
 [node name="shootTimer" type="Timer" parent="." index="8"]
 
@@ -160,19 +161,23 @@ one_shot = true
 
 [node name="droneReactorParticles" parent="." index="9" instance=ExtResource( 3 )]
 
-position = Vector2(-15, 26)
+position = Vector2(-15, -26)
+rotation = 0.0
 
 [node name="droneReactorParticles2" parent="." index="10" instance=ExtResource( 3 )]
 
-position = Vector2(-13, 26)
+position = Vector2(-13, -26)
+rotation = 0.0
 
 [node name="droneReactorParticles3" parent="." index="11" instance=ExtResource( 3 )]
 
-position = Vector2(13, 26)
+position = Vector2(13, -26)
+rotation = 0.0
 
 [node name="droneReactorParticles4" parent="." index="12" instance=ExtResource( 3 )]
 
-position = Vector2(15, 26)
+position = Vector2(15, -26)
+rotation = 0.0
 
 [node name="sound_Hit" type="AudioStreamPlayer2D" parent="." index="13"]
 

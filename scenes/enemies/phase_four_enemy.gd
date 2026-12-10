@@ -10,6 +10,7 @@ const DIVE_WIND_UP := 0.65
 const DIVE_LANE := 150.0
 const DIVE_RECOIL := 3.0
 const BOMB_WIND_UP := 0.9
+const STALKER_TURN_TIME := 0.35
 
 @export var role: Role
 @export var hull_texture: Texture2D
@@ -51,6 +52,8 @@ func _ready() -> void:
 		_stop.y = 52.0
 	elif role == Role.DIVER:
 		_stop.y = clampf(position.y + 35.0, 96.0, 160.0)
+	if role == Role.STALKER and position.y > _stop.y:
+		_hull_sprite.rotation = PI
 
 func _on_ShootTimer_timeout() -> void:
 	pass
@@ -80,6 +83,9 @@ func _physics_process(delta: float) -> void:
 		if role == Role.STALKER or role == Role.BASTION or role == Role.COMMANDER:
 			velocity = Vector2(_horizontal * 22.0, 102.0)
 		position += velocity * _movement_speed_scale() * delta
+	if role == Role.STALKER:
+		# Climbs in nose first when it comes from behind the players, then swings round to face them while it aims.
+		_hull_sprite.rotation = move_toward(_hull_sprite.rotation, PI if _stage == 0 and position.y > _stop.y else 0.0, PI / STALKER_TURN_TIME * delta)
 	var bounds := Rect2(Vector2.ZERO, _arena_size()).grow(44.0)
 	if _started_attack and not bounds.has_point(position):
 		_on_screen_exited()
