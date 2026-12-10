@@ -7,7 +7,7 @@ signal reinforcement_signal
 const SHOT := preload("res://scenes/combat/tie_shot.tscn")
 const WARNING := Color("#ffa467")
 const DIVE_WIND_UP := 0.65
-const DIVE_LANE := 150.0
+const DIVE_LANE := 70.0
 const DIVE_RECOIL := 3.0
 const BOMB_WIND_UP := 0.9
 const STALKER_TURN_TIME := 0.35
@@ -221,8 +221,8 @@ func _draw_dive_lane() -> void:
 		draw_line((_charge * along).round(), (_charge * minf(along + 6.0, length)).round(), color, 2.0)
 		along += 10.0
 	var tip := (_charge * (length + 2.0)).round()
-	var side := _charge.orthogonal() * 5.0
-	draw_polyline(PackedVector2Array([tip - _charge * 5.0 + side, tip, tip - _charge * 5.0 - side]), color, 2.0)
+	var side := _charge.orthogonal() * 3.0
+	draw_polyline(PackedVector2Array([tip - _charge * 3.0 + side, tip, tip - _charge * 3.0 - side]), color, 2.0)
 
 ## Strike wind-up from 0 to 1 while the Bomber's zones are marked, -1 once they have struck.
 func bomb_progress() -> float:
