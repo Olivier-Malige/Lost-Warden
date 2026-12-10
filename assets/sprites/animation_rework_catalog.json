@@ -2110,98 +2110,6 @@
     "events": []
   },
   {
-    "name": "debris_hull",
-    "domain": "effects",
-    "source": "assets/sources/effects/animation_rework/debris_hull.ase",
-    "sheet": "assets/sprites/effects/animation_rework/debris_hull_sheet.png",
-    "metadata": "assets/sprites/effects/animation_rework/debris_hull_sheet.json",
-    "original": "assets/sources/effects/test_library/debris_hull.ase",
-    "original_frames": 8,
-    "frames": 8,
-    "width": 32,
-    "height": 32,
-    "tags": [
-      {
-        "name": "loop",
-        "from": 0,
-        "to": 7,
-        "direction": "forward",
-        "color": "#000000ff"
-      }
-    ],
-    "anchors": [],
-    "events": []
-  },
-  {
-    "name": "debris_mechanical",
-    "domain": "effects",
-    "source": "assets/sources/effects/animation_rework/debris_mechanical.ase",
-    "sheet": "assets/sprites/effects/animation_rework/debris_mechanical_sheet.png",
-    "metadata": "assets/sprites/effects/animation_rework/debris_mechanical_sheet.json",
-    "original": "assets/sources/effects/test_library/debris_mechanical.ase",
-    "original_frames": 8,
-    "frames": 8,
-    "width": 32,
-    "height": 32,
-    "tags": [
-      {
-        "name": "loop",
-        "from": 0,
-        "to": 7,
-        "direction": "forward",
-        "color": "#000000ff"
-      }
-    ],
-    "anchors": [],
-    "events": []
-  },
-  {
-    "name": "debris_wing",
-    "domain": "effects",
-    "source": "assets/sources/effects/animation_rework/debris_wing.ase",
-    "sheet": "assets/sprites/effects/animation_rework/debris_wing_sheet.png",
-    "metadata": "assets/sprites/effects/animation_rework/debris_wing_sheet.json",
-    "original": "assets/sources/effects/test_library/debris_wing.ase",
-    "original_frames": 8,
-    "frames": 8,
-    "width": 32,
-    "height": 32,
-    "tags": [
-      {
-        "name": "loop",
-        "from": 0,
-        "to": 7,
-        "direction": "forward",
-        "color": "#000000ff"
-      }
-    ],
-    "anchors": [],
-    "events": []
-  },
-  {
-    "name": "dread_ark_explosion",
-    "domain": "effects",
-    "source": "assets/sources/effects/animation_rework/dread_ark_explosion.ase",
-    "sheet": "assets/sprites/effects/animation_rework/dread_ark_explosion_sheet.png",
-    "metadata": "assets/sprites/effects/animation_rework/dread_ark_explosion_sheet.json",
-    "original": "assets/sources/effects/dread_ark_explosion.ase",
-    "original_frames": 14,
-    "frames": 14,
-    "width": 128,
-    "height": 96,
-    "tags": [
-      {
-        "name": "destroy",
-        "from": 0,
-        "to": 13,
-        "direction": "forward",
-        "color": "#000000ff"
-      }
-    ],
-    "anchors": [],
-    "events": []
-  },
-  {
     "name": "impact_armor",
     "domain": "effects",
     "source": "assets/sources/effects/animation_rework/impact_armor.ase",
@@ -2361,30 +2269,6 @@
         "name": "burst",
         "from": 0,
         "to": 5,
-        "direction": "forward",
-        "color": "#000000ff"
-      }
-    ],
-    "anchors": [],
-    "events": [],
-    "ending": "transparent; one shot"
-  },
-  {
-    "name": "nomad_explosion",
-    "domain": "effects",
-    "source": "assets/sources/effects/animation_rework/nomad_explosion.ase",
-    "sheet": "assets/sprites/effects/animation_rework/nomad_explosion_sheet.png",
-    "metadata": "assets/sprites/effects/animation_rework/nomad_explosion_sheet.json",
-    "original": "assets/sources/effects/nomad_explosion.ase",
-    "original_frames": 9,
-    "frames": 9,
-    "width": 32,
-    "height": 32,
-    "tags": [
-      {
-        "name": "explode",
-        "from": 0,
-        "to": 8,
         "direction": "forward",
         "color": "#000000ff"
       }
