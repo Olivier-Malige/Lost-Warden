@@ -14,7 +14,9 @@ const CALL_REACH := 56.0
 const CALL_COLOR := Color("42b8ff")
 const DIVE_RECOIL := 3.0
 const BOMB_WIND_UP := 0.9
-const STALKER_TURN_TIME := 0.35
+# The hull eases toward its heading: travel while moving, the target while aiming. About 0.3 s for a U-turn.
+const TURN_RATE := 9.0
+const TURN_MIN_SPEED := 15.0
 # Hold positions stay this far inside the playfield edge (the HUD columns are 104 px wide), clear of the
 # side arrival chevrons.
 const HUD_COLUMN := 104.0
@@ -38,6 +40,8 @@ var _entry := Vector2.ZERO
 var _stop := Vector2.ZERO
 var _horizontal := 1.0
 var _started_attack := false
+var _facing := 0.0
+var _last_position := Vector2.ZERO
 
 func _ready() -> void:
 	_entry = position
@@ -67,8 +71,10 @@ func _ready() -> void:
 		_stop.y = 52.0
 	elif role == Role.DIVER:
 		_stop.y = clampf(position.y + 35.0, 96.0, 160.0)
-	if role == Role.STALKER and position.y > _stop.y:
-		_hull_sprite.rotation = PI
+	_last_position = position
+	if position.distance_squared_to(_stop) > 1.0:
+		_facing = (_stop - position).angle() - PI * 0.5
+	_hull_sprite.rotation = _facing
 
 func _on_ShootTimer_timeout() -> void:
 	pass
@@ -100,9 +106,7 @@ func _physics_process(delta: float) -> void:
 		if role == Role.STALKER or role == Role.BASTION or role == Role.COMMANDER:
 			velocity = Vector2(_horizontal * 22.0, 102.0)
 		position += velocity * _movement_speed_scale() * delta
-	if role == Role.STALKER:
-		# Climbs in nose first when it comes from behind the players, then swings round to face them while it aims.
-		_hull_sprite.rotation = move_toward(_hull_sprite.rotation, PI if _stage == 0 and position.y > _stop.y else 0.0, PI / STALKER_TURN_TIME * delta)
+	_update_facing(delta)
 	var bounds := Rect2(Vector2.ZERO, _arena_size()).grow(44.0)
 	if _started_attack and not bounds.has_point(position):
 		_on_screen_exited()
@@ -253,3 +257,16 @@ func bomb_progress() -> float:
 	if _stage != 1:
 		return -1.0
 	return clampf(1.0 - _left / BOMB_WIND_UP, 0.0, 1.0)
+
+# Ships fly nose first along their path, turn to face their target while they aim and fire, then
+# swing round into their exit. Very slow drifts keep the last heading so the hull never flickers.
+func _update_facing(delta: float) -> void:
+	var velocity := (position - _last_position) / delta
+	_last_position = position
+	if role == Role.DIVER and _stage >= 1:
+		_facing = _charge.angle() - PI * 0.5
+	elif _stage == 1 or (role == Role.BASTION and _stage == 2):
+		_facing = _aim.angle() - PI * 0.5
+	elif velocity.length() > TURN_MIN_SPEED:
+		_facing = velocity.angle() - PI * 0.5
+	_hull_sprite.rotation = lerp_angle(_hull_sprite.rotation, _facing, 1.0 - exp(-TURN_RATE * delta))
