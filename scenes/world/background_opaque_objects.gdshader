@@ -2,6 +2,7 @@ shader_type canvas_item;
 
 uniform int draw_mode = 0;
 uniform float horizontal_blend_width = 0.0;
+uniform bool keep_stars = true;
 const float NEBULA_OPACITY = 0.68;
 const float DEBRIS_OPACITY = 0.78;
 
@@ -36,8 +37,9 @@ void fragment() {
 	vec4 source = texture(TEXTURE, UV);
 	bool planet = is_planet(source);
 	bool star = is_star(source);
-	// Warm amber stars and crosses read like enemy shots and sparks over the playfield.
-	if (is_warm_star(source)) {
+	// Warm amber stars and crosses read like enemy shots and sparks; large white stars on the closer
+	// layers read like pickups. Only the far layer keeps its stars.
+	if (is_warm_star(source) || (star && !keep_stars)) {
 		discard;
 	}
 	if ((draw_mode == 1 || draw_mode == 5) && !star && horizontal_blend_width > 0.0) {
