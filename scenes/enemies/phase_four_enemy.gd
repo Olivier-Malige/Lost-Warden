@@ -11,6 +11,8 @@ const DIVE_LANE := 150.0
 const DIVE_RECOIL := 3.0
 const BOMB_WIND_UP := 0.9
 const STALKER_TURN_TIME := 0.35
+# The Bomber backs off slowly after its strike, so it stays a target for about 2.4 s instead of 1 s.
+const BOMBER_EXIT_VELOCITY := Vector2(35.0, -40.0)
 
 @export var role: Role
 @export var hull_texture: Texture2D
@@ -80,6 +82,8 @@ func _physics_process(delta: float) -> void:
 		position.y += 20.0 * delta
 	else:
 		var velocity := _charge * 265.0 if role == Role.DIVER else Vector2(_horizontal * 35.0, -95.0)
+		if role == Role.BOMBER:
+			velocity = Vector2(_horizontal * BOMBER_EXIT_VELOCITY.x, BOMBER_EXIT_VELOCITY.y)
 		if role == Role.STALKER or role == Role.BASTION or role == Role.COMMANDER:
 			velocity = Vector2(_horizontal * 22.0, 102.0)
 		position += velocity * _movement_speed_scale() * delta
