@@ -9,6 +9,7 @@ const WARNING := Color("#ffa467")
 const DIVE_WIND_UP := 0.65
 const DIVE_LANE := 150.0
 const DIVE_RECOIL := 3.0
+const BOMB_WIND_UP := 0.9
 
 @export var role: Role
 @export var hull_texture: Texture2D
@@ -93,9 +94,11 @@ func _begin_attack() -> void:
 			_left = DIVE_WIND_UP
 			_charge = Vector2(_aim.x, maxf(_aim.y, 0.3)).normalized()
 		Role.BOMBER:
-			_left = 0.9
+			_left = BOMB_WIND_UP
 			var center := clampf(position.x, 128.0, _arena_size().x - 128.0)
 			_bombs.assign([Vector2(center - 78.0, 278.0), Vector2(center + 78.0, 278.0)])
+			for bomb in _bombs:
+				BomberMissile.salvo(self, _projectile_parent(), global_position, _bomb_world_position(bomb))
 		Role.SNIPER:
 			_left = 1.15
 		Role.STALKER:
@@ -183,8 +186,9 @@ func _draw() -> void:
 	if role == Role.BOMBER and (_stage == 1 or (_stage == 2 and _left > 0.0)):
 		for bomb in _bombs:
 			var center := to_local(_bomb_world_position(bomb))
-			draw_circle(center, 36.0, Color(WARNING, 0.12 if _stage == 1 else 0.55))
-			draw_arc(center, 36.0, 0.0, TAU, 32, WARNING, 1.0)
+			var zone_color := ShotTelegraph.FLASH if _stage == 2 or bomb_progress() >= 1.0 - ShotTelegraph.WHITE_PART else ShotTelegraph.HAZARD
+			draw_circle(center, 36.0, Color(zone_color, 0.12 if _stage == 1 else 0.45))
+			draw_arc(center, 36.0, 0.0, TAU, 40, zone_color, 2.0)
 	elif _stage == 1:
 		match role:
 			Role.DIVER:
@@ -209,3 +213,9 @@ func _draw_dive_lane() -> void:
 	var tip := (_charge * (length + 2.0)).round()
 	var side := _charge.orthogonal() * 5.0
 	draw_polyline(PackedVector2Array([tip - _charge * 5.0 + side, tip, tip - _charge * 5.0 - side]), color, 2.0)
+
+## Strike wind-up from 0 to 1 while the Bomber's zones are marked, -1 once they have struck.
+func bomb_progress() -> float:
+	if _stage != 1:
+		return -1.0
+	return clampf(1.0 - _left / BOMB_WIND_UP, 0.0, 1.0)
