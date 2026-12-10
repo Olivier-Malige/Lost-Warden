@@ -18,6 +18,8 @@ const LEFT_ANIMATION := &"left"
 const RIGHT_ANIMATION := &"right"
 const EXPLODE_ANIMATION := &"explode"
 const TEAM_COLORS := [Color("ff5a4d"), Color("7ad9ff")]
+const DEATH_EXPLOSION_SCALE := 1.25
+const DEATH_EXPLOSIONS: Array[ExplosionStyle] = [preload("res://data/effects/explosion_player_red.tres"), preload("res://data/effects/explosion_player_blue.tres")]
 const HIT_FLASH_MATERIAL := preload("res://scenes/effects/enemy_hit_flash.tres")
 const HIT_FLASH_HOLD := 0.1
 const HIT_FLASH_FADE := 0.2
@@ -26,7 +28,6 @@ const REACTOR_LIGHT_ENERGY := 0.9
 
 @onready var effects: PlayerEffects = $Runtime/Effects
 @onready var ship_sprite: Sprite2D = $Visuals/sprite
-@onready var explosion_sprite: Sprite2D = $Visuals/ExplosionSprite
 @onready var animation_player: AnimationPlayer = $Runtime/anim
 @onready var touched_reset_timer: Timer = $Runtime/touchedReset
 @onready var shooting_delay_timer: Timer = $Runtime/ShootingDelay
@@ -251,6 +252,9 @@ func reset_weapon_input() -> void:
 func _update_effects(motion: Vector2, delta: float) -> void:
 	effects.update_reactor(motion.y, delta)
 
+func death_explosion() -> ExplosionStyle:
+	return DEATH_EXPLOSIONS[1 if set_Player_2 else 0]
+
 func team_color() -> Color:
 	return TEAM_COLORS[1 if set_Player_2 else 0]
 
@@ -424,8 +428,10 @@ func play_death_effect() -> void:
 	_reactor_light.hide()
 	PixelLight.flash(get_parent(), global_position, team_color(), 56.0, 2.0, 0.4)
 	ship_sprite.visible = false
-	explosion_sprite.visible = true
-	explosion_sprite.frame = 0
+	# The team-colored blast sits above ships, so a downed player reads even in co-op chaos.
+	var blast := SpriteExplosion.spawn(get_parent(), global_position, death_explosion(), DEATH_EXPLOSION_SCALE, true)
+	if blast:
+		blast.z_index = 1
 
 func set_state(next_state: State) -> void:
 	state = next_state

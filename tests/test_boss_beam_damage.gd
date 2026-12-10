@@ -82,10 +82,10 @@ func _run() -> void:
 	_check(first.energy == 1, "sustained exposure drains a second point")
 	beam._physics_process(0.36)
 	_check(first.energy == 0 and first.state == first.State.DYING, "standing in the beam can exhaust starting energy within the firing window")
-	var explosion_position: Vector2 = first.explosion_sprite.position
+	var dying_position: Vector2 = first.global_position
 	beam._physics_process(0.5)
 	first._hit_by_beam()
-	_check(first.energy == 0 and first.explosion_sprite.position == explosion_position, "dying players cannot receive further continuous damage")
+	_check(first.energy == 0 and first.global_position == dying_position and first.state == first.State.DYING, "dying players cannot receive further continuous damage")
 	beam.stop()
 	beam.warn()
 	beam._physics_process(1.0)

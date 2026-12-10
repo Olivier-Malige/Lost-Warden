@@ -1,7 +1,7 @@
 extends SceneTree
 
 const ELITE := preload("res://data/enemies/elite_definition.tres")
-const STYLES := ["s", "m", "l", "rock", "rock_l", "energy"]
+const STYLES := ["s", "m", "l", "rock", "rock_l", "energy", "player_red", "player_blue"]
 const ENEMIES := ["drone", "drone_hunter", "tie", "interceptor", "turret", "mother_ship", "mother_ship_turret", "asteroid", "big_asteroid", "dive_hunter", "bomber", "sniper", "rear_stalker", "bastion", "assault_commander"]
 
 var failures := 0

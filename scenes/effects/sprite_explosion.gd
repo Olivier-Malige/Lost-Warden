@@ -31,8 +31,9 @@ var _debris_lives := PackedFloat32Array()
 
 
 # Plays one shared tier sheet once, with spinning hull debris. size_scale enlarges elites.
-static func spawn(parent: Node, at: Vector2, p_style: ExplosionStyle, p_scale := 1.0) -> SpriteExplosion:
-	if parent == null or not parent.is_inside_tree() or p_style == null or not p_style.is_valid() or _active >= MAX_ACTIVE:
+# Essential blasts (a player death) ignore the cap so they always show.
+static func spawn(parent: Node, at: Vector2, p_style: ExplosionStyle, p_scale := 1.0, essential := false) -> SpriteExplosion:
+	if parent == null or not parent.is_inside_tree() or p_style == null or not p_style.is_valid() or (_active >= MAX_ACTIVE and not essential):
 		return null
 	var explosion := SpriteExplosion.new()
 	explosion.style = p_style
