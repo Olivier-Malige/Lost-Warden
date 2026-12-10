@@ -49,6 +49,7 @@ var _spiral_direction := 1.0
 var _active_spiral_direction := 1.0
 var _locked_target := Vector2.ZERO
 var _gun_side := 0
+var _death_effect: DEATH_EFFECT
 var _visual := "phase_1"
 var _visual_time := 0.0
 var _attack_cycle := 0
@@ -421,6 +422,7 @@ func _destroy() -> void:
 		return
 	stop_combat()
 	var effect := DEATH_EFFECT.new()
+	_death_effect = effect
 	effect.hull_texture = $Sprite2D.texture
 	effect.hull_frame = $Sprite2D.frame
 	get_parent().add_child(effect)
@@ -430,8 +432,13 @@ func _destroy() -> void:
 	Events.boss_health_changed.emit(0.0, max_life, phase + 1)
 	defeated.emit()
 
-func _award_player_kill() -> void:
-	super._award_player_kill()
+# The orbs scatter from the final blast of the death sequence; score and kill credit stay on the killing hit.
+func _drop_rewards(xp: int, plasma: float) -> void:
+	if _death_effect == null:
+		super._drop_rewards(xp, plasma)
+		return
+	_death_effect.reward_xp = xp
+	_death_effect.reward_plasma = plasma
 
 func _plasma_amount_for_roll(_roll: int) -> float:
 	return 25.0

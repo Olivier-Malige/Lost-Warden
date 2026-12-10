@@ -2,7 +2,8 @@ extends Node2D
 
 ## Dread Ark death: a 3 s agony (seams glowing open, flicker, cannons tearing off, blasts walking
 ## across the hull), then a layered final blast that throws spinning hull debris. The boss is already
-## defeated when this starts, so rewards and wave timing do not wait for it.
+## defeated when this starts, so score and wave timing do not wait for it; only the reward orbs the
+## killing hit earned are held back and scattered by the final blast.
 
 const SMALL := preload("res://data/effects/explosion_m.tres")
 const TINY := preload("res://data/effects/explosion_s.tres")
@@ -71,9 +72,17 @@ const SLOW_MOTION_SCALE := 0.3
 const SEAM_COLOR := Color("ff9d32")
 const SEAM_CORE := Color("ffe6a0")
 const BURST_COLORS := [Color("fff8e8"), Color("ffe6a0"), Color("ff9d32"), Color("f05a9d")]
+const PLASMA_CELL := preload("res://scenes/ui/plasma_cell.tscn")
+const LARGE_ORB := 4
+const LARGE_ORBS := 2
+const SMALL_ORBS := 12
+const REDUCED_ORBS := 5
 
 var hull_texture: Texture2D
 var hull_frame := 0
+# Rewards the killing hit earned, dropped by the final blast.
+var reward_xp := 0
+var reward_plasma := 0.0
 var _elapsed := 0.0
 var _next_burst := 0
 var _next_detach := 0
@@ -136,10 +145,44 @@ func _tear_off(entry: Array) -> void:
 	_torn[side] = true
 	hull_texture = DAMAGED_HULLS[2] if _torn[0] and _torn[1] else DAMAGED_HULLS[side]
 
+func _drop_rewards() -> void:
+	var pieces := split_xp(reward_xp, EffectsQuality.reduced)
+	for index in pieces.size():
+		# Golden-angle ring: an even, repeatable scatter that never touches the seeded run random.
+		var angle := index * 2.39996
+		var radius := 14.0 + 30.0 * sqrt((index + 0.5) / pieces.size())
+		Events.xp_spawn_requested.emit(pieces[index], global_position + Vector2.from_angle(angle) * radius)
+	if reward_plasma > 0.0:
+		var cell := PLASMA_CELL.instantiate() as PlasmaCell
+		cell.charge_amount = reward_plasma
+		cell.position = position
+		get_parent().add_child(cell)
+
+# Splits the boss XP into a scatter of orbs with the same total: two large orbs, the rest small ones, the
+# small ones capped so a bigger reward fattens the large orbs instead. REDUCED keeps a few large orbs only.
+static func split_xp(total: int, reduced: bool) -> PackedInt32Array:
+	var pieces := PackedInt32Array()
+	if total <= 0:
+		return pieces
+	if reduced:
+		var count := mini(ceili(total / float(LARGE_ORB)), REDUCED_ORBS)
+		for index in count:
+			pieces.append(total / count + (1 if index < total % count else 0))
+		return pieces
+	var large := mini(LARGE_ORBS, total / LARGE_ORB)
+	var small := mini(total - large * LARGE_ORB, SMALL_ORBS)
+	var extra := total - large * LARGE_ORB - small
+	for index in large:
+		pieces.append(LARGE_ORB + extra / large + (1 if index < extra % large else 0))
+	for index in small:
+		pieces.append(1)
+	return pieces
+
 func _final_blast() -> void:
 	_final_fired = true
 	_final_sound.play()
 	Events.boss_wreck_exploded.emit()
+	_drop_rewards()
 	HitStop.trigger(get_tree(), SLOW_MOTION_TIME, SLOW_MOTION_SCALE)
 	Events.screen_shake_requested.emit(72.0, 1.2)
 	Events.screen_flash_requested.emit(Color(1.0, 0.97, 0.9, 0.55), 0.12)

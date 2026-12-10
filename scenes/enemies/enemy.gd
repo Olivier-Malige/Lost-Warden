@@ -435,6 +435,10 @@ func _award_player_kill() -> void:
 	global.register_kill(points, definition.id not in [&"asteroid_small", &"asteroid_large"])
 	var xp := _xp_for_roll(global.run_random.drops.randi_range(0, 99))
 	var plasma := _plasma_amount_for_roll(global.run_random.drops.randi_range(0, 99))
+	_drop_rewards(xp, plasma)
+
+# Spawns the pickups a kill earned. Bosses override it to hold them until their wreck blows apart.
+func _drop_rewards(xp: int, plasma: float) -> void:
 	if xp > 0:
 		Events.xp_spawn_requested.emit(xp, global_position)
 	if plasma > 0.0:

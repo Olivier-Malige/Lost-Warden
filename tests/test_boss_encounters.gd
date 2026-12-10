@@ -225,11 +225,36 @@ func _test_fight(coop: bool) -> void:
 	var defeats := {"count": 0}
 	var on_defeat := func(_id): defeats.count += 1
 	_events.boss_defeated.connect(on_defeat)
+	var drops := {"xp": 0, "orbs": 0, "wreck": 0}
+	var on_xp := func(amount, _at):
+		drops.xp += amount
+		drops.orbs += 1
+	var on_wreck := func(): drops.wreck += 1
+	_events.xp_spawn_requested.connect(on_xp)
+	_events.boss_wreck_exploded.connect(on_wreck)
 	boss.hitByPlayerShot = true
 	boss._hit_something(boss.life, false)
 	boss._hit_something(1.0, false)
 	_check(defeats.count == 1 and spawner.director.state == EncounterDirector.State.RECOVERY, "a boss death starts recovery exactly once")
 	_check(not boss.combat_active and not boss.get_node("Sprite2D").visible and not boss.get_node("ExplosionSprite").visible and not boss.get_tree().get_nodes_in_group("boss_death_effect").is_empty(), "death stops attacks and hands the explosion to the death sequence")
+	_check(drops.xp == 0 and drops.wreck == 0 and get_nodes_in_group(&"plasma_cells").is_empty(), "the killing hit holds the reward orbs back")
+	var effect: Node = get_nodes_in_group("boss_death_effect")[0]
+	effect._process(2.9)
+	_check(drops.xp == 0 and drops.wreck == 0, "no reward orb drops during the agony")
+	effect._process(0.2)
+	_check(drops.xp == boss.definition.xp_value and drops.orbs == 14 and drops.wreck == 1 and get_nodes_in_group(&"plasma_cells").size() == 1, "the final blast scatters the same XP over many orbs, once")
+	var split: Callable = effect.get_script().split_xp
+	var totals_kept := true
+	for total in [1, 3, 4, 7, 20, 21, 55, 200]:
+		for reduced in [false, true]:
+			var pieces: PackedInt32Array = split.call(total, reduced)
+			var sum := 0
+			for piece in pieces: sum += piece
+			totals_kept = totals_kept and sum == total and pieces.size() <= (5 if reduced else 14) and not pieces.has(0)
+	_check(totals_kept, "the orb split keeps the XP total and the orb cap")
+	_check(split.call(20, true).size() == 5, "REDUCED scatters fewer, larger orbs")
+	_events.xp_spawn_requested.disconnect(on_xp)
+	_events.boss_wreck_exploded.disconnect(on_wreck)
 	await process_frame
 	await process_frame
 	_check(get_nodes_in_group("boss_add").is_empty() and _shots().is_empty() and spawner._reserved_slots == 0, "boss defeat retires reinforcements and enemy projectiles safely")
