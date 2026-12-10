@@ -9,6 +9,8 @@ signal boss_started(boss_id: StringName, display_name: String, maximum_health: f
 signal boss_phase_thresholds_changed(thresholds: PackedFloat32Array)
 signal boss_health_changed(health: float, maximum_health: float, phase: int)
 signal boss_defeated(boss_id: StringName)
+# The boss wreck blows apart at the end of its death sequence, after boss_defeated.
+signal boss_wreck_exploded()
 signal run_time_changed(survival_seconds: float)
 signal debug_snapshot_requested()
 signal debug_snapshot_updated(snapshot: Dictionary)
