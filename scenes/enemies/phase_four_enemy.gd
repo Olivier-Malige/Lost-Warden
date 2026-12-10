@@ -15,6 +15,10 @@ const CALL_COLOR := Color("42b8ff")
 const DIVE_RECOIL := 3.0
 const BOMB_WIND_UP := 0.9
 const STALKER_TURN_TIME := 0.35
+# Hold positions stay this far inside the playfield edge (the HUD columns are 104 px wide), clear of the
+# side arrival chevrons.
+const HUD_COLUMN := 104.0
+const HOLD_INSET := 72.0
 # The Bomber backs off slowly after its strike, so it stays a target for about 2.4 s instead of 1 s.
 const BOMBER_EXIT_VELOCITY := Vector2(35.0, -40.0)
 
@@ -52,11 +56,13 @@ func _ready() -> void:
 		_mark_elite_hull()
 	var arena := _arena_size()
 	_horizontal = 1.0 if position.x < arena.x * 0.5 else -1.0
-	_stop = Vector2(clampf(position.x + _horizontal * 48.0, 150.0, arena.x - 150.0), 76.0)
+	var hold_min := HUD_COLUMN + HOLD_INSET
+	var hold_max := arena.x - hold_min
+	_stop = Vector2(clampf(position.x + _horizontal * 48.0, hold_min, hold_max), 76.0)
 	if role == Role.STALKER:
-		_stop = Vector2(position.x, arena.y * 0.43)
+		_stop = Vector2(clampf(position.x, hold_min, hold_max), arena.y * 0.43)
 	elif role == Role.SNIPER:
-		_stop.x = 145.0 if _horizontal > 0.0 else arena.x - 145.0
+		_stop.x = hold_min if _horizontal > 0.0 else hold_max
 	elif role == Role.BOMBER:
 		_stop.y = 52.0
 	elif role == Role.DIVER:
