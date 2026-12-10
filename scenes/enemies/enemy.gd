@@ -501,6 +501,11 @@ func _setup_elite_indicator() -> void:
 	_elite_indicator.name = "EliteIndicator"
 	add_child(_elite_indicator)
 	_elite_indicator.setup(self, max_life, _spawn_context.elite_definition)
+	_mark_elite_hull()
+
+func _mark_elite_hull() -> void:
+	if _hit_sprite:
+		_hit_sprite.set_instance_shader_parameter(&"elite_rim", 1.0)
 
 func _spawn_shot(packed: PackedScene, from: Vector2, speed_x: float = 0.0, rot_deg: float = 0.0) -> Node:
 	var shot = ProjectilePool.spawn(packed, from, _projectile_parent())

@@ -44,6 +44,8 @@ func _ready() -> void:
 	_hull_sprite.material = HIT_FLASH_MATERIAL
 	add_child(_hull_sprite)
 	_hit_sprite = _hull_sprite
+	if elite:
+		_mark_elite_hull()
 	var arena := _arena_size()
 	_horizontal = 1.0 if position.x < arena.x * 0.5 else -1.0
 	_stop = Vector2(clampf(position.x + _horizontal * 48.0, 150.0, arena.x - 150.0), 76.0)
