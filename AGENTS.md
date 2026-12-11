@@ -1,6 +1,6 @@
 # Agent guide — The-lost-jedi
 
-Godot **4.7** shmup. Follow this file for layout, naming, and runtime rules. Keep changes small (KISS, DRY, YAGNI).
+Godot **4.8** shmup. Follow this file for layout, naming, and runtime rules. Keep changes small (KISS, DRY, YAGNI).
 
 Reply to the maintainer in **French**. All repo docs, new comments, and `class_name` docs are **English**.
 

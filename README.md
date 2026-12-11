@@ -4,7 +4,7 @@ Pixel-art survival shmup for one player or two in local co-op. Survive a continu
 
 **Current release:** Alpha 10 (`0.10.0`, 2026-12-02), see [release notes](docs/releases/alpha_10.md) and [devlog](docs/releases/alpha_10_devlog.md)  
 **Play:** [arknoid.itch.io/lost-warden](https://arknoid.itch.io/lost-warden), in the browser or as Windows and Linux downloads  
-**Engine:** Godot **4.7** (GL Compatibility)  
+**Engine:** Godot **4.8** (GL Compatibility)  
 **Main scene:** `res://scenes/main/main.tscn`
 
 Started at the OFFGame 2017 jam as an 8-bit shmup; the jam prototype was dropped and the game continued in Godot.
@@ -34,7 +34,7 @@ In co-op, P1 uses gamepad 1 and P2 uses the keyboard by default (`global.saveDat
 
 ## Run from source
 
-1. Install [Godot 4.7](https://godotengine.org/download).
+1. Install [Godot 4.8](https://godotengine.org/download).
 2. Import this repo (or open `project.godot`).
 3. Press F5: the main scene runs.
 
