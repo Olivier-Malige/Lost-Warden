@@ -56,10 +56,10 @@ func _run() -> void:
 	var effect = effects[0]
 	effect.set_process(false)
 	_check(effect.get_parent() == stage and effect.global_position == boss.global_position, "death effects belong to the world and remain anchored to the defeated boss position")
-	effect._process(0.0)
-	_check(effect._next_burst == 1 and not effect._final_fired, "the chain starts with a small hull explosion")
-	effect._process(0.36)
-	_check(effect._next_burst == 4 and not effect._final_fired, "secondary explosions advance across separate hull positions")
+	effect._process(0.2)
+	_check(effect._next_burst == 1 and not effect._final_fired, "the agony starts with a small hull explosion")
+	effect._process(0.6)
+	_check(effect._next_burst == 3 and not effect._final_fired, "agony blasts walk across separate hull positions")
 	var count := shakes.size()
 	effect._process(0.0)
 	_check(shakes.size() == count, "each secondary explosion requests shake only once")
@@ -70,8 +70,8 @@ func _run() -> void:
 	_check(effect._elapsed == before, "pause freezes the death sequence and its scheduled final blast")
 	effect.set_process(false)
 	paused = false
-	effect._process(0.61)
-	_check(effect._next_burst == 8 and effect._final_fired, "eight hull explosions lead into a larger central detonation")
+	effect._process(2.3)
+	_check(effect._next_burst == effect.BURSTS.size() and effect._final_fired, "the 3 s agony leads into a larger central detonation")
 	_check(shakes.back() == Vector2(72.0, 1.2), "the final detonation requests a stronger and longer boss shake")
 	_check(feedback._shake_strength == feedback.MAX_STRONG_SHAKE and feedback._shake_time >= 1.2, "the world camera reaches its larger scripted-impact limit at the final blast")
 	feedback._on_screen_shake_requested(6.0, 0.2)
@@ -88,7 +88,7 @@ func _run() -> void:
 	for hit in 3:
 		feedback._on_screen_shake_requested(26.0, 0.45)
 	_check(feedback._shake_strength == feedback.MAX_SHAKE, "stacked ordinary impacts return to the normal shake cap after the boss effect ends")
-	effect._process(1.0)
+	effect._process(1.5)
 	await process_frame
 	_check(not is_instance_valid(effect), "the effect cleans itself up after the final blast")
 	events.screen_shake_requested.disconnect(on_shake)

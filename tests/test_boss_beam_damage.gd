@@ -34,7 +34,7 @@ func _run() -> void:
 	beam.position = Vector2(320, 100)
 	beam.offsets = PackedFloat32Array([-40, 0, 40])
 	beam.warn()
-	_check(beam.warning and not beam.visible, "beam preparation keeps its state without projecting lane indicators")
+	_check(beam.warning and beam.visible, "beam preparation draws its lane indicators")
 	beam._physics_process(1.0)
 	_check(first.energy == 12 and second.energy == 12, "warnings never drain real player energy")
 	first._hit_something()
