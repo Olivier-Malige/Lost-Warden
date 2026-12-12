@@ -23,6 +23,13 @@ static func set_state(sprite: Sprite2D, radius: float, progress: float) -> void:
 	sprite.set_instance_shader_parameter(&"progress", clampf(progress, 0.0, 1.0))
 
 
+# Soft mode: a flat see-through fill and a smoothly fading ring on a finer pixel grid, instead of dithers.
+static func set_soft_fill(sprite: Sprite2D, strength: float, block_px := 1.0, thickness_px := 1.5) -> void:
+	sprite.set_instance_shader_parameter(&"soft_fill", strength)
+	sprite.set_instance_shader_parameter(&"block_px", block_px)
+	sprite.set_instance_shader_parameter(&"thickness_px", thickness_px)
+
+
 static func shared_material() -> ShaderMaterial:
 	if _material == null:
 		_material = ShaderMaterial.new()

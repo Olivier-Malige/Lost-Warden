@@ -58,6 +58,7 @@ func sync_support() -> void:
 	var desired := DRONE_UPGRADE.support_count(rank)
 	while escorts.size() > desired:
 		var support := escorts.pop_back() as Node2D
+		support.burst_out()
 		support.hide()
 		support.queue_free()
 	while escorts.size() < desired:
@@ -99,6 +100,7 @@ func _sync_satellites() -> void:
 func _stop_escorts() -> void:
 	for support in escorts:
 		if is_instance_valid(support):
+			support.burst_out()
 			support.hide()
 			support.set_process(false)
 			support.queue_free()

@@ -3,28 +3,35 @@
 -- Sources land in assets/sources/effects/explosion_<id>.aseprite, single-row sheets in
 -- assets/sprites/effects/explosions/explosion_<id>.png. Frame counts must match the durations in
 -- data/effects/explosion_<id>.tres. The debris sheet (explosion_debris) is hand-edited, not built here.
-local FIRE = "scripts/art/explosion_gen.lua"
-local ROCK = "scripts/art/rock_gen.lua"
-local SRC = "assets/sources/effects/explosion_"
-local OUT = "assets/sprites/effects/explosions/explosion_"
+-- Power-up blasts (impact_explosion_*, micro_missile_impact_*) are exported next to their weapon sprites.
+-- Optional globals: ROOT (repository path, for runs from another folder) and ONLY = {id = true} to
+-- rebuild a subset.
+local ROOT = ROOT or ""
+local FIRE = ROOT .. "scripts/art/explosion_gen.lua"
+local ROCK = ROOT .. "scripts/art/rock_gen.lua"
+local SRC = ROOT .. "assets/sources/effects/"
+local OUT = ROOT .. "assets/sprites/effects/explosions/"
+local WEAPONS = ROOT .. "assets/sprites/player/weapons/"
 
-local function export_sheet(id)
-  local spr = app.open(SRC .. id .. ".aseprite")
+local function export_sheet(src, out)
+  local spr = app.open(src)
   local sheet = Image(spr.width * #spr.frames, spr.height, ColorMode.RGB)
   for i = 1, #spr.frames do
     local cel = spr.layers[1]:cel(i)
     if cel then sheet:drawImage(cel.image, Point((i - 1) * spr.width + cel.position.x, cel.position.y)) end
   end
-  sheet:saveAs(OUT .. id .. ".png")
+  sheet:saveAs(out)
   spr:close()
 end
 
-local function build(id, gen, cfg)
-  cfg.out = SRC .. id .. ".aseprite"
+local function build(id, gen, cfg, out_dir)
+  local name = out_dir and id or "explosion_" .. id
+  if ONLY and not ONLY[id] then return end
+  cfg.out = SRC .. name .. ".aseprite"
   CFG = cfg
   dofile(gen)
   app.activeSprite:close()
-  export_sheet(id)
+  export_sheet(cfg.out, (out_dir or OUT) .. name .. ".png")
 end
 
 local M_PUFFS = {
@@ -86,5 +93,30 @@ for team, ramp in pairs({
     durations = {40, 40, 50, 50, 60, 60, 60, 70, 70, 80, 90, 100},
     timing = {grow = 4.5, cool = 3.5, cool_len = 5.5, collapse = 6.5, collapse_len = 4.5, rise = 4.5, rise_speed = 1.2},
     ring = {frames = 6, start = 12, reach = 36, width = 1.6}, puffs = PLAYER_PUFFS})
+end
+
+-- Team-colored power-up blasts: no smoke rise and no baked ring, since the runtime ShockRing tracks
+-- the damage front. Impact explosions are drawn natively per rank and their fireball nearly fills the
+-- 24/30/36 px reach, so the blast still reads as the damaged area.
+local BLAST_PUFFS = {
+  {a=0,    d=0,  r=14, heat=0.3,  cd=0, sd=0},
+  {a=-2.2, d=10, r=9,  heat=0.1,  cd=0, sd=0},
+  {a=-0.4, d=11, r=8,  heat=0.05, cd=1, sd=-1},
+  {a=1.6,  d=10, r=9,  heat=0.0,  cd=0, sd=1},
+}
+for team, ramp in pairs({
+  red = {"FFF8E8", "FF6842", "FF3D45", "C82436", "9C2020", "8F1625", "3A0D14"},
+  blue = {"FFF8E8", "7AD9FF", "42B8FF", "216BC2", "2D6594", "113A75", "101522"},
+}) do
+  for rank, reach in ipairs({24, 30, 36}) do
+    build("impact_explosion_" .. team .. "_" .. rank, FIRE, {size = reach * 2, scale = reach / 27, seed = 29,
+      flash = {6, 16}, sparks = 8, ramp = ramp, durations = {30, 40, 40, 50, 50, 50, 60, 60},
+      timing = {grow = 3, cool = 2.5, cool_len = 4, collapse = 4, collapse_len = 3.5, rise = 9, rise_speed = 0},
+      puffs = BLAST_PUFFS}, WEAPONS)
+  end
+  build("micro_missile_impact_" .. team, FIRE, {size = 24, scale = 0.4, seed = 13, flash = {3, 6}, sparks = 0,
+    ramp = ramp, durations = {30, 40, 40, 50, 50},
+    timing = {grow = 2, cool = 1.5, cool_len = 2.5, collapse = 2.5, collapse_len = 2, rise = 9, rise_speed = 0},
+    puffs = BLAST_PUFFS}, WEAPONS)
 end
 print("explosions rebuilt")

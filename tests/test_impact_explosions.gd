@@ -516,11 +516,11 @@ func visuals() -> void:
 	await settle()
 	check(get_nodes_in_group(&"impact_explosion").size() == 8, "only presentation obeys the eight-instance cap")
 	var visual = get_nodes_in_group(&"impact_explosion")[0]
-	check(visual._sprite.texture.get_size() == Vector2(768, 576), "native wave cells retain the authored grid")
+	check(visual._sprite.texture.get_size() == Vector2(576, 72), "the P2 rank-three wave uses its native 72 px sheet")
 	paused = true
 	var age: float = visual.age
 	await create_timer(0.1, true).timeout
-	check(visual.age == age and visual._sprite.frame >= 40, "pause freezes the combat-owned clock and P2 rank-three frame")
+	check(visual.age == age and visual._sprite.texture.resource_path.ends_with("impact_explosion_blue_3.png"), "pause freezes the combat-owned clock and P2 rank-three frame")
 	paused = false
 	await complete_blasts()
 	check(is_equal_approx(neighbor.life, 1000 - 12 * 2.2), "visual saturation cannot drop any of twelve independent blast damages")
