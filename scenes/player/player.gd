@@ -250,7 +250,7 @@ func reset_weapon_input() -> void:
 	_stop_beam()
 
 func _update_effects(motion: Vector2, delta: float) -> void:
-	effects.update_reactor(motion.y, delta)
+	effects.update_reactor(motion.y, delta, loadout.rank_for(UpgradeDefinition.Effect.SPEED))
 
 func death_explosion() -> ExplosionStyle:
 	return DEATH_EXPLOSIONS[1 if set_Player_2 else 0]
@@ -301,6 +301,10 @@ func add_beam_charge(amount: float) -> void:
 	if state == State.DYING or state == State.DEAD or not is_finite(amount) or amount <= 0.0:
 		return
 	beam_charge = clampf(beam_charge + amount * loadout.plasma_pickup_multiplier, 0.0, loadout.beam_capacity)
+	var recharge_rank := loadout.rank_for(UpgradeDefinition.Effect.BEAM_RECHARGE)
+	if recharge_rank > 0:
+		# BEAM_RECHARGE ranks make each plasma pickup ring out wider around the ship.
+		ShockRing.pulse(self, global_position, Color("72e0d1"), 12.0 + 4.0 * recharge_rank, 0.35)
 	update_beam_charge()
 
 func update_beam_charge() -> void:
@@ -360,6 +364,8 @@ func apply_upgrade(upgrade: UpgradeDefinition) -> UpgradeResult:
 	update_beam_charge()
 	weapons.sync_support()
 	defenses.sync_loadout()
+	if result.applied:
+		effects.upgrade_applied(canonical.effect, self, loadout.attraction_radius)
 	_publish_upgrade_result(canonical, result)
 	publish_build()
 	return result

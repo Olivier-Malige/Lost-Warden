@@ -2,6 +2,10 @@ class_name PlayerEffects
 extends Node
 
 const BLUE_CHARGE_PALETTE := preload("res://scenes/player/beam/charge_blue_palette.gdshader")
+const SPEED_LENGTH_PER_RANK := 0.12
+const BOOST_LENGTH := 0.9
+const BOOST_DECAY := 2.5
+const MAGNET_GOLD := Color("ffd35a")
 
 @export var config: PlayerEffectsConfig
 @export var player_two_core_ramp: Gradient
@@ -17,6 +21,7 @@ var _reactor_speed_scale := 0.0
 var _reactor_length_scale := 1.0
 var _reactor_brightness := 1.0
 var _configured := false
+var _boost := 0.0
 
 func setup(charge_texture: Texture2D, use_player_two_palette: bool) -> void:
 	if config == null or not config.is_valid():
@@ -60,9 +65,10 @@ func _apply_player_two_reactor_palette() -> void:
 	for particles in _reactor_particles:
 		particles.color_ramp = player_two_core_ramp if particles.name == &"CoreParticles" else player_two_ember_ramp
 
-func update_reactor(vertical_motion: float, delta: float) -> void:
+func update_reactor(vertical_motion: float, delta: float, speed_rank := 0) -> void:
 	if not _configured:
 		return
+	_boost = maxf(0.0, _boost - delta * BOOST_DECAY)
 	var forward_input := maxf(-vertical_motion, 0.0)
 	var backward_input := maxf(vertical_motion, 0.0)
 	var target_amount := lerpf(config.idle_amount_ratio, config.forward_amount_ratio, forward_input)
@@ -73,6 +79,9 @@ func update_reactor(vertical_motion: float, delta: float) -> void:
 	target_length = lerpf(target_length, config.backward_length_scale, backward_input)
 	var target_brightness := lerpf(config.idle_brightness, config.forward_brightness, forward_input)
 	target_brightness = lerpf(target_brightness, config.backward_brightness, backward_input)
+	# Each SPEED rank lengthens the flame for good, and taking one flares it briefly.
+	target_length *= 1.0 + SPEED_LENGTH_PER_RANK * speed_rank + BOOST_LENGTH * _boost
+	target_brightness = minf(1.0, target_brightness + 0.1 * speed_rank + _boost)
 	var step := config.reactor_response_speed * delta
 	_reactor_amount_ratio = move_toward(_reactor_amount_ratio, target_amount, step)
 	_reactor_speed_scale = move_toward(_reactor_speed_scale, target_speed, step)
@@ -132,3 +141,11 @@ func stop() -> void:
 	for particles in _reactor_particles:
 		particles.emitting = false
 	hide_charge()
+
+# One-shot cues for upgrades whose effect is otherwise invisible.
+func upgrade_applied(effect: UpgradeDefinition.Effect, player: Node2D, attraction_radius: float) -> void:
+	match effect:
+		UpgradeDefinition.Effect.SPEED:
+			_boost = 1.0
+		UpgradeDefinition.Effect.ORB_MAGNET:
+			ShockRing.pulse(player, player.global_position, MAGNET_GOLD, attraction_radius, 0.6)

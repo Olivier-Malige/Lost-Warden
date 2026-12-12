@@ -158,13 +158,16 @@ func _damage_overlaps() -> void:
 	var effects := PlayerHitEffects.find_service(self)
 	var hit := effects.create_hit(StringName(player_id), damage, tick_damage, {}, PlayerHitSnapshot.Kind.PLASMA) if effects and not _contacts.is_empty() else null
 	var changed := false
-	for contact in _contacts:
+	for index in _contacts.size():
+		var contact: Dictionary = _contacts[index]
 		var target: Area2D = contact.target.get_ref()
 		if not is_instance_valid(target) or target.get("destroyed") == true:
 			continue
 		var color := Color("96a5b5") if target.get("armored") == true else (PLAYER_ONE_COLOR if player_id == "player1" else PLAYER_TWO_COLOR)
 		IMPACT_FEEDBACK.spawn(target.get_parent(), to_global(contact.point), color)
 		PixelBurst.spawn(target.get_parent(), to_global(contact.point), PackedColorArray([PixelBurst.IVORY, color]), 12 if overdrive else 7, 140.0 if overdrive else 95.0, 0.24, PixelBurst.SPARK_LIMIT)
+		if index < _segments.size() - 1:
+			_spawn_pierce_spray(target.get_parent(), to_global(contact.point), color)
 		if effects:
 			if hit: effects.resolve_hit(hit.scaled_direct(contact.scale), target, false, to_global(contact.point))
 		elif target.has_method("receive_player_hit"):
@@ -173,6 +176,13 @@ func _damage_overlaps() -> void:
 	if effects: effects.release_root(hit)
 	if changed:
 		_update_geometry()
+
+# The beam carries on past this target: a narrow spray thrown along the beam marks the pass-through.
+func _spawn_pierce_spray(parent: Node, at: Vector2, color: Color) -> void:
+	var spray := PixelBurst.spawn(parent, at, PackedColorArray([PixelBurst.IVORY, color]), 6, 160.0, 0.2, PixelBurst.SPARK_LIMIT)
+	if spray:
+		spray.direction = Vector2.UP.rotated(global_rotation)
+		spray.spread = 14.0
 
 func _update_geometry() -> void:
 	var length := maxf(global_position.y - TOP_EDGE, 1.0)

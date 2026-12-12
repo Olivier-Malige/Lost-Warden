@@ -173,6 +173,9 @@ func _advance_repair(delta: float) -> void:
 		repair_left = maxf(0.0, repair_left - delta)
 		if repair_left == 0.0 and player.vitals.repair_hull(roundi(ARMOR.rank_value(player.loadout.rank_for(UpgradeDefinition.Effect.REACTIVE_ARMOR)))) and alive():
 			repair_flash_left = REPAIR_FEEDBACK_DURATION
+			# A green repair pulse on the hull, so the heal reads in the playfield and not only in the HUD.
+			ShockRing.pulse(player, player.global_position, Color("72c95c"), 20.0, 0.45)
+			PixelBurst.spawn(player, player.global_position, PackedColorArray([Color("b2e58b"), Color("72c95c")]), 8, 45.0, 0.35)
 	if changed: _publish()
 
 func absorb_hull_hit(body_contact: bool) -> bool:

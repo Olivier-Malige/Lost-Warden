@@ -30,6 +30,7 @@ var remaining_penetrations := 0
 var remaining_lifetime := -1.0
 var steering_target: WeakRef
 var _base_piercing := false
+var _visual_tier := 0
 var _base_texture: Texture2D
 var _damage_scale := 1.0
 
@@ -100,6 +101,7 @@ func set_damage_bonus(extra_damage: float) -> void:
 
 func set_foundation_damage(authored_base: float, multiplier: float, visual_tier: int) -> void:
 	damage = minf(authored_base, damage_Max) * multiplier
+	_visual_tier = clampi(visual_tier, 0, 4)
 	$anim.play(player_Id + ["_small", "_normal", "_big", "_large", "_full"][clampi(visual_tier, 0, 4)])
 	$anim.advance(0.0)
 
@@ -179,8 +181,9 @@ func _spawn_impact_sparks(area: Area2D, armored: bool) -> void:
 		var target_colors: PackedColorArray = area.impact_colors()
 		if target_colors.size() > 1:
 			colors.append(target_colors[1])
-	PixelBurst.spawn(get_parent(), global_position, colors, 9, 95.0, 0.26, PixelBurst.SPARK_LIMIT)
-	FlashDisc.spawn(get_parent(), global_position, team, 7.0, 0.1, FlashDisc.IMPACT_LIMIT)
+	# Bigger shot tiers (DAMAGE ranks) hit with more sparks and a wider flash.
+	PixelBurst.spawn(get_parent(), global_position, colors, 9 + _visual_tier, 95.0 + _visual_tier * 10.0, 0.26, PixelBurst.SPARK_LIMIT)
+	FlashDisc.spawn(get_parent(), global_position, team, 7.0 + _visual_tier, 0.1, FlashDisc.IMPACT_LIMIT)
 
 func _on_area_entered(area: Area2D) -> void:
 	if get_meta("pooled", false):
