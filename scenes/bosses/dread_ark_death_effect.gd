@@ -69,6 +69,8 @@ const DURATION := 4.4
 # A short slow-motion beat on the final blast, in real seconds.
 const SLOW_MOTION_TIME := 0.45
 const SLOW_MOTION_SCALE := 0.3
+# The screen keeps a single flash: the warm afterglow waits for the white flash to end instead of replacing it.
+const WHITE_FLASH_TIME := 0.12
 const SEAM_COLOR := Color("ff9d32")
 const SEAM_CORE := Color("ffe6a0")
 const BURST_COLORS := [Color("fff8e8"), Color("ffe6a0"), Color("ff9d32"), Color("f05a9d")]
@@ -87,6 +89,7 @@ var _elapsed := 0.0
 var _next_burst := 0
 var _next_detach := 0
 var _final_fired := false
+var _afterglow_fired := false
 var _torn := [false, false]
 var _pieces: Array[Dictionary] = []
 var _small_sound := AudioStreamPlayer2D.new()
@@ -117,6 +120,9 @@ func _process(delta: float) -> void:
 		_next_detach += 1
 	if not _final_fired and _elapsed >= FINAL_TIME:
 		_final_blast()
+	if _final_fired and not _afterglow_fired and _elapsed >= FINAL_TIME + WHITE_FLASH_TIME:
+		_afterglow_fired = true
+		Events.screen_flash_requested.emit(Color(1.0, 0.72, 0.35, 0.18), 0.4)
 	queue_redraw()
 	if _elapsed >= DURATION:
 		queue_free()
@@ -185,8 +191,7 @@ func _final_blast() -> void:
 	_drop_rewards()
 	HitStop.trigger(get_tree(), SLOW_MOTION_TIME, SLOW_MOTION_SCALE)
 	Events.screen_shake_requested.emit(72.0, 1.2)
-	Events.screen_flash_requested.emit(Color(1.0, 0.97, 0.9, 0.55), 0.12)
-	Events.screen_flash_requested.emit(Color(1.0, 0.72, 0.35, 0.18), 0.4)
+	Events.screen_flash_requested.emit(Color(1.0, 0.97, 0.9, 0.55), WHITE_FLASH_TIME)
 	var fireball := SpriteExplosion.spawn(get_parent(), global_position, LARGE, FINAL_SCALE, true)
 	# The debris tumbles out over the fireball, not hidden inside it.
 	if fireball:

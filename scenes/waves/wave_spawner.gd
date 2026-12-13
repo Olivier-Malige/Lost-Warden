@@ -105,6 +105,9 @@ func _cancel_formations() -> void:
 func _physics_process(delta: float) -> void:
 	if not _running:
 		return
+	# Every state redraws: entry cues track ships still entering during boss fights and recovery too,
+	# and a skipped redraw would leave the last chevrons frozen on the edge.
+	queue_redraw()
 	director.advance(delta)
 	_emit_run_time()
 	if director.boss_due() and _begin_boss():
@@ -124,7 +127,6 @@ func _physics_process(delta: float) -> void:
 	if director.elapsed + 0.000001 >= _next_formation_at:
 		_schedule_formation()
 	_flush_pending()
-	queue_redraw()
 
 func _begin_boss(force := false) -> bool:
 	var chosen := director.choose_boss(config.bosses, force)

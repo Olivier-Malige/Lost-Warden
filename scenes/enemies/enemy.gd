@@ -494,13 +494,22 @@ func explosion_weight() -> float:
 	return clampf(sqrt(float(maxi(points, 0))) / 45.0, 0.0, 1.0)
 
 func _spawn_destruction_burst(weight: float) -> void:
-	SpriteExplosion.spawn(get_parent(), global_position, definition.explosion, ELITE_EXPLOSION_SCALE if elite else 1.0)
+	var parent := _effects_parent()
+	SpriteExplosion.spawn(parent, global_position, definition.explosion, ELITE_EXPLOSION_SCALE if elite else 1.0)
 	var colors := definition.burst_colors
 	if colors.is_empty():
 		return
 	var hot := colors[mini(1, colors.size() - 1)]
-	PixelBurst.spawn(get_parent(), global_position, colors, roundi(lerpf(8.0, 18.0, weight)), lerpf(70.0, 130.0, weight), lerpf(0.3, 0.45, weight))
-	PixelLight.flash(get_parent(), global_position, hot, lerpf(40.0, 96.0, weight), lerpf(1.6, 2.2, weight), lerpf(0.25, 0.4, weight))
+	PixelBurst.spawn(parent, global_position, colors, roundi(lerpf(8.0, 18.0, weight)), lerpf(70.0, 130.0, weight), lerpf(0.3, 0.45, weight))
+	PixelLight.flash(parent, global_position, hot, lerpf(40.0, 96.0, weight), lerpf(1.6, 2.2, weight), lerpf(0.25, 0.4, weight))
+
+# Death effects belong to the world, not to a host ship: a turret mounted on the 2x Grave Carrier would
+# otherwise explode at double size, under the carrier hull (z -1 is relative to the host).
+func _effects_parent() -> Node:
+	var parent := get_parent()
+	while parent is Enemy:
+		parent = parent.get_parent()
+	return parent
 
 func impact_colors() -> PackedColorArray:
 	return definition.burst_colors if definition else PackedColorArray()

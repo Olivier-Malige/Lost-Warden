@@ -56,6 +56,7 @@ func _ready() -> void:
 	_hull_sprite.material = HIT_FLASH_MATERIAL
 	add_child(_hull_sprite)
 	_hit_sprite = _hull_sprite
+	PixelLight.light_up(_hull_sprite)
 	if elite:
 		_mark_elite_hull()
 	var arena := _arena_size()

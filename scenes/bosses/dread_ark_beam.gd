@@ -37,8 +37,17 @@ func warn(duration := 0.96) -> void:
 	_warn_time = maxf(duration, 0.01)
 	_elapsed = 0.0
 	_contact_cooldowns.clear()
+	_hide_energy()
 	show()
 	queue_redraw()
+
+# The energy lines, glows and lane lights of the last volley stay visible inside this node; showing it for
+# a warning would make the charge look like a live beam. Firing shows them again on its first frame.
+func _hide_energy() -> void:
+	for index in _energy_lines.size():
+		_energy_lines[index].visible = false
+		_muzzle_glows[index].visible = false
+		_lane_lights[index].visible = false
 
 func fire() -> void:
 	active = true

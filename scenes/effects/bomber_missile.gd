@@ -9,6 +9,9 @@ const SHEET := preload("res://assets/sprites/combat/bomber_missile_sheet.png")
 const LEAD_IMPACT := preload("res://data/effects/explosion_strike_m.tres")
 const IMPACT := preload("res://data/effects/explosion_strike_s.tres")
 const LEAD_SCALE := 0.9
+# Strike blasts are cosmetic: they stop at half the shared SpriteExplosion cap (16), so the ten shells
+# of a strike never leave enemy deaths without a fireball.
+const BLAST_LIMIT := 8
 const FLICKER := 0.06
 # Per shell of a salvo: landing offset inside the 36 px zone, share of the wind-up waited before
 # launch, and arc height. Fixed values keep the salvo identical on every strike.
@@ -80,11 +83,13 @@ func _process(delta: float) -> void:
 
 
 func _land() -> void:
+	var room := SpriteExplosion.active_count() < BLAST_LIMIT
 	if _lead:
-		SpriteExplosion.spawn(get_parent(), _to, LEAD_IMPACT, LEAD_SCALE)
+		if room:
+			SpriteExplosion.spawn(get_parent(), _to, LEAD_IMPACT, LEAD_SCALE)
 		# Looked up at runtime so test scripts can load this class before the autoloads.
 		get_node("/root/Events").screen_shake_requested.emit(LEAD_IMPACT.shake * 0.5, LEAD_IMPACT.shake_time)
-	else:
+	elif room:
 		SpriteExplosion.spawn(get_parent(), _to, IMPACT)
 	queue_free()
 
