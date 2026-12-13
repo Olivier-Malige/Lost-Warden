@@ -23,6 +23,9 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	_collected = true
 	_Feedback.spawn(get_parent(), global_position, Color("72e0d1"), area)
+	# Same pop as an XP orb pickup, in plasma colors.
+	PixelBurst.spawn(get_parent(), global_position, PackedColorArray([PixelBurst.IVORY, Color("72e0d1"), Color("48adb0")]), 7, 55.0, 0.22, PixelBurst.SPARK_LIMIT)
+	FlashDisc.spawn(get_parent(), global_position, Color(Color("72e0d1"), 0.7), 7.0, 0.12, FlashDisc.IMPACT_LIMIT)
 	Events.plasma_collected.emit(charge_amount)
 	_PickupAudio.enqueue($PickupSound)
 	$Sprite2D.visible = false

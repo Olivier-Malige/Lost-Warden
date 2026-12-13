@@ -3,12 +3,16 @@ extends Node2D
 const UPGRADE: UpgradeDefinition = preload("res://data/upgrades/escort_drone.tres")
 const MAX_LAG := 8.0
 const HOVER_AMPLITUDE := Vector2(0.65, 1.5)
+const DEPLOY_TIME := 0.3
+const TEAM_COLORS := [Color("ff5a4d"), Color("7ad9ff")]
+const Pop := preload("res://scenes/player/weapons/micro_missile_impact.gd")
 
 var wait := 0.0
 var age := 0.0
 var flash := 0.0
 var team := 0
 var bank := 0
+var deploy := 0.0
 var _last_anchor := Vector2.ZERO
 var _lag := Vector2.ZERO
 var _glide := Vector2.ZERO
@@ -64,6 +68,10 @@ func tick(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	age += delta
+	if deploy < DEPLOY_TIME:
+		deploy = minf(deploy + delta, DEPLOY_TIME)
+		if deploy >= DEPLOY_TIME:
+			PixelBurst.spawn(get_parent().get_parent(), hull.global_position, PackedColorArray([PixelBurst.IVORY, TEAM_COLORS[team]]), 6, 50.0, 0.22)
 	if delta > 0.0:
 		_lag = (_lag + _last_anchor - global_position).limit_length(MAX_LAG)
 		_last_anchor = global_position
@@ -91,7 +99,15 @@ func _sync_edge_offset() -> void:
 	if screen.x < left or screen.x > right:
 		desired_y += -20.0 if screen.y >= 44.0 else 36.0
 	offset.y = clampf(desired_y, 12.0, get_viewport_rect().size.y - 12.0) - screen.y
-	hull.position = offset
-	muzzle.position = offset + Vector2(0, -7)
+	# A new drone launches from the ship and grows into its shoulder slot.
+	var launch := ease(deploy / DEPLOY_TIME, 0.4)
+	hull.position = (-position).lerp(offset, launch).round()
+	hull.scale = Vector2.ONE * lerpf(0.5, 1.0, launch)
+	muzzle.position = hull.position + Vector2(0, -7)
 	for mount in _reactor_mounts:
-		mount.position = offset + Vector2(-3.5 if mount == _reactor_mounts[0] else 3.5, 5)
+		mount.position = hull.position + Vector2(-3.5 if mount == _reactor_mounts[0] else 3.5, 5)
+
+# Leaves a small team blast where the hull was, so a drone never just blinks out.
+func burst_out() -> void:
+	if is_visible_in_tree() and get_parent() and get_parent().get_parent():
+		Pop.spawn(get_parent().get_parent(), hull.global_position, &"player2" if team == 1 else &"player1")

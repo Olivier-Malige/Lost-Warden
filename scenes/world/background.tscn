@@ -10,6 +10,7 @@
 shader = ExtResource( 5 )
 shader_parameter/draw_mode = 1
 shader_parameter/horizontal_blend_width = 32.0
+shader_parameter/keep_stars = false
 
 [sub_resource type="ShaderMaterial" id="MidPlanets"]
 shader = ExtResource( 5 )
@@ -72,6 +73,7 @@ z_as_relative = false
 texture = ExtResource(4)
 texture_filter = 1
 centered = false
+visible = false
 
 [node name="b2" type="ParallaxLayer" parent="." index="1"]
 

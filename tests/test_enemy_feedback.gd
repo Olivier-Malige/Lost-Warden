@@ -54,12 +54,20 @@ func check_lethal_transition(enemy: Variant, label: String) -> void:
 	check(enemy.destroyed, label + ": lethal damage must mark the enemy destroyed")
 	check(enemy.get_node("anim").current_animation == "explode", label + ": lethal damage must keep the explosion animation")
 
-func check_animation_frames(enemy: Variant, label: String) -> void:
+# SceneTree timers fire before tweens step within a frame. The extra frame lets the hit-flash tween catch
+# up when a frame hitch (the first load of a scene) makes the timer fire on its very first step.
+func wait_seconds(seconds: float) -> void:
+	await create_timer(seconds).timeout
+	await process_frame
+
+func check_animation_frames(enemy: Variant, label: String, unused: Array[StringName] = []) -> void:
 	var sprite: Sprite2D = enemy._hit_sprite
 	var animation_player: AnimationPlayer = enemy.get_node("anim")
 	var frame_count := sprite.hframes * sprite.vframes
 	for animation_name in animation_player.get_animation_list():
 		check(not String(animation_name).begins_with("hit"), label + ": obsolete hit animation must be removed")
+		if animation_name in unused:
+			continue
 		var animation := animation_player.get_animation(animation_name)
 		for track in animation.get_track_count():
 			if not String(animation.track_get_path(track)).ends_with(":frame"):
@@ -110,11 +118,11 @@ func run() -> void:
 		check(sprite.get_instance_shader_parameter("hit_flash") == 1.0, kind + ": each hit must flash immediately")
 		check(animation.current_animation == animation_before_hit, kind + ": hit shader must preserve the current movement animation")
 		check(other._hit_sprite.get_instance_shader_parameter("hit_flash") != 1.0, kind + ": another enemy must not flash")
-		await create_timer(0.08).timeout
+		await wait_seconds(0.08)
 		check(float(sprite.get_instance_shader_parameter("hit_flash")) < 1.0, kind + ": flash must fade after its white peak")
 		enemy._hit_something(1)
 		check(sprite.get_instance_shader_parameter("hit_flash") == 1.0, kind + ": consecutive hits must restart the flash")
-		await create_timer(0.16).timeout
+		await wait_seconds(0.16)
 		check(is_zero_approx(float(sprite.get_instance_shader_parameter("hit_flash"))), kind + ": flash must fully settle")
 		check(animation.current_animation == animation_before_hit, kind + ": surviving hits must keep their movement animation")
 		check(sprite.self_modulate == Color(0.5, 0.8, 1.0), kind + ": flash must preserve elite tint")
@@ -152,7 +160,9 @@ func run() -> void:
 	mounted.stop_patterns()
 	var mounted_origin: Vector2 = mounted.position
 	mounted._hit_something(1)
-	check_animation_frames(mounted, "mounted turret")
+	# The mounted turret keeps the 10-frame carrier port sheet; the inherited standalone aim and ring
+	# animations target the 48-frame turret sheet and are never played while mounted.
+	check_animation_frames(mounted, "mounted turret", [&"aim_charge", &"aim_fire", &"aim_recover", &"ring_charge", &"ring_fire", &"ring_recover"])
 	check(mounted_sprite.get_instance_shader_parameter("hit_flash") == 1.0, "mounted turret: hits must flash independently")
 	check(mounted.get_node("anim").current_animation == "start", "mounted turret: hit shader must preserve its current animation")
 	check(mounted.position == mounted_origin, "mounted turret: hit feedback must preserve its mount position")

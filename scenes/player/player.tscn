@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bs2fctmjeypyo" path="res://scenes/player/player.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://beqtme8cupieb" path="res://assets/sprites/player/nomad-red.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://ceqyqqo3wyusn" path="res://assets/sprites/effects/animation_rework/nomad_explosion_sheet.png" id="2_explosion"]
 [ext_resource type="Texture2D" uid="uid://b838lx6vkv5y1" path="res://assets/sprites/player/player1_particle.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://cjnub1l06vqmy" path="res://assets/ui/reactor_pixel.png" id="3_qek5x"]
 [ext_resource type="PackedScene" path="res://scenes/player/shield.tscn" id="4"]
@@ -31,18 +30,6 @@ size = Vector2(16, 16)
 resource_name = "explode"
 length = 2.0
 step = 0.1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("../Visuals/ExplosionSprite:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.04, 0.095, 0.165, 0.249, 0.349, 0.463, 0.593, 0.738),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
-"update": 1,
-"values": [0, 1, 2, 3, 4, 5, 6, 7, 8]
-}
 
 [sub_resource type="Animation" id="3"]
 resource_name = "idle"
@@ -121,13 +108,6 @@ position = Vector2(0, 0.5)
 texture = ExtResource("2")
 hframes = 6
 vframes = 6
-
-[node name="ExplosionSprite" type="Sprite2D" parent="Visuals" unique_id=877750522]
-visible = false
-z_index = 1
-texture = ExtResource("2_explosion")
-hframes = 8
-vframes = 2
 
 [node name="Reactor" type="Node2D" parent="Visuals" unique_id=1870613234]
 show_behind_parent = true

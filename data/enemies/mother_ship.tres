@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bq3xyl864avq8" path="res://data/enemies/enemy_definition.gd" id="1"]
 [ext_resource type="Resource" uid="uid://gaevi1a3j04" path="res://data/enemies/movement/mother_ship_entry.tres" id="2"]
 [ext_resource type="Texture2D" uid="uid://d32drjpd2d0xm" path="res://assets/sprites/enemies/grave_carrier_elite_32x64_sheet.png" id="3"]
+[ext_resource type="Resource" path="res://data/effects/explosion_l.tres" id="explosion_style"]
 
 [sub_resource type="AtlasTexture" id="EliteHull"]
 atlas = ExtResource("3")
@@ -27,3 +28,4 @@ xp_drop_chance = 100
 xp_value = 6
 movement_profile = ExtResource("2")
 burst_colors = PackedColorArray(1, 0.972549, 0.9098039, 1, 0.92941177, 0.7137255, 0.29411766, 1, 1, 0.6156863, 0.19607843, 1, 0.61960787, 0.41960785, 0.1764706, 1)
+explosion = ExtResource("explosion_style")

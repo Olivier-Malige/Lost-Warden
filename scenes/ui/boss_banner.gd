@@ -39,7 +39,8 @@ func _ready() -> void:
 	_audio.bus = &"Sounds"
 	add_child(_audio)
 	Events.boss_started.connect(_on_boss_started)
-	Events.boss_defeated.connect(_on_boss_defeated)
+	# DESTROYED waits for the final blast of the death sequence, not the killing hit.
+	Events.boss_wreck_exploded.connect(_on_boss_wreck_exploded)
 	Events.game_over_requested.connect(hide)
 
 func _on_boss_started(_id: StringName, display_name: String, _maximum: float) -> void:
@@ -47,7 +48,7 @@ func _on_boss_started(_id: StringName, display_name: String, _maximum: float) ->
 	_play("WARNING", ALERT, _boss_name, true)
 	_audio.play()
 
-func _on_boss_defeated(_id: StringName) -> void:
+func _on_boss_wreck_exploded() -> void:
 	_play(_boss_name, GOLD, "DESTROYED", false)
 
 func _play(title: String, color: Color, subtitle: String, blinking: bool) -> void:

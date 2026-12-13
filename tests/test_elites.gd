@@ -174,7 +174,8 @@ func _test_fire_timing() -> void:
 				audio.stream = null
 			root.add_child(enemy)
 			enemy.set_physics_process(false)
-			var expected_delay := original_delay * 0.2 * (0.7 if promoted else 1.0)
+			# The shot telegraph floors any faster volley at its 0.35 s cue (maintainer decision, phase 6c).
+			var expected_delay := maxf(original_delay * 0.2 * (0.7 if promoted else 1.0), ShotTelegraph.NORMAL_LEAD)
 			_check(is_equal_approx(timer.time_left, expected_delay), "%s: initial countdown uses director and elite multipliers" % kind)
 			var fired := {"count": 0}
 			timer.timeout.connect(func(): fired.count += 1)

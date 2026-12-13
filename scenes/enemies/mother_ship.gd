@@ -39,6 +39,7 @@ func _ready() -> void:
 	global_position = _anchor_positions()[anchor_index]
 	_teleport_timer.timeout.connect(_on_teleport_timer_timeout)
 	_spawn_mounted_turrets()
+	ShotTelegraph.attach(self, [_left_front_cannon as Node2D, _right_front_cannon as Node2D], _shoot_timer, ShotTelegraph.HEAVY_LEAD, 8.0)
 	_begin_teleport()
 
 func _physics_process(delta: float) -> void:

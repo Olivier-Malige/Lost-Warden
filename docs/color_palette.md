@@ -108,6 +108,53 @@ Read each row from shadow to highlight. Select adjacent shades as needed; do not
 - Load the shared palette in each editable source and verify its matching PNG after export. Merely loading a palette does not recolor existing RGB pixels.
 - Do not batch-quantize existing artwork. Correct a source and its matching export together, preserving clusters, alpha, frame layout, tags and pivots.
 
+## Combat effects style guide
+
+Phase 6 rules for per-item effects (spawn, telegraph, hit, death, elite). Proposed in 6a, pending maintainer approval.
+
+### Role colors
+
+| Role | Ramp (IDs) | Use |
+|---|---|---|
+| Player 1 | Red pulse 30-33, 23 | Shots, muzzle, impact sparks, team-owned upgrade effects |
+| Player 2 | Blue pulse 40-43, 23 | Same as player 1 |
+| Shared player reward | Neon Gold 17, Pale Gold 38, Hot Amber 37 | XP, level-up, upgrade confirmation only |
+| Enemy heat | Explosion 07, 08, 09, 21, 17, 38, 23 | Enemy fire, enemy deaths, hull damage |
+| Enemy threat | Hazard Orange 21, Ember 09, Flash White 23 | Telegraphs and danger zones; never on player-owned effects |
+| Enemy energy | Pink / exotic 60-63, 22 | Boss and energy-cored enemies (beams, orbs, drone cores) |
+| Elite | Violet / shield 50-53, 19 | Elite marker and elite-only death accents |
+| Rock and debris | Bronze / rock 34-38, Neutral hull 02-05 | Asteroids and hull fragments |
+| Defense | Violet 19/53 (reflector), Leaf/Pickup Green 57-58 (repair) | Player defensive feedback |
+
+Warm (enemy) and team (player) colors never swap. Gold stays reserved for player rewards; an enemy effect must not end on a gold frame that reads as XP.
+
+### Telegraph rules
+
+- Every attack that can damage the player has a telegraph of at least 0.35 s (aimed shots) or 0.6 s (area or charge attacks).
+- A telegraph is drawn with Hazard Orange 21 on a dark ring or lane at least 2 px wide, then brightens to Flash White 23 during the last 0.15 s. 1 px vector lines are not enough at gameplay scale.
+- Danger areas show their final footprint from the first telegraph frame; only intensity changes, never the size.
+- Telegraphs sit above explosions (`z_index` 0 or higher) and are not reduced in `REDUCED` mode.
+
+### Explosion tiers
+
+| Tier | Enemies (score) | Fireball diameter | Duration | Debris | Light | Shake |
+|---|---|---|---|---|---|---|
+| S | Fodder, < 60 pts (Razor Wing, small rock) | 16-24 px | 0.3-0.4 s | 0-1 | 40 px, 0.25 s | 8 |
+| M | 60-300 pts (fighters, Phase 4 roles, port turret) | 32-48 px | 0.45-0.6 s | 2-3 | 64 px, 0.3 s | 12-16 |
+| L | > 300 pts (Grave Carrier, Siege Turret) | 64-96 px | 0.7-0.9 s | 4-5 + secondary pops | 96 px, 0.4 s | 20-26 |
+| Boss | Dread Ark | Chain + 192 px final | 3-4 s | Spinning hull plates | Two flashes max | 52 + hit-stop |
+
+Variants: rock (no fireball: a brief crack flash, slate shards, gravel and see-through grey-brown dust; a larger cut for the big asteroid), energy (pink/teal core, no smoke), elite (one violet ring and violet sparks on top of the tier). Smoke always cools through Gunmetal 03 and Hull Shadow 02, stays semi-transparent and tears apart into ragged wisps rather than shrinking as round puffs.
+
+### Budgets
+
+- `CPUParticles2D` only; no `GPUParticles2D` (web build).
+- Per effect: S ≤ 12 burst particles, M ≤ 18, L ≤ 28; `REDUCED` halves them.
+- Lights: only short `PixelLight.flash` calls inside existing caps; no new permanent `PixelLight` and no new full-screen pass.
+- Sprite sheets: one row, ≤ 12 frames, cell ≤ 96 px (boss ≤ 192 px). Prefer one shared sheet per tier over one sheet per enemy.
+- Reuse existing shaders (`enemy_hit_flash`, `pixel_glow`, `shock_ring`, `lightning_bolt`).
+- Web target: dense scene ≤ 4 ms main thread in `FULL`; `REDUCED` no costlier than Phase 5.
+
 ## Export validation
 
 Requires Python and Pillow. Run from the repository root:

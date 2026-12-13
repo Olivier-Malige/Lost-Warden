@@ -58,6 +58,7 @@ func sync_support() -> void:
 	var desired := DRONE_UPGRADE.support_count(rank)
 	while escorts.size() > desired:
 		var support := escorts.pop_back() as Node2D
+		support.burst_out()
 		support.hide()
 		support.queue_free()
 	while escorts.size() < desired:
@@ -99,6 +100,7 @@ func _sync_satellites() -> void:
 func _stop_escorts() -> void:
 	for support in escorts:
 		if is_instance_valid(support):
+			support.burst_out()
 			support.hide()
 			support.set_process(false)
 			support.queue_free()
@@ -109,11 +111,18 @@ func fire_primary() -> void:
 		return
 	_spawn_gun(Player.WEAPON_PRIMARY.projectile, player.primary_origin, Player.WEAPON_PRIMARY.damage, PlayerHitSnapshot.Kind.GUN)
 	player.play_shot_recoil()
+	_muzzle_flash()
 	player.shooting_audio.playing = true
 	player.canShooting = false
 	player.shooting_delay_timer.start()
 	if player.loadout.side_shot:
 		_fire_side_shots()
+
+# FIRE_RATE ranks show as a muzzle flash that grows with the rank, riding on the ship.
+func _muzzle_flash() -> void:
+	var rank := player.loadout.rank_for(UpgradeDefinition.Effect.FIRE_RATE)
+	if rank > 0:
+		FlashDisc.spawn(player, player.primary_origin.global_position, Color("7ad9ff") if player.set_Player_2 else Color("ff5a4d"), 2.0 + rank, 0.06)
 
 func _fire_side_shots() -> void:
 	var projectile := Player.WEAPON_SIDE.projectile

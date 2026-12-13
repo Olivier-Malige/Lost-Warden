@@ -3,6 +3,14 @@ extends Node2D
 
 signal enemy_spawned(enemy: Enemy)
 
+# Same blue as the Grave Carrier warp-in, so every arrival reads as one family of cues.
+const ENTRY_CUE := Color("42b8ff")
+const ENTRY_LEAD := 0.6
+const ENTRY_INSET := 7.0
+const ENTRY_FADE := 0.4
+const REAR_ENTRY_LEAD := 1.0
+const REAR_ENTRY_INSET := 17.0
+
 @export var catalog: WaveCatalog
 @export var config: WaveSpawnerConfig
 
@@ -28,6 +36,7 @@ var _boss: Enemy
 var _boss_data: BossDefinition
 var _reserved_boss_adds := 0
 var _boss_clear_left := 0.0
+var _entry_fades: Array[Dictionary] = []
 
 func _ready() -> void:
 	call_deferred("start_run")
@@ -96,6 +105,9 @@ func _cancel_formations() -> void:
 func _physics_process(delta: float) -> void:
 	if not _running:
 		return
+	# Every state redraws: entry cues track ships still entering during boss fights and recovery too,
+	# and a skipped redraw would leave the last chevrons frozen on the edge.
+	queue_redraw()
 	director.advance(delta)
 	_emit_run_time()
 	if director.boss_due() and _begin_boss():
@@ -115,7 +127,6 @@ func _physics_process(delta: float) -> void:
 	if director.elapsed + 0.000001 >= _next_formation_at:
 		_schedule_formation()
 	_flush_pending()
-	queue_redraw()
 
 func _begin_boss(force := false) -> bool:
 	var chosen := director.choose_boss(config.bosses, force)
@@ -557,14 +568,64 @@ func _schedule_debris(rule: SpawnRule) -> void:
 func _draw() -> void:
 	if not _running:
 		return
-	var edge_y := get_viewport_rect().size.y - 17.0
+	_draw_entry_cues()
+
+# Edge chevrons for every arrival: shortly before a queued spawn and while the ship is still off the
+# playfield, then fading inward once it is in. Never changes when anything spawns. Arrivals from behind
+# the players get a longer lead and a doubled Hazard Orange chevron, since they threaten from out of view.
+func _draw_entry_cues() -> void:
+	var left := (get_node("spawnPos0") as Node2D).position.x - 12.0
+	var right := (get_node("spawnPos%d" % (config.lane_count - 1)) as Node2D).position.x + 12.0
 	for item in _pending:
-		if item.get("edge", SpawnRule.Entry.TOP) != SpawnRule.Entry.BOTTOM or item.at - director.elapsed > 1.0:
+		var rear: bool = item.get("edge", SpawnRule.Entry.TOP) == SpawnRule.Entry.BOTTOM
+		if item.at - director.elapsed <= (REAR_ENTRY_LEAD if rear else ENTRY_LEAD):
+			_draw_chevron(_entry_cue(item.position, left, right))
+	for child in get_children():
+		var enemy := child as Enemy
+		if enemy == null or enemy.destroyed or enemy.has_meta(&"entered_at"):
 			continue
-		var center := Vector2(item.position.x, edge_y)
-		var warning := Color("#ff9e68")
-		draw_polyline(PackedVector2Array([center + Vector2(-9, 5), center + Vector2(0, -5), center + Vector2(9, 5)]), warning, 2.0)
-		draw_line(center + Vector2(-10, 8), center + Vector2(10, 8), warning, 1.0)
+		var cue := _entry_cue(enemy.position, left, right)
+		if cue.is_empty():
+			enemy.set_meta(&"entered_at", director.elapsed)
+			if enemy.has_meta(&"entry_cue"):
+				_entry_fades.append({"cue": enemy.get_meta(&"entry_cue"), "at": director.elapsed})
+		else:
+			enemy.set_meta(&"entry_cue", cue)
+			_draw_chevron(cue)
+	var index := 0
+	while index < _entry_fades.size():
+		var age: float = director.elapsed - _entry_fades[index].at
+		if age >= ENTRY_FADE:
+			_entry_fades.remove_at(index)
+			continue
+		var cue: Array = _entry_fades[index].cue
+		var amount := age / ENTRY_FADE
+		_draw_chevron([cue[0] + cue[1] * roundf(amount * 6.0), cue[1]], 1.0 - amount)
+		index += 1
+
+# Returns [center, inward direction] on the playfield edge, or [] once the point is inside.
+func _entry_cue(at: Vector2, left: float, right: float) -> Array:
+	if at.y < 0.0:
+		return [Vector2(at.x, ENTRY_INSET).round(), Vector2.DOWN]
+	var bottom := get_viewport_rect().size.y
+	if at.y > bottom:
+		return [Vector2(at.x, bottom - REAR_ENTRY_INSET).round(), Vector2.UP]
+	if at.x < left:
+		return [Vector2(left + ENTRY_INSET, at.y).round(), Vector2.RIGHT]
+	if at.x > right:
+		return [Vector2(right - ENTRY_INSET, at.y).round(), Vector2.LEFT]
+	return []
+
+func _draw_chevron(cue: Array, alpha := 1.0) -> void:
+	if cue.is_empty():
+		return
+	var rear: bool = cue[1] == Vector2.UP
+	var color := Color(ShotTelegraph.HAZARD if rear else ENTRY_CUE, alpha)
+	var side: Vector2 = cue[1].orthogonal() * 5.0
+	var back: Vector2 = -cue[1] * 3.0
+	for step in (2 if rear else 1):
+		var tip: Vector2 = cue[0] - cue[1] * 5.0 * step
+		draw_polyline(PackedVector2Array([tip + back + side, tip - back, tip + back - side]), color, 2.0)
 
 func _flush_pending() -> void:
 	var index := 0

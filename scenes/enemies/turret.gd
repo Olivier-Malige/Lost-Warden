@@ -15,6 +15,7 @@ const RING_SHOT_COUNT := 10
 const RING_OFFSET_DEGREES := 18.0
 const MOUNTED_AIM_LIMIT := PI / 3.0
 const MOUNTED_TURN_SPEED := 5.0
+const AIM_TELEGRAPH_LENGTH := 22.0
 
 enum AttackState {
 	IDLE,
@@ -37,6 +38,7 @@ var _has_locked_target := false
 var _ring_offset := 0.0
 var _patterns_started := false
 var _resting_sprite_rotation := 0.0
+var _telegraph: ShotTelegraph
 
 @onready var _attack_timer: Timer = $ShotDelay
 @onready var _shoot_origin: Marker2D = $shootPos
@@ -51,6 +53,7 @@ func _ready() -> void:
 	if not is_inside_tree():
 		return
 	_resting_sprite_rotation = _sprite.rotation
+	_telegraph = ShotTelegraph.attach(self, [_shoot_origin as Node2D], null, ShotTelegraph.NORMAL_LEAD, 6.0 if mounted else 9.0, _sprite if mounted else null)
 	_attack_timer.timeout.connect(_on_attack_timer_timeout)
 	if mounted:
 		set_combat_enabled(false)
@@ -144,7 +147,12 @@ func _begin_aim_telegraph() -> void:
 	_set_telegraph(true)
 	if not mounted:
 		$anim.play("aim_charge")
-	_schedule(AIM_TELEGRAPH_TIME if mounted else STANDALONE_AIM_TELEGRAPH_TIME)
+	var charge_time := ShotTelegraph.lead_time(AIM_TELEGRAPH_TIME if mounted else STANDALONE_AIM_TELEGRAPH_TIME, fire_delay_multiplier)
+	var aim := Vector2.ZERO
+	if _has_locked_target and not mounted:
+		aim = _shoot_origin.global_position.direction_to(_locked_target) * AIM_TELEGRAPH_LENGTH
+	_telegraph.charge(charge_time, aim)
+	_attack_timer.start(charge_time)
 
 func _begin_aim_burst() -> void:
 	_set_telegraph(false)
@@ -194,7 +202,9 @@ func _begin_ring_telegraph() -> void:
 	_sprite.rotation = _resting_sprite_rotation
 	_set_telegraph(true)
 	$anim.play("ring_charge")
-	_schedule(RING_TELEGRAPH_TIME)
+	var charge_time := ShotTelegraph.lead_time(RING_TELEGRAPH_TIME, fire_delay_multiplier, ShotTelegraph.HEAVY_LEAD)
+	_telegraph.charge(charge_time, Vector2.ZERO, 2.2)
+	_attack_timer.start(charge_time)
 
 func _fire_ring() -> void:
 	_set_telegraph(false)
@@ -226,7 +236,10 @@ func _schedule(duration: float) -> void:
 	_attack_timer.start(maxf(duration * fire_delay_multiplier, 0.01))
 
 func _set_telegraph(enabled: bool) -> void:
-	modulate = Color(1.6, 0.55, 0.3, 1.0) if mounted and enabled else Color.WHITE
+	if not enabled and _telegraph:
+		_telegraph.cancel()
+	# Tints only the hull, so the muzzle telegraph keeps its palette colors.
+	_sprite.modulate = Color(1.6, 0.55, 0.3, 1.0) if mounted and enabled else Color.WHITE
 
 func _on_attack_animation_finished(animation: StringName) -> void:
 	if animation == &"ring_fire" and _attack_state == AttackState.RING_COOLDOWN and not destroyed:

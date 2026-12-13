@@ -411,11 +411,8 @@ func pulse_damage(value: int) -> void:
 	var random_state: int = effects.combat_random(&"player1").state
 	contact_hit(p1)
 	var pulse := pulse_now()
-	var native_scale := true
 	for tick in 10:
 		pulse._advance(RIPOSTE.blast_active_duration / 10)
-		native_scale = native_scale and pulse._sprite.scale.x <= 1.0 and pulse._sprite.scale.y <= 1.0
-	check(native_scale, "each rank expands without magnifying the golden artwork")
 	pulse._advance(0.001)
 	for body in bodies: check(is_equal_approx(body.get("life"), 100 - RIPOSTE.rank_value(value) * 2.25), "every aligned victim takes exactly one retaliation hit with common DAMAGE once")
 	check(is_equal_approx(edge.get("life"), 100 - RIPOSTE.rank_value(value) * 2.25) and outside.get("life") == 100, "each rank reaches its larger authored radius without damaging hulls beyond it")

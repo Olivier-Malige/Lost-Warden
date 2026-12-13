@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bq3xyl864avq8" path="res://data/enemies/enemy_definition.gd" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/movement/fighter_smooth_zigzag.tres" id="2"]
+[ext_resource type="Resource" path="res://data/effects/explosion_m.tres" id="explosion_style"]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/animation_rework/razor_fighter_elite_sheet.png" id="3"]
 
@@ -27,3 +28,4 @@ xp_drop_chance = 45
 xp_value = 1
 movement_profile = ExtResource("2")
 bank_on_turn = true
+explosion = ExtResource("explosion_style")

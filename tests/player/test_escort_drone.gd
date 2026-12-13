@@ -412,6 +412,8 @@ func lifecycle() -> void:
 	check(is_equal_approx(victim.life, 99.4) and shot.get_meta("pooled", false) and not accepted.back().first, "airborne direct bolts may finish after owner death without new procs")
 	await reset_case()
 	check(get_nodes_in_group(&"escort_drone").is_empty() and active_bolts().is_empty() and effects.get_debug_snapshot().roots == 0, "reset leaves no support or old root behind")
+	# Let the retreat pops of the reset drones finish before counting nodes.
+	await create_timer(0.3).timeout
 	var baseline := get_node_count()
 	for cycle in 3:
 		var world = load("res://scenes/world/world.tscn").instantiate()

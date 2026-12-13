@@ -13,3 +13,4 @@ definition = ExtResource("3")
 role = 4
 hull_texture = ExtResource("4")
 elite_hull_texture = ExtResource("5")
+hull_flip_v = false

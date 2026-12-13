@@ -5,7 +5,24 @@ enum Role { DIVER, BOMBER, SNIPER, STALKER, BASTION, COMMANDER }
 signal reinforcement_signal
 
 const SHOT := preload("res://scenes/combat/tie_shot.tscn")
-const WARNING := Color("#ffa467")
+const DIVE_WIND_UP := 0.65
+const AIM_LANE := 70.0
+const COMMAND_RING := 19.0
+# The reinforcement call sends rings out in the arrival blue, tying it to the edge chevrons that follow.
+const CALL_TIME := 0.55
+const CALL_REACH := 56.0
+const CALL_COLOR := Color("42b8ff")
+const DIVE_RECOIL := 3.0
+const BOMB_WIND_UP := 0.9
+# The hull eases toward its heading: travel while moving, the target while aiming. About 0.3 s for a U-turn.
+const TURN_RATE := 9.0
+const TURN_MIN_SPEED := 15.0
+# Hold positions stay this far inside the playfield edge (the HUD columns are 104 px wide), clear of the
+# side arrival chevrons.
+const HUD_COLUMN := 104.0
+const HOLD_INSET := 72.0
+# The Bomber backs off slowly after its strike, so it stays a target for about 2.4 s instead of 1 s.
+const BOMBER_EXIT_VELOCITY := Vector2(35.0, -40.0)
 
 @export var role: Role
 @export var hull_texture: Texture2D
@@ -17,11 +34,14 @@ var _stage := 0
 var _left := 0.0
 var _aim := Vector2.DOWN
 var _charge := Vector2.DOWN
+var _wind_up := 1.0
 var _bombs: Array[Vector2] = []
 var _entry := Vector2.ZERO
 var _stop := Vector2.ZERO
 var _horizontal := 1.0
 var _started_attack := false
+var _facing := 0.0
+var _last_position := Vector2.ZERO
 
 func _ready() -> void:
 	_entry = position
@@ -36,17 +56,26 @@ func _ready() -> void:
 	_hull_sprite.material = HIT_FLASH_MATERIAL
 	add_child(_hull_sprite)
 	_hit_sprite = _hull_sprite
+	PixelLight.light_up(_hull_sprite)
+	if elite:
+		_mark_elite_hull()
 	var arena := _arena_size()
 	_horizontal = 1.0 if position.x < arena.x * 0.5 else -1.0
-	_stop = Vector2(clampf(position.x + _horizontal * 48.0, 150.0, arena.x - 150.0), 76.0)
+	var hold_min := HUD_COLUMN + HOLD_INSET
+	var hold_max := arena.x - hold_min
+	_stop = Vector2(clampf(position.x + _horizontal * 48.0, hold_min, hold_max), 76.0)
 	if role == Role.STALKER:
-		_stop = Vector2(position.x, arena.y * 0.43)
+		_stop = Vector2(clampf(position.x, hold_min, hold_max), arena.y * 0.43)
 	elif role == Role.SNIPER:
-		_stop.x = 145.0 if _horizontal > 0.0 else arena.x - 145.0
+		_stop.x = hold_min if _horizontal > 0.0 else hold_max
 	elif role == Role.BOMBER:
 		_stop.y = 52.0
 	elif role == Role.DIVER:
 		_stop.y = clampf(position.y + 35.0, 96.0, 160.0)
+	_last_position = position
+	if position.distance_squared_to(_stop) > 1.0:
+		_facing = (_stop - position).angle() - PI * 0.5
+	_hull_sprite.rotation = _facing
 
 func _on_ShootTimer_timeout() -> void:
 	pass
@@ -73,9 +102,12 @@ func _physics_process(delta: float) -> void:
 		position.y += 20.0 * delta
 	else:
 		var velocity := _charge * 265.0 if role == Role.DIVER else Vector2(_horizontal * 35.0, -95.0)
+		if role == Role.BOMBER:
+			velocity = Vector2(_horizontal * BOMBER_EXIT_VELOCITY.x, BOMBER_EXIT_VELOCITY.y)
 		if role == Role.STALKER or role == Role.BASTION or role == Role.COMMANDER:
 			velocity = Vector2(_horizontal * 22.0, 102.0)
 		position += velocity * _movement_speed_scale() * delta
+	_update_facing(delta)
 	var bounds := Rect2(Vector2.ZERO, _arena_size()).grow(44.0)
 	if _started_attack and not bounds.has_point(position):
 		_on_screen_exited()
@@ -87,12 +119,14 @@ func _begin_attack() -> void:
 	_aim = _target_direction()
 	match role:
 		Role.DIVER:
-			_left = 0.65
+			_left = DIVE_WIND_UP
 			_charge = Vector2(_aim.x, maxf(_aim.y, 0.3)).normalized()
 		Role.BOMBER:
-			_left = 0.9
+			_left = BOMB_WIND_UP
 			var center := clampf(position.x, 128.0, _arena_size().x - 128.0)
 			_bombs.assign([Vector2(center - 78.0, 278.0), Vector2(center + 78.0, 278.0)])
+			for bomb in _bombs:
+				BomberMissile.salvo(self, _projectile_parent(), global_position, _bomb_world_position(bomb))
 		Role.SNIPER:
 			_left = 1.15
 		Role.STALKER:
@@ -101,15 +135,23 @@ func _begin_attack() -> void:
 			_left = 0.65
 		Role.COMMANDER:
 			_left = 0.7
+	_wind_up = _left
 
 func _telegraph(delta: float) -> void:
-	if role == Role.SNIPER and _left > 0.8:
+	if role == Role.DIVER:
+		# Visual wind-up only: the hull sprite backs off, the collider stays put.
+		_hull_sprite.position = (-_charge * DIVE_RECOIL * _wind_progress()).round()
+	elif role == Role.SNIPER and _left > 0.8:
 		_aim = _target_direction()
 	elif role == Role.BOMBER:
 		position.x += _horizontal * 82.0 * delta
 
+func _wind_progress() -> float:
+	return clampf(1.0 - _left / _wind_up, 0.0, 1.0)
+
 func _execute() -> void:
 	_stage = 2
+	_hull_sprite.position = Vector2.ZERO
 	match role:
 		Role.BOMBER:
 			for player in get_tree().get_nodes_in_group(&"player"):
@@ -165,7 +207,6 @@ func _fire_fan(count: int, angle: float, speed: float) -> void:
 func _destroy() -> void:
 	super._destroy()
 	_hull_sprite.hide()
-	$Sprite2D.show()
 	queue_redraw()
 
 func _draw() -> void:
@@ -174,13 +215,59 @@ func _draw() -> void:
 	if role == Role.BOMBER and (_stage == 1 or (_stage == 2 and _left > 0.0)):
 		for bomb in _bombs:
 			var center := to_local(_bomb_world_position(bomb))
-			draw_circle(center, 36.0, Color(WARNING, 0.12 if _stage == 1 else 0.55))
-			draw_arc(center, 36.0, 0.0, TAU, 32, WARNING, 1.0)
+			var zone_color := ShotTelegraph.FLASH if _stage == 2 else _telegraph_color(bomb_progress())
+			draw_circle(center, 36.0, Color(zone_color, 0.12 if _stage == 1 else 0.45))
+			draw_arc(center, 36.0, 0.0, TAU, 40, zone_color, 2.0)
 	elif _stage == 1:
 		match role:
 			Role.DIVER:
-				draw_line(Vector2.ZERO, _charge * 110.0, WARNING, 1.0)
-			Role.SNIPER:
-				draw_line(Vector2.ZERO, _aim * 760.0, Color(WARNING, 0.85 if _left <= 0.8 else 0.35), 1.0)
+				_draw_aim_lane(_charge)
+			Role.SNIPER, Role.STALKER, Role.BASTION:
+				_draw_aim_lane(_aim)
 			_:
-				draw_arc(Vector2.ZERO, 19.0, 0.0, TAU, 24, WARNING, 1.0)
+				var amount := _wind_progress()
+				draw_arc(Vector2.ZERO, lerpf(COMMAND_RING, COMMAND_RING * 0.6, amount), 0.0, TAU, 24, _telegraph_color(amount), 2.0)
+	elif _stage == 2 and role == Role.COMMANDER and -_left < CALL_TIME:
+		for ring in (1 if EffectsQuality.reduced else 2):
+			var amount := clampf((-_left - ring * 0.12) / (CALL_TIME - 0.12), 0.0, 1.0)
+			if amount > 0.0 or ring == 0:
+				var reach := lerpf(COMMAND_RING * 0.6, CALL_REACH, 1.0 - pow(1.0 - amount, 2.0))
+				draw_arc(Vector2.ZERO, reach, 0.0, TAU, 40, Color(CALL_COLOR, 1.0 - amount), 2.0)
+
+# Charge or aim lane in the shared telegraph style: 2 px dashes marching along the attack, Hazard Orange
+# turning Flash White for the last part of the wind-up, with an arrow head at the far end.
+func _draw_aim_lane(direction: Vector2) -> void:
+	var amount := _wind_progress()
+	var color := _telegraph_color(amount)
+	var start := 14.0
+	var length := lerpf(AIM_LANE * 0.4, AIM_LANE, minf(amount * 2.0, 1.0))
+	var march := fmod(amount * 40.0, 10.0)
+	var along := start + march
+	while along < length:
+		draw_line((direction * along).round(), (direction * minf(along + 6.0, length)).round(), color, 2.0)
+		along += 10.0
+	var tip := (direction * (length + 2.0)).round()
+	var side := direction.orthogonal() * 3.0
+	draw_polyline(PackedVector2Array([tip - direction * 3.0 + side, tip, tip - direction * 3.0 - side]), color, 2.0)
+
+func _telegraph_color(amount: float) -> Color:
+	return ShotTelegraph.FLASH if amount >= 1.0 - ShotTelegraph.WHITE_PART else ShotTelegraph.HAZARD
+
+## Strike wind-up from 0 to 1 while the Bomber's zones are marked, -1 once they have struck.
+func bomb_progress() -> float:
+	if _stage != 1:
+		return -1.0
+	return clampf(1.0 - _left / BOMB_WIND_UP, 0.0, 1.0)
+
+# Ships fly nose first along their path, turn to face their target while they aim and fire, then
+# swing round into their exit. Very slow drifts keep the last heading so the hull never flickers.
+func _update_facing(delta: float) -> void:
+	var velocity := (position - _last_position) / delta
+	_last_position = position
+	if role == Role.DIVER and _stage >= 1:
+		_facing = _charge.angle() - PI * 0.5
+	elif _stage == 1 or (role == Role.BASTION and _stage == 2):
+		_facing = _aim.angle() - PI * 0.5
+	elif velocity.length() > TURN_MIN_SPEED:
+		_facing = velocity.angle() - PI * 0.5
+	_hull_sprite.rotation = lerp_angle(_hull_sprite.rotation, _facing, 1.0 - exp(-TURN_RATE * delta))

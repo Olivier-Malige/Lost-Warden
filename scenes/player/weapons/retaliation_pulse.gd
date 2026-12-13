@@ -1,11 +1,9 @@
 extends Node2D
 
 const DATA: UpgradeDefinition = preload("res://data/upgrades/retaliation_pulse.tres")
-const SHEET := preload("res://assets/sprites/player/weapons/retaliation_pulse.png")
 const Feedback := preload("res://scenes/effects/combat_feedback.gd")
 const Layers := preload("res://core/collision_layers.gd")
 const MAX_VISUALS := 4
-const ART_RADII := [48.0, 80.0, 96.0]
 const AMBER := Color("ffb34a")
 # The ring is drawn larger than the damage range so its front can lead past it while fading out.
 const RING_LEAD := 0.8
@@ -17,7 +15,6 @@ var owner_id: StringName
 var _hit: PlayerHitSnapshot
 var _service: WeakRef
 var visual_radius := 0.0
-var _sprite: Sprite2D
 var _ring: Sprite2D
 var _circle := CircleShape2D.new()
 var _cancelled := false
@@ -39,13 +36,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	visible = _active <= MAX_VISUALS
-	_sprite = Sprite2D.new()
-	_sprite.texture = SHEET
-	_sprite.hframes = 8
-	_sprite.vframes = 3
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(_sprite)
 	_ring = ShockRing.create(self, AMBER)
+	ShockRing.set_soft_fill(_ring, 0.6)
 	if visible:
 		PixelBurst.spawn(get_parent(), global_position, PackedColorArray([PixelBurst.IVORY, AMBER, Color("e15a43")]), 18, 150.0, 0.4)
 	add_to_group(&"retaliation_pulse")
@@ -56,7 +48,7 @@ func _physics_process(delta: float) -> void:
 	if get_tree().paused or _cancelled: return
 	_advance(delta)
 
-# Use the next native-size front and only shrink it to follow the active damage radius.
+# The shock ring front leads the active damage radius, then runs on past it while fading.
 func _advance(delta: float) -> void:
 	var effects: PlayerHitEffects = _service.get_ref() if _service else null
 	if not is_instance_valid(effects) or not effects.owner_alive(owner_id) or get_parent().is_queued_for_deletion():
@@ -78,12 +70,6 @@ func _advance(delta: float) -> void:
 			effects.release_root(_hit)
 			_hit = null
 	visual_radius = DATA.blast_radius(rank, minf(age, DATA.blast_active_duration))
-	var frame := clampi(ceili(visual_radius * 4.0 / ART_RADII[rank - 1]), 1, 4) - 1
-	_sprite.scale = Vector2.ONE * visual_radius / (ART_RADII[rank - 1] * (frame + 1) / 4.0)
-	if age >= DATA.blast_active_duration:
-		frame = 4 + mini(int((age - DATA.blast_active_duration) * 4 / (DATA.blast_visual_duration - DATA.blast_active_duration)), 3)
-		_sprite.scale = Vector2.ONE * DATA.range_value(rank) / ART_RADII[rank - 1]
-	_sprite.frame = (rank - 1) * 8 + frame
 	var ring_size := DATA.range_value(rank) / RING_LEAD
 	var fade_out := clampf((age - DATA.blast_active_duration) / (DATA.blast_visual_duration - DATA.blast_active_duration), 0.0, 1.0)
 	ShockRing.set_state(_ring, ring_size, visual_radius / ring_size + fade_out * (1.0 - RING_LEAD))

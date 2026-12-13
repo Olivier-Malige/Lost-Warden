@@ -1,7 +1,6 @@
 extends Node2D
 
 const DATA: UpgradeDefinition = preload("res://data/upgrades/guard_blades.tres")
-const SHEET := preload("res://assets/sprites/player/weapons/guard_blades.png")
 const Feedback := preload("res://scenes/effects/combat_feedback.gd")
 const Layers := preload("res://core/collision_layers.gd")
 const ANGLE_STEP := 5.0
@@ -9,6 +8,12 @@ const MOTION_STEP := 4.0
 const GHOST_LAGS := [0.035, 0.07]
 const GHOST_ALPHAS := [0.5, 0.22]
 const TEAM_TINTS := [Color("ff5a4d"), Color("7ad9ff")]
+const IVORY := Color("fff8e8")
+const FILL_ALPHA := 0.2
+const ARC_POINTS := 12
+const SMEAR_SECONDS := 0.06
+const RELEASE_SPREAD := 8.0
+const SMEAR_ALPHAS := [0.12, 0.07, 0.035]
 
 var rank := 0
 var interval := 0.0
@@ -21,30 +26,23 @@ var _stopped := false
 var _previous_origin := Vector2.ZERO
 var _hit: PlayerHitSnapshot
 var _service: WeakRef
-var _sprites: Array[Sprite2D] = []
-var _ghosts: Array[Sprite2D] = []
+var _sprites: Array[Blade] = []
+var _ghosts: Array[Blade] = []
 var _warning_visible := false
 
 func _ready() -> void:
 	add_to_group(&"guard_blades")
 	for index in 2:
-		var sprite := Sprite2D.new()
-		sprite.name = "LeftBlade" if index == 0 else "RightBlade"
-		sprite.texture = SHEET
-		sprite.hframes = 10
-		sprite.vframes = 6
-		sprite.flip_h = index == 1
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.z_index = 5
-		sprite.hide()
-		add_child(sprite)
-		_sprites.append(sprite)
+		var blade := Blade.new()
+		blade.name = "LeftBlade" if index == 0 else "RightBlade"
+		blade.z_index = 5
+		blade.hide()
+		add_child(blade)
+		_sprites.append(blade)
 		for lag in GHOST_LAGS:
-			var ghost := Sprite2D.new()
-			ghost.texture = SHEET
-			ghost.hframes = 10
-			ghost.vframes = 6
-			ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var ghost := Blade.new()
+			ghost.edge_only = true
+			ghost.arc_only = true
 			ghost.z_index = 4
 			ghost.hide()
 			add_child(ghost)
@@ -107,6 +105,8 @@ func _advance(delta: float) -> void:
 		if _stopped: return
 		if age >= DATA.sweep_duration: _release()
 	_previous_origin = global_position
+	if before < DATA.sweep_motion_duration and age >= DATA.sweep_motion_duration: _clash()
+	if before < DATA.sweep_duration and age >= DATA.sweep_duration: _dissolve()
 	if age >= DATA.sweep_visual_duration: _playing = false
 	_update_visuals()
 
@@ -189,21 +189,38 @@ func _angle(index: int, elapsed: float) -> float:
 
 func _update_visuals() -> void:
 	var team := 1 if get_parent().set_Player_2 else 0
-	var frame := mini(int(age * 10 / DATA.sweep_visual_duration), 9)
+	var cooling := DATA.sweep_visual_duration - DATA.sweep_duration
+	var fade := 1.0 - clampf((age - DATA.sweep_duration) / cooling, 0.0, 1.0) if cooling > 0.0 else 1.0
 	for index in _sprites.size():
-		_sprites[index].visible = _playing and not _stopped
-		_sprites[index].rotation = deg_to_rad(_angle(index, age) + 90.0)
-		_sprites[index].flip_h = index == 1 and age < DATA.sweep_motion_duration
-		_sprites[index].frame = (maxi(1, _salvo_rank) - 1) * 20 + team * 10 + frame
+		var blade := _sprites[index]
+		blade.visible = _playing and not _stopped
+		blade.rotation = deg_to_rad(_angle(index, age) + 90.0)
+		var motion := _angle(index, age) - _angle(index, age - SMEAR_SECONDS)
+		blade.configure(TEAM_TINTS[team], DATA.range_value(maxi(1, _salvo_rank)), age < DATA.sweep_duration, fade, signf(motion) if age < DATA.sweep_motion_duration else 0.0, deg_to_rad(absf(motion)), RELEASE_SPREAD * (1.0 - fade))
 		# Afterimages replay the same sweep slightly late, so they only show while the blades still move.
 		for lag_index in GHOST_LAGS.size():
 			var ghost := _ghosts[index * GHOST_LAGS.size() + lag_index]
 			var lag_age: float = age - GHOST_LAGS[lag_index]
-			ghost.visible = not EffectsQuality.reduced and _sprites[index].visible and lag_age > 0.0 and lag_age < DATA.sweep_motion_duration
+			ghost.visible = not EffectsQuality.reduced and blade.visible and lag_age > 0.0 and lag_age < DATA.sweep_motion_duration
 			ghost.rotation = deg_to_rad(_angle(index, lag_age) + 90.0)
-			ghost.flip_h = _sprites[index].flip_h
-			ghost.frame = _sprites[index].frame
-			ghost.modulate = Color(TEAM_TINTS[team], GHOST_ALPHAS[lag_index])
+			ghost.configure(TEAM_TINTS[team], blade.reach, false, GHOST_ALPHAS[lag_index], 0.0, 0.0, 0.0)
+
+# The two blades meet at the top of the sweep: a hot spark where their arcs cross.
+func _clash() -> void:
+	var world := get_parent().get_parent()
+	var tip := global_position + Vector2.UP * DATA.range_value(maxi(1, _salvo_rank))
+	var team: Color = TEAM_TINTS[1 if get_parent().set_Player_2 else 0]
+	FlashDisc.spawn(world, tip, team, 9.0, 0.14)
+	PixelBurst.spawn(world, tip, PackedColorArray([IVORY, team]), 10, 110.0, 0.25)
+	PixelLight.flash(world, tip, team, 32.0, 1.2, 0.2)
+
+# The active hold ends: the edge sheds a few sparks along the arc as it lets go.
+func _dissolve() -> void:
+	var world := get_parent().get_parent()
+	var reach := DATA.range_value(maxi(1, _salvo_rank))
+	var team: Color = TEAM_TINTS[1 if get_parent().set_Player_2 else 0]
+	for angle in [-90.0 - DATA.sweep_width_degrees * 0.4, -90.0, -90.0 + DATA.sweep_width_degrees * 0.4]:
+		PixelBurst.spawn(world, global_position + Vector2.from_angle(deg_to_rad(angle)) * reach, PackedColorArray([IVORY, team]), 4, 40.0, 0.3)
 
 func _update_warning() -> void:
 	_warning_visible = not _stopped and rank > 0 and cooldown_left > 0.0 and cooldown_left <= DATA.sweep_warning_duration
@@ -236,3 +253,65 @@ func shutdown() -> void:
 
 func _exit_tree() -> void:
 	_release()
+
+
+# One blade drawn as a pixel sector pointing up its local axis: a see-through team fill, with a
+# bright edge child that glows through the bloom. Afterimages keep only the outer arc.
+class Blade extends Node2D:
+	var edge_only := false
+	var arc_only := false
+	var color := Color.WHITE
+	var reach := 60.0
+	var hot := false
+	var fade := 1.0
+	var lead := 0.0
+	var trail := 0.0
+	var spread := 0.0
+	var _edge: Blade
+
+	func _ready() -> void:
+		if edge_only: return
+		_edge = Blade.new()
+		_edge.name = "Edge"
+		_edge.edge_only = true
+		add_child(_edge)
+		BloomLayer.mark(_edge)
+
+	func configure(p_color: Color, p_reach: float, p_hot: bool, p_fade: float, p_lead: float, p_trail: float, p_spread: float) -> void:
+		color = p_color
+		reach = p_reach
+		hot = p_hot
+		fade = p_fade
+		lead = p_lead
+		trail = p_trail
+		spread = p_spread
+		if _edge: _edge.configure(p_color, p_reach, p_hot, p_fade, p_lead, p_trail, p_spread)
+		queue_redraw()
+
+	func _draw() -> void:
+		var half := deg_to_rad(DATA.sweep_width_degrees * 0.5)
+		var inner := DATA.sweep_inner_radius
+		if not edge_only:
+			# A motion smear: fainter copies of the fill trail behind the leading side.
+			for step in SMEAR_ALPHAS.size():
+				var back := -lead * trail * (step + 1) / SMEAR_ALPHAS.size()
+				if trail > 0.0: draw_colored_polygon(_band(inner, reach - 2.0, half, back), Color(color, SMEAR_ALPHAS[step] * fade))
+			draw_colored_polygon(_band(inner, reach - 2.0, half), Color(color, FILL_ALPHA * fade))
+			return
+		var outer := reach + spread
+		draw_colored_polygon(_band(outer - 3.0, outer, half), Color(color, 0.9 * fade))
+		if hot: draw_colored_polygon(_band(outer - 2.0, outer - 1.0, half * 0.85), Color(IVORY, fade))
+		if arc_only: return
+		for side in [-half, half]:
+			var direction := Vector2.from_angle(-PI * 0.5 + side)
+			var leading := lead != 0.0 and signf(side) == lead
+			draw_line((direction * inner).round(), (direction * (reach - 3.0)).round(), Color(IVORY, fade) if leading else Color(color, 0.55 * fade), 1.0)
+
+	static func _band(from: float, to: float, half: float, center := 0.0) -> PackedVector2Array:
+		var start := -PI * 0.5 + center - half
+		var points := PackedVector2Array()
+		for step in ARC_POINTS + 1:
+			points.append((Vector2.from_angle(start + 2.0 * half * step / ARC_POINTS) * to).round())
+		for step in range(ARC_POINTS, -1, -1):
+			points.append((Vector2.from_angle(start + 2.0 * half * step / ARC_POINTS) * from).round())
+		return points

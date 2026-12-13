@@ -40,6 +40,8 @@ enum Durability { HAZARD, FODDER, FIGHTER, SPECIALIST, HEAVY }
 @export var bank_on_turn := false
 ## Destruction and impact pixel colors, hottest first.
 @export var burst_colors := PackedColorArray([Color("fff8e8"), Color("ff9d32"), Color("e15a43"), Color("9c2020")])
+## Shared explosion tier played on destruction (S, M, L, rock or energy).
+@export var explosion: ExplosionStyle
 
 func weight_at(danger: float) -> float:
 	if danger < minimum_danger or danger > maximum_danger:

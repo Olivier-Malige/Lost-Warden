@@ -6,6 +6,24 @@ const EliteIndicatorScene := preload("res://scenes/enemies/elite_indicator.gd")
 const PlasmaCellScene := preload("res://scenes/ui/plasma_cell.tscn")
 const PROJECTILE_SPEED_MULTIPLIER := 1.1
 const HIT_FLASH_MATERIAL := preload("res://scenes/effects/enemy_hit_flash.tres")
+const ELITE_EXPLOSION_SCALE := 1.25
+const ELITE_CAMERA_BOOST := 1.4
+const ROCK_IDS: Array[StringName] = [&"asteroid_small", &"asteroid_large"]
+# Rocks bounce off each other: restitution, how long a fresh rock (a split fragment above all) ignores
+# the others, the share of its drift fall speed a bounce always leaves so rocks never stall on screen,
+# and a cap on the sideways speed a bounce can give.
+const ROCK_BOUNCE := 0.6
+const ROCK_GRACE := 0.4
+const ROCK_MIN_FALL := 0.5
+const ROCK_MAX_SIDE_SPEED := 90.0
+const ROCK_IMPACT_SPEED := 20.0
+# Overlapping rocks (neighbouring spawn lanes, two rocks clamped to the same edge, fresh fragments) ease
+# apart by at most this many pixels a frame, already above the screen, instead of popping. Only rocks past
+# their grace time and fully on screen trade a bounce.
+const ROCK_MAX_PUSH := 3.0
+
+## Live drifting rocks in spawn order, so each pair is resolved once and in a repeatable order.
+static var _rocks: Array[Enemy] = []
 
 enum RewardDrop { NONE, PLASMA, POWER_UP }
 enum PatrolState { ENTERING, PATROLLING, EXITING }
@@ -23,6 +41,7 @@ var points := 0
 var speedX := 0.0
 var speedY := 0.0
 var setRotation := false
+var _rock_age := 0.0
 var speedRotation := 0.0
 var indexSprites: Variant
 var elite := false
@@ -71,6 +90,8 @@ func _ready() -> void:
 		PixelLight.light_up(_hit_sprite)
 	if elite:
 		_setup_elite_indicator()
+	if definition.id in ROCK_IDS:
+		_rocks.append(self)
 
 func _physics_process(delta: float) -> void:
 	if destroyed:
@@ -261,6 +282,61 @@ func _update_strafe(delta: float) -> void:
 func _update_drift(delta: float) -> void:
 	translate(Vector2(speedX, speedY) * delta)
 	_apply_horizontal_bounds()
+	if definition.id in ROCK_IDS:
+		_rock_age += delta
+		_bounce_off_rocks()
+
+func _exit_tree() -> void:
+	_rocks.erase(self)
+
+# Circle-circle bounce weighted by area, so a big rock shoves a small one aside. Rocks of one authored
+# formation (the debris walls) never touch each other, which keeps their dodge opening intact.
+func _bounce_off_rocks() -> void:
+	if destroyed:
+		return
+	var formation: Variant = get_meta(&"survival_formation") if has_meta(&"survival_formation") else null
+	for index in range(_rocks.find(self) + 1, _rocks.size()):
+		var other: Enemy = _rocks[index]
+		if not is_instance_valid(other) or other.destroyed:
+			continue
+		if formation != null and other.has_meta(&"survival_formation") and other.get_meta(&"survival_formation") == formation:
+			continue
+		var offset := other.global_position - global_position
+		var reach := _rock_radius() + other._rock_radius()
+		var distance := offset.length()
+		if distance >= reach:
+			continue
+		var normal := offset / distance if distance > 0.001 else Vector2.RIGHT
+		# Above the screen, overlapping arrivals split sideways so neither is held back from entering;
+		# two rocks stacked on one point (both clamped to an edge) split the same way.
+		var arriving := global_position.y < _rock_radius() or other.global_position.y < other._rock_radius()
+		var push := Vector2(1.0 if offset.x >= 0.0 else -1.0, 0.0) if arriving else normal
+		var mass := _rock_radius() ** 2
+		var other_mass := other._rock_radius() ** 2
+		var overlap := minf(reach - distance, ROCK_MAX_PUSH)
+		global_position -= push * overlap * other_mass / (mass + other_mass)
+		other.global_position += push * overlap * mass / (mass + other_mass)
+		var closing := (Vector2(other.speedX, other.speedY) - Vector2(speedX, speedY)).dot(normal)
+		if closing >= 0.0 or _rock_age < ROCK_GRACE or other._rock_age < ROCK_GRACE:
+			continue
+		if arriving:
+			continue
+		var impulse := -(1.0 + ROCK_BOUNCE) * closing / (1.0 / mass + 1.0 / other_mass)
+		_set_rock_velocity(Vector2(speedX, speedY) - normal * impulse / mass)
+		other._set_rock_velocity(Vector2(other.speedX, other.speedY) + normal * impulse / other_mass)
+		if closing < -ROCK_IMPACT_SPEED:
+			PixelBurst.spawn(get_parent(), global_position + normal * _rock_radius(), definition.burst_colors, 5, 50.0, 0.25)
+			if definition.id == &"asteroid_large" and other.definition.id == &"asteroid_large":
+				Events.screen_shake_requested.emit(2.0, 0.08)
+
+func _rock_radius() -> float:
+	return ($CollisionShape2D.shape as CircleShape2D).radius * absf(global_scale.x)
+
+func _set_rock_velocity(velocity: Vector2) -> void:
+	speedX = clampf(velocity.x, -ROCK_MAX_SIDE_SPEED, ROCK_MAX_SIDE_SPEED)
+	speedY = maxf(velocity.y, _movement_profile.velocity.y * _spawn_context.speed_multiplier * ROCK_MIN_FALL)
+	if not is_zero_approx(speedX):
+		_movement_direction = signf(speedX)
 
 func _update_patrol_exit(delta: float) -> void:
 	match _patrol_state:
@@ -360,6 +436,8 @@ func _flash_hit(critical := false) -> void:
 
 func _set_hit_flash(amount: float) -> void:
 	_hit_sprite.set_instance_shader_parameter(&"hit_flash", amount)
+	# The subtractive ambience would dim the white peak to grey, so the hull leaves it while flashing.
+	PixelLight.light_up(_hit_sprite, amount <= 0.0)
 
 func _on_area_entered(area: Area2D) -> void:
 	if area.is_in_group("player") and area.get("defenses") != null:
@@ -390,13 +468,15 @@ func _destroy() -> void:
 		_elite_indicator.hide()
 	_report_debug_removal("killed" if hitByPlayerShot else "other")
 	var weight := explosion_weight()
-	Events.screen_shake_requested.emit(lerpf(8.0, 26.0, weight), lerpf(0.25, 0.45, weight))
-	if weight >= 0.1:
-		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, lerpf(0.08, 0.14, weight)), lerpf(0.08, 0.14, weight))
+	# Elites share their tier's explosion, larger and with a heavier camera kick.
+	var camera := ELITE_CAMERA_BOOST if elite else 1.0
+	var style := definition.explosion
+	var shake := style.shake if style else lerpf(8.0, 26.0, weight)
+	var shake_time := style.shake_time if style else lerpf(0.25, 0.45, weight)
+	Events.screen_shake_requested.emit(shake * camera, shake_time * camera)
+	if weight >= 0.1 or elite:
+		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, lerpf(0.08, 0.14, weight) * camera), lerpf(0.08, 0.14, weight))
 	_spawn_destruction_burst(weight)
-	# The explosion frames are a light source, so they leave the ambience shading.
-	if _hit_sprite:
-		PixelLight.light_up(_hit_sprite, false)
 	$sound_Explode.playing = true
 	$anim.play("explode")
 	$CollisionShape2D.set_deferred("disabled", true)
@@ -413,18 +493,23 @@ func _destroy() -> void:
 func explosion_weight() -> float:
 	return clampf(sqrt(float(maxi(points, 0))) / 45.0, 0.0, 1.0)
 
-# The fireball spans the hull's collision footprint, so a large ship explodes visibly bigger; rocks shed no hull debris.
 func _spawn_destruction_burst(weight: float) -> void:
+	var parent := _effects_parent()
+	SpriteExplosion.spawn(parent, global_position, definition.explosion, ELITE_EXPLOSION_SCALE if elite else 1.0)
 	var colors := definition.burst_colors
 	if colors.is_empty():
 		return
 	var hot := colors[mini(1, colors.size() - 1)]
-	var hull := $CollisionShape2D as CollisionShape2D
-	var footprint := hull.shape.get_rect().size * hull.scale.abs() if hull.shape else Vector2(24, 24)
-	var debris := definition.durability != EnemyDefinition.Durability.HAZARD
-	PixelExplosion.spawn(get_parent(), global_position, colors, maxf(footprint.x, footprint.y) * 0.5, weight, debris)
-	PixelBurst.spawn(get_parent(), global_position, colors, roundi(lerpf(8.0, 18.0, weight)), lerpf(70.0, 130.0, weight), lerpf(0.3, 0.45, weight))
-	PixelLight.flash(get_parent(), global_position, hot, lerpf(40.0, 96.0, weight), lerpf(1.6, 2.2, weight), lerpf(0.25, 0.4, weight))
+	PixelBurst.spawn(parent, global_position, colors, roundi(lerpf(8.0, 18.0, weight)), lerpf(70.0, 130.0, weight), lerpf(0.3, 0.45, weight))
+	PixelLight.flash(parent, global_position, hot, lerpf(40.0, 96.0, weight), lerpf(1.6, 2.2, weight), lerpf(0.25, 0.4, weight))
+
+# Death effects belong to the world, not to a host ship: a turret mounted on the 2x Grave Carrier would
+# otherwise explode at double size, under the carrier hull (z -1 is relative to the host).
+func _effects_parent() -> Node:
+	var parent := get_parent()
+	while parent is Enemy:
+		parent = parent.get_parent()
+	return parent
 
 func impact_colors() -> PackedColorArray:
 	return definition.burst_colors if definition else PackedColorArray()
@@ -433,6 +518,10 @@ func _award_player_kill() -> void:
 	global.register_kill(points, definition.id not in [&"asteroid_small", &"asteroid_large"])
 	var xp := _xp_for_roll(global.run_random.drops.randi_range(0, 99))
 	var plasma := _plasma_amount_for_roll(global.run_random.drops.randi_range(0, 99))
+	_drop_rewards(xp, plasma)
+
+# Spawns the pickups a kill earned. Bosses override it to hold them until their wreck blows apart.
+func _drop_rewards(xp: int, plasma: float) -> void:
 	if xp > 0:
 		Events.xp_spawn_requested.emit(xp, global_position)
 	if plasma > 0.0:
@@ -499,6 +588,11 @@ func _setup_elite_indicator() -> void:
 	_elite_indicator.name = "EliteIndicator"
 	add_child(_elite_indicator)
 	_elite_indicator.setup(self, max_life, _spawn_context.elite_definition)
+	_mark_elite_hull()
+
+func _mark_elite_hull() -> void:
+	if _hit_sprite:
+		_hit_sprite.set_instance_shader_parameter(&"elite_rim", 1.0)
 
 func _spawn_shot(packed: PackedScene, from: Vector2, speed_x: float = 0.0, rot_deg: float = 0.0) -> Node:
 	var shot = ProjectilePool.spawn(packed, from, _projectile_parent())
