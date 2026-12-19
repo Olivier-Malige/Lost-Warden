@@ -116,12 +116,28 @@ func run() -> void:
 	check(choices.is_empty() and not main.menuShow, "confirmation held when selection opens must be released without opening the pause menu")
 	main._input(action(&"keyboard_upgrade_confirm", false))
 	Input.action_release("keyboard_upgrade_confirm")
-	check(ui._panels.player1.get_node("ControlsHint").text == "D-PAD / START" and ui._panels.player2.get_node("ControlsHint").text == "ARROWS / ENTER", "personal hints advertise a confirmation control distinct from firing")
+	check(ui._panels.player1.get_node("ControlsHint").text == "STICK: CHOOSE\nSTART: CONFIRM" and ui._panels.player2.get_node("ControlsHint").text == "ARROWS: CHOOSE\nENTER: CONFIRM", "personal hints advertise a confirmation control distinct from firing")
 	ui.handle_input(action(&"gamepad1_down"))
 	check(ui.cursors.player1 == 1 and ui.cursors.player2 == 0, "P1 navigation must not move P2's cursor")
 	check(Input.is_action_pressed("gamepad1_fire"), "holding fire does not block upgrade navigation")
 	ui.handle_input(action(&"keyboard_down"))
 	check(ui.cursors.player1 == 1 and ui.cursors.player2 == 1, "P2 keyboard navigation must be personal")
+	var stick := func(value: float) -> void:
+		var motion := InputEventJoypadMotion.new()
+		motion.device = 0
+		motion.axis = JOY_AXIS_LEFT_Y
+		motion.axis_value = value
+		ui.handle_input(motion)
+	var offer_count: int = views.player1.offers.size()
+	var start_cursor: int = ui.cursors.player1
+	for frame in 4:
+		stick.call(0.9)
+	check(ui.cursors.player1 == posmod(start_cursor + 1, offer_count), "a held stick moves the cursor once instead of scrolling every frame")
+	stick.call(0.0)
+	stick.call(0.9)
+	check(ui.cursors.player1 == posmod(start_cursor + 2, offer_count), "releasing the stick lets the next push move again")
+	stick.call(0.0)
+	ui.select_card(&"player1", 1)
 	check(not ui.confirm_choice(0, &"player1", views.player1.offers[1].id), "stale selection IDs must be ignored")
 	check(not ui.confirm_choice(1, &"player1", &"unknown"), "unoffered upgrade IDs must be ignored")
 	check(not ui.confirm_choice(1, &"unknown", &"speed"), "unregistered players must be ignored")

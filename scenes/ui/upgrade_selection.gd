@@ -49,6 +49,8 @@ var _dim: ColorRect
 var _flash: ColorRect
 var _panels: Dictionary = {}
 var _blocked: Dictionary = {}
+# A held stick sends a motion event every frame, so each direction moves the cursor once until released.
+var _stick_held: Dictionary = {}
 var _pending := {}
 var _bindings := {}
 var _armed_at := 0
@@ -146,6 +148,7 @@ func open(id: int, snapshots: Dictionary, progression: Dictionary, gameplay_musi
 		)
 
 func refresh_bindings() -> void:
+	_stick_held.clear()
 	for player_id in participants:
 		_bindings[player_id] = String(global.saveData.config.player1 if player_id == &"player1" else global.saveData.config.player2) if global.coop else "all"
 		_blocked[player_id] = []
@@ -158,8 +161,8 @@ func refresh_bindings() -> void:
 			if hint: hint.text = _controls_hint(player_id)
 
 func _controls_hint(player_id: StringName) -> String:
-	if _bindings[player_id] == "all": return "ARROWS / ENTER\nD-PAD / START"
-	return "D-PAD / START" if _bindings[player_id].begins_with("gamepad") else "ARROWS / ENTER"
+	if _bindings[player_id] == "all": return "ARROWS / STICK: CHOOSE\nENTER / START: CONFIRM"
+	return "STICK: CHOOSE\nSTART: CONFIRM" if _bindings[player_id].begins_with("gamepad") else "ARROWS: CHOOSE\nENTER: CONFIRM"
 
 # An unassigned controller must not turn a confirmation press into a nested pause menu.
 func is_confirmation_event(event: InputEvent) -> bool:
@@ -182,12 +185,26 @@ func handle_input(event: InputEvent) -> void:
 		if not _can_interact(player_id):
 			continue
 		var prefix: String = _bindings[player_id]
+		if event is InputEventJoypadMotion and _stick_repeats(player_id, prefix, event):
+			continue
 		if event.is_action_pressed(prefix + "_up") or event.is_action_pressed(prefix + "_left"):
 			select_card(player_id, posmod(int(cursors[player_id]) - 1, participants[player_id].offers.size()))
 		elif event.is_action_pressed(prefix + "_down") or event.is_action_pressed(prefix + "_right"):
 			select_card(player_id, posmod(int(cursors[player_id]) + 1, participants[player_id].offers.size()))
 		elif event.is_action_pressed(prefix + "_upgrade_confirm"):
 			confirm_choice(selection_id, player_id, participants[player_id].offers[cursors[player_id]].id)
+
+func _stick_repeats(player_id: StringName, prefix: String, event: InputEvent) -> bool:
+	var held: Array = _stick_held.get_or_add(player_id, [])
+	for suffix in ["up", "down", "left", "right"]:
+		var action: String = prefix + "_" + suffix
+		if event.is_action_released(action):
+			held.erase(action)
+		elif event.is_action_pressed(action):
+			if action in held:
+				return true
+			held.append(action)
+	return false
 
 func _can_interact(player_id: StringName) -> bool:
 	return participants.has(player_id) and not suspended and not _closing and not ready_players.get(player_id, false) and not _pending.get(player_id, false) and Time.get_ticks_msec() >= _armed_at and _blocked.get(player_id, []).is_empty() and not participants[player_id].offers.is_empty()
