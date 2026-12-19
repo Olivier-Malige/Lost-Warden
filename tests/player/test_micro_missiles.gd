@@ -253,13 +253,12 @@ func acquisition_and_manual_weapons() -> void:
 	enemy(&"manual_compatibility", origin + Vector2(0, -140))
 	await settle()
 	p1.weapons.missile_wait = 0
-	p1.beam_charge = 50
 	Input.action_press(p1.controller + "_beam")
 	p1._update_weapons(0.1)
 	Input.action_release(p1.controller + "_beam")
 	p1.continuous_beam.set_physics_process(false)
 	materialize()
-	check(p1.beam_active and is_equal_approx(p1.beam_charge, 48) and active().size() == 1 and not p1.shooting, "autonomous missiles emit while the manual signature beam drains its own plasma normally")
+	check(p1.beam_active and active().size() == 1 and not p1.shooting, "autonomous missiles emit while the beam replaces the cannon")
 	p1.canShooting = true
 	Input.action_press(p1.controller + "_fire")
 	p1._update_weapons(0)

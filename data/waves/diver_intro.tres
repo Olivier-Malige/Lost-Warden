@@ -23,4 +23,4 @@ duration = 25.0
 rules = Array[ExtResource("2")]([SubResource("Rule0"), SubResource("Rule1")])
 id = &"diver_intro"
 threat_budget = 33.0
-minimum_combat_time = 60.0
+minimum_combat_time = 90.0

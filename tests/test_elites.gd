@@ -135,7 +135,7 @@ func _test_stats() -> void:
 		elite.configure_spawn(context)
 		stage.add_child(elite)
 		_freeze_enemy(elite)
-		_check(is_equal_approx(elite.max_life, elite.definition.max_health * 1.2 * 3.0), kind + ": elite health stacks once with director health")
+		_check(is_equal_approx(elite.max_life, elite.definition.max_health * 1.2 * CONFIG.elite_definition.health_multiplier), kind + ": elite health stacks once with director health")
 		_check(is_equal_approx(elite.fire_delay_multiplier, 0.9 * 0.7), kind + ": elite attack delay stacks once")
 		_check(is_equal_approx(elite._movement_speed_scale(), 1.1 * 1.1), kind + ": elite movement stacks once")
 		_check(elite.points == normal.points * 3, kind + ": elite score is tripled")
@@ -151,7 +151,7 @@ func _test_stats() -> void:
 		if kind == "mother_ship":
 			for turret in elite._mounted_turrets:
 				_freeze_enemy(turret)
-				_check(not turret.elite and is_equal_approx(turret.max_life, turret.definition.max_health * 1.2 * 3.0), "mounted turrets inherit elite hull health without a second elite multiplier")
+				_check(not turret.elite and is_equal_approx(turret.max_life, turret.definition.max_health * 1.2 * CONFIG.elite_definition.health_multiplier), "mounted turrets inherit elite hull health without a second elite multiplier")
 				_check(is_equal_approx(turret.fire_delay_multiplier, 0.9 * 0.7), "mounted turrets inherit the hull fire-delay multiplier once")
 		elite.free()
 		normal.free()
@@ -227,13 +227,10 @@ func _test_rewards() -> void:
 	enemy._hit_something(enemy.max_life, false)
 	await process_frame
 	var powerups := 0
-	var plasma := 0
 	for child in stage.get_children():
 		if child.scene_file_path == "res://scenes/ui/power_up.tscn":
 			powerups += 1
-		if child.scene_file_path == "res://scenes/ui/plasma_cell.tscn" and is_equal_approx(child.charge_amount, 25.0):
-			plasma += 1
-	_check(powerups == 0 and plasma == 1 and xp == [6], "player elite kills guarantee six XP and large plasma without direct power-ups")
+	_check(powerups == 0 and xp == [4] and enemy._xp_for_roll(99) == CONFIG.elite_definition.xp_minimum, "player elite kills guarantee the elite XP minimum, starting with a large orb, without direct power-ups")
 	_check(_globals.score == 30, "the first elite drone awards triple its base score")
 	stage.free()
 

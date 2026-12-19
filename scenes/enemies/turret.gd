@@ -79,7 +79,13 @@ func activate_patterns(delay := -1.0) -> void:
 	_patterns_started = true
 	set_combat_enabled(true)
 	_attack_state = AttackState.IDLE
-	_schedule(initial_delay if delay < 0.0 else delay)
+	# Mounted turrets wait for their carrier's cue so the whole ship attacks in a readable sequence.
+	if not mounted:
+		_schedule(initial_delay if delay < 0.0 else delay)
+
+func trigger_burst() -> void:
+	if _patterns_started and not destroyed and _attack_state == AttackState.IDLE:
+		_begin_aim_telegraph()
 
 func stop_patterns() -> void:
 	_patterns_started = false
@@ -135,7 +141,7 @@ func _on_attack_timer_timeout() -> void:
 			_continue_aim_burst()
 		AttackState.AIM_COOLDOWN:
 			if mounted:
-				_begin_aim_telegraph()
+				_attack_state = AttackState.IDLE
 			else:
 				_begin_ring_telegraph()
 		AttackState.RING_TELEGRAPH:

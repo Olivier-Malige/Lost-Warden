@@ -36,6 +36,12 @@ func _check_progression(seed_value: int) -> void:
 	var label := Label.new()
 	label.name = "wave"
 	column.add_child(label)
+	var left := Control.new()
+	left.name = "LeftColumn"
+	hud.add_child(left)
+	var eliminations := Label.new()
+	eliminations.name = "Eliminations"
+	left.add_child(eliminations)
 	root.add_child(hud)
 	var spawner = _make_spawner(seed_value)
 	var recent: Array[StringName] = []
@@ -103,6 +109,9 @@ func _check_legacy_save() -> void:
 	var defaults: Dictionary = _globals.saveData.duplicate(true)
 	defaults.solo.bestTime = 0
 	defaults.coop.bestTime = 0
+	for mode in ["solo", "coop"]:
+		defaults[mode].hiscore = 0
+		defaults[mode].bestWave = 0
 	for legacy in [
 		{"solo": {"hiscore": 12345, "bestWave": 18}, "coop": {"hiscore": 54321, "bestWave": 25}, "config": {"music": false}},
 		{"_schema_version": 1, "solo": {"hiscore": 12345, "bestWave": 18}, "coop": {"hiscore": 54321, "bestWave": 25}, "config": {"music": false}},

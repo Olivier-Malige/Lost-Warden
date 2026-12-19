@@ -76,10 +76,10 @@ func _test_circular() -> void:
 				boss._clear_missiles()
 				boss._physics_process(boss._pattern.burst_interval + 0.000001)
 			var shots := _shots(boss)
-			_check(shots.size() == (22 if phase_index == 0 else 29), "each ring omits the projectile slots inside its smaller opening")
+			_check(shots.size() == (14 if phase_index == 0 else 20), "each ring omits the projectile slots inside its smaller opening")
 			for shot in shots:
 				var velocity := Vector2(shot.speedX, shot.speedY)
-				_check(is_equal_approx(velocity.length(), 145.0 if phase_index == 0 else 165.0), "circular missiles use their slower readable speed")
+				_check(is_equal_approx(velocity.length(), (145.0 if phase_index == 0 else 165.0) * 0.9), "circular missiles use their slower readable speed")
 				_check(absf(wrapf(velocity.angle() - (gap + burst * deg_to_rad(15.0)), -PI, PI)) > deg_to_rad(15.0), "the full 30-degree opening remains empty in every shifted ring")
 				_check(shot.global_position.is_equal_approx(boss.get_node("MainMuzzle").global_position), "circular projectiles originate from the main cannon mouth")
 		_start(boss, BossAttackPattern.Kind.RINGS)
@@ -112,7 +112,7 @@ func _test_cycles_and_cancellation() -> void:
 			var stage := _stage(coop)
 			var boss = stage.get_node("Boss")
 			boss.phase = phase_index
-			_check(boss.max_life == (1040.0 if coop else 650.0), "the two phases preserve solo and co-op health")
+			_check(boss.max_life == (576.0 if coop else 360.0), "the two phases preserve solo and co-op health")
 			var sequence: Array[int] = []
 			var launches := {"count": 0}
 			boss.reinforcements_requested.connect(func(): launches.count += 1)
@@ -168,7 +168,7 @@ func _test_disarmed() -> void:
 	boss.get_node("StarboardCannon")._hit_something(1000.0)
 	_check(boss.attack == boss.Attack.CHARGE, "destroying the cannons does not interrupt core patterns")
 	boss._physics_process(0.6)
-	_check(_shots(boss).size() == 22, "both destroyed cannons leave the circular emitter functional")
+	_check(_shots(boss).size() == 14, "both destroyed cannons leave the circular emitter functional")
 	_start(boss, BossAttackPattern.Kind.AIMED)
 	_check(boss._pattern.kind == BossAttackPattern.Kind.SPIRAL, "a disarmed boss skips targeted salvos and advances its cycle")
 	boss.phase = 1
@@ -197,7 +197,7 @@ func _test_data_and_timing() -> void:
 	var data = load("res://data/bosses/dread_ark.tres")
 	_check(data.phase_one_patterns.map(func(p): return p.kind) == [1, 0, 2, 0, 3], "phase one is authored as rings, salvos, spiral, salvos and drones")
 	_check(data.phase_two_patterns.map(func(p): return p.kind) == [1, 0, 2, 4, 0, 3], "phase two adds a dedicated beam attack to the cycle")
-	_check(data.phase_one_patterns[2].burst_count == 16 and data.phase_two_patterns[2].burst_count == 20, "spirals extend to sixteen and twenty emissions without changing their cadence")
+	_check(data.phase_one_patterns[2].burst_count == 10 and data.phase_two_patterns[2].burst_count == 14, "spirals extend to ten and fourteen emissions without changing their cadence")
 	for property in ["projectile_count", "burst_count", "burst_interval", "projectile_speed", "telegraph_time", "recovery_time"]:
 		var invalid = data.phase_one_patterns[0].duplicate()
 		invalid.set(property, 0)

@@ -4,7 +4,7 @@ class BeamTarget:
 	extends Area2D
 	var hits := 0
 	var state := 0
-	func _hit_something(_damage: int) -> void:
+	func _hit_something(_damage: int, _source := &"") -> void:
 		hits += 1
 
 var _checks := 0

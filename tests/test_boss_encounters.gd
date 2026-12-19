@@ -118,7 +118,7 @@ func _test_fight(coop: bool) -> void:
 	var spawner = _make_spawner(91, coop)
 	await _start_boss(spawner)
 	var boss = spawner._boss
-	_check(is_equal_approx(boss.max_life, 1040.0 if coop else 650.0), "reduced boss durability is fixed for the run's solo/co-op mode")
+	_check(is_equal_approx(boss.max_life, 576.0 if coop else 360.0), "reduced boss durability is fixed for the run's solo/co-op mode")
 	_check(not boss.elite and boss.is_in_group("boss"), "the boss is a separate encounter, never an elite promotion")
 	var health_before: float = boss.life
 	boss._hit_something(100.0, false)
@@ -147,7 +147,7 @@ func _test_fight(coop: bool) -> void:
 	var ids: Array[int] = []
 	for shot in _shots():
 		ids.append(shot.get_instance_id())
-		_check(is_equal_approx(Vector2(shot.speedX, shot.speedY).length(), 230.0), "boss projectile speed uses its revised configured value")
+		_check(is_equal_approx(Vector2(shot.speedX, shot.speedY).length(), 230.0 * 0.9), "boss projectile speed uses its configured value, slowed like every enemy shot")
 	await _recycle()
 	spawner._spawn_boss_reinforcements()
 	_check(not spawner._pending.is_empty(), "the transition fixture has reserved reinforcements")
@@ -238,12 +238,12 @@ func _test_fight(coop: bool) -> void:
 	boss._hit_something(1.0, false)
 	_check(defeats.count == 1 and spawner.director.state == EncounterDirector.State.RECOVERY, "a boss death starts recovery exactly once")
 	_check(not boss.combat_active and not boss.get_node("Sprite2D").visible and not boss.get_node("ExplosionSprite").visible and not boss.get_tree().get_nodes_in_group("boss_death_effect").is_empty(), "death stops attacks and hands the explosion to the death sequence")
-	_check(drops.xp == 0 and drops.wreck == 0 and get_nodes_in_group(&"plasma_cells").is_empty(), "the killing hit holds the reward orbs back")
+	_check(drops.xp == 0 and drops.wreck == 0, "the killing hit holds the reward orbs back")
 	var effect: Node = get_nodes_in_group("boss_death_effect")[0]
 	effect._process(2.9)
 	_check(drops.xp == 0 and drops.wreck == 0, "no reward orb drops during the agony")
 	effect._process(0.2)
-	_check(drops.xp == boss.definition.xp_value and drops.orbs == 14 and drops.wreck == 1 and get_nodes_in_group(&"plasma_cells").size() == 1, "the final blast scatters the same XP over many orbs, once")
+	_check(drops.xp == boss.definition.xp_value and drops.orbs == 25 and drops.wreck == 1, "the final blast scatters the same XP over many orbs, once")
 	var split: Callable = effect.get_script().split_xp
 	var totals_kept := true
 	for total in [1, 3, 4, 7, 20, 21, 55, 200]:
@@ -251,7 +251,7 @@ func _test_fight(coop: bool) -> void:
 			var pieces: PackedInt32Array = split.call(total, reduced)
 			var sum := 0
 			for piece in pieces: sum += piece
-			totals_kept = totals_kept and sum == total and pieces.size() <= (5 if reduced else 14) and not pieces.has(0)
+			totals_kept = totals_kept and sum == total and pieces.size() <= (5 if reduced else 25) and not pieces.has(0)
 	_check(totals_kept, "the orb split keeps the XP total and the orb cap")
 	_check(split.call(20, true).size() == 5, "REDUCED scatters fewer, larger orbs")
 	_events.xp_spawn_requested.disconnect(on_xp)
@@ -320,7 +320,7 @@ func _test_partner_death() -> void:
 	var boss = spawner._boss
 	world.get_node("player2").free()
 	world._on_player_died()
-	_check(spawner._running and boss.combat_active and boss.max_life == 1040.0, "one partner's death preserves the fight and its original co-op health")
+	_check(spawner._running and boss.combat_active and boss.max_life == 576.0, "one partner's death preserves the fight and its original co-op health")
 	world.get_node("player").free()
 	world._on_player_died()
 	_check(not spawner._running and not boss.combat_active, "the run and boss stop only after the last player dies")
@@ -416,7 +416,7 @@ func _test_debug_shortcut(coop: bool) -> void:
 	await process_frame
 	await process_frame
 	_check(is_instance_valid(spawner._boss) and get_nodes_in_group("boss").size() == 1, "F12 materializes exactly one boss")
-	_check(spawner._boss.max_life == (1040.0 if coop else 650.0), "debug launch retains the correct solo/co-op boss health")
+	_check(spawner._boss.max_life == (576.0 if coop else 360.0), "debug launch retains the correct solo/co-op boss health")
 	spawner._boss._physics_process(2.0)
 	spawner._boss._hit_something(spawner._boss.life, false)
 	main._input(key)

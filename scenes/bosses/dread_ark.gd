@@ -320,8 +320,8 @@ func _fire_circular() -> void:
 
 func _spawn_missile(origin: Vector2, velocity: Vector2) -> void:
 	var shot = ProjectilePool.spawn(BOSS_ORB if _is_circular_pattern() else BOSS_SHOT, origin, get_parent())
-	shot.speedX = velocity.x
-	shot.speedY = velocity.y
+	shot.speedX = velocity.x * PROJECTILE_SPEED_MULTIPLIER
+	shot.speedY = velocity.y * PROJECTILE_SPEED_MULTIPLIER
 	shot.set_meta("boss_owner_id", get_instance_id())
 
 func _available_guns() -> Array[int]:
@@ -433,15 +433,11 @@ func _destroy() -> void:
 	defeated.emit()
 
 # The orbs scatter from the final blast of the death sequence; score and kill credit stay on the killing hit.
-func _drop_rewards(xp: int, plasma: float) -> void:
+func _drop_rewards(xp: int) -> void:
 	if _death_effect == null:
-		super._drop_rewards(xp, plasma)
+		super._drop_rewards(xp)
 		return
 	_death_effect.reward_xp = xp
-	_death_effect.reward_plasma = plasma
-
-func _plasma_amount_for_roll(_roll: int) -> float:
-	return 25.0
 
 func _on_screen_exited() -> void:
 	pass

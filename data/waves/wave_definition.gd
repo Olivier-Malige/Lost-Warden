@@ -19,6 +19,14 @@ enum Family { OPENING, FLEET, AMBUSH, DEBRIS, ELITE_HUNT, CROSSFIRE, REENTRY }
 @export var coordinated := false
 @export_range(0.35, 5.0, 0.05) var coordinated_delay := 1.15
 
+@export_group("Debris")
+## Asteroid walls in a debris crossing, each with one opening.
+@export_range(1, 12, 1) var debris_rows := 3
+## Lanes the opening drifts across before it turns back; 1 only zigzags between two lanes.
+@export_range(1, 8, 1) var debris_sweep := 1
+## Seconds between two walls.
+@export_range(0.3, 2.0, 0.05) var debris_row_gap := 0.78
+
 func is_encounter_valid(lane_count: int = 12) -> bool:
 	var minimum_duration := 6.0 if family in [Family.REENTRY, Family.DEBRIS] else 20.0
 	return id != &"" and duration >= minimum_duration and duration <= 30.0 \

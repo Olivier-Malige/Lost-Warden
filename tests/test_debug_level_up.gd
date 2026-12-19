@@ -73,7 +73,7 @@ func run() -> void:
 		check(controller.progression.level == 2 and not controller.debug_gain_level(), "an open choice must reject more debug levels")
 		for id in ui.participants:
 			check(ui.participants[id].offers.size() == 3, "debug levels must generate real eligible upgrade cards")
-			check(ui.confirm_choice(ui.selection_id, id, ui.participants[id].offers[0].id), "normal confirmation must apply the chosen personal upgrade")
+			check(ui.confirm_choice(ui.selection_id, id, ui.participants[id].offers.filter(func(offer): return offer.category != UpgradeDefinition.Category.REWARD)[0].id), "normal confirmation must apply the chosen personal upgrade")
 		for player in controller.players:
 			check(player.loadout.acquired_ranks.size() == 1, "the cheat cannot bypass normal upgrade application")
 		await settle()

@@ -1,12 +1,10 @@
 extends CanvasLayer
 
-const PLAYER_STATS: PlayerStats = preload("res://data/player/player_stats.tres")
 const PROGRESSION: ProgressionConfig = preload("res://data/progression/progression_config.tres")
 
 var _pips := {}
 var _scenes := {}
 var _feedback_tweens := {}
-var _beam_tweens := {}
 var _build_controls := {}
 var _defense_controls := {}
 var _level_label: Label
@@ -24,7 +22,6 @@ func _ready() -> void:
 	Events.run_time_changed.connect(_on_run_time_changed)
 	Events.energy_changed.connect(_on_energy_changed)
 	Events.defense_state_changed.connect(_on_defense_state_changed)
-	Events.beam_charge_changed.connect(_on_beam_charge_changed)
 	Events.build_changed.connect(_on_build_changed)
 	Events.progression_changed.connect(_on_progression_changed)
 	Events.upgrade_feedback_requested.connect(_on_upgrade_feedback_requested)
@@ -79,8 +76,8 @@ func _on_defense_state_changed(player_id: StringName, snapshot: Dictionary) -> v
 		repair_bar.add_theme_stylebox_override("fill", repair_fill)
 		new_holder.add_child(repair_bar)
 		column.add_child(new_holder)
-		var plasma := column.get_node("plasma_holder_" + String(player_id))
-		column.move_child(new_holder, plasma.get_index() + 1)
+		var ranks := column.get_node("ranks_" + String(player_id))
+		column.move_child(new_holder, ranks.get_index() + 1)
 		_defense_controls[player_id] = new_holder
 	var holder: VBoxContainer = _defense_controls[player_id]
 	var shield_owned: bool = snapshot.rank > 0
@@ -123,37 +120,6 @@ func _on_energy_changed(player_id: String, energy: int) -> void:
 		pips.append(pip)
 	for i in pips.size():
 		pips[i].visible = i < energy
-
-func _on_beam_charge_changed(player_id: String, current: float, maximum: float, overdrive_ready: bool) -> void:
-	var column := "LeftColumn" if player_id == "player1" else "RightColumn"
-	var holder := get_node_or_null(column + "/plasma_holder_" + player_id) as VBoxContainer
-	var bar := get_node_or_null(column + "/plasma_holder_" + player_id + "/plasma_" + player_id) as ProgressBar
-	if holder == null or bar == null:
-		return
-	holder.visible = player_id == "player1" or global.coop
-	bar.max_value = maximum
-	bar.value = current
-	if overdrive_ready:
-		_start_beam_pulse(player_id, holder)
-		return
-	_stop_beam_pulse(player_id)
-	holder.modulate = Color(0.45, 0.45, 0.55, 1.0) if current < PLAYER_STATS.beam_activation_min else Color.WHITE
-
-func _start_beam_pulse(player_id: String, holder: Control) -> void:
-	var current_tween: Tween = _beam_tweens.get(player_id)
-	if current_tween and current_tween.is_running():
-		return
-	holder.modulate = Color.WHITE
-	var tween := create_tween().set_loops()
-	tween.tween_property(holder, "modulate", Color(1.0, 0.72, 0.96, 1.0), 0.3)
-	tween.tween_property(holder, "modulate", Color.WHITE, 0.3)
-	_beam_tweens[player_id] = tween
-
-func _stop_beam_pulse(player_id: String) -> void:
-	var tween: Tween = _beam_tweens.get(player_id)
-	if tween:
-		tween.kill()
-		_beam_tweens.erase(player_id)
 
 func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 	var column := "LeftColumn" if player_id == "player1" else "RightColumn"

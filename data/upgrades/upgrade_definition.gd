@@ -5,7 +5,8 @@ enum Effect {
 	SPEED, FIRE_RATE, DAMAGE, SIDE_SHOT, SHIELD, ENERGY,
 	ORB_MAGNET, SCORE, PIERCING, CRITICAL_HITS, MICRO_MISSILES, ESCORT_DRONE,
 	ORBITING_SATELLITES, IMPACT_EXPLOSIONS, ENERGY_CHAINS, RICOCHET,
-	BEAM_CAPACITY, BEAM_RECHARGE, BEAM_PIERCING,
+	# BEAM_RECHARGE is retired; its slot stays so saved and authored ordinals do not shift.
+	BEAM_POWER, BEAM_RECHARGE, BEAM_PIERCING,
 	REACTIVE_ARMOR, RETALIATION_PULSE,
 	GUARD_BLADES,
 }
@@ -111,7 +112,7 @@ func foundation_errors() -> PackedStringArray:
 	if effect < Effect.SPEED or effect > Effect.GUARD_BLADES:
 		errors.append("Unknown foundation effect.")
 	match effect:
-		Effect.SPEED, Effect.FIRE_RATE, Effect.DAMAGE, Effect.ORB_MAGNET, Effect.BEAM_CAPACITY, Effect.BEAM_RECHARGE, Effect.BEAM_PIERCING, Effect.SHIELD, Effect.REACTIVE_ARMOR, Effect.RETALIATION_PULSE:
+		Effect.SPEED, Effect.FIRE_RATE, Effect.DAMAGE, Effect.ORB_MAGNET, Effect.BEAM_POWER, Effect.BEAM_PIERCING, Effect.SHIELD, Effect.REACTIVE_ARMOR, Effect.RETALIATION_PULSE:
 			expected = Category.UTILITY
 		Effect.ENERGY:
 			expected = Category.REWARD

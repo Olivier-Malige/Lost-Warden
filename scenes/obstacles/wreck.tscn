@@ -1,0 +1,47 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/obstacles/wreck.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world/test_library/industrial_wreckage_sheet.png" id="2"]
+[ext_resource type="Shader" path="res://scenes/obstacles/wreck.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="2"]
+shader = ExtResource("3")
+
+[sub_resource type="Gradient" id="3"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.95, 0.75, 1, 1, 0.616, 0.196, 1, 1, 0.36, 0.2, 0)
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 20.0
+
+[node name="Wreck" type="Area2D"]
+script = ExtResource("1")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+material = SubResource("2")
+texture = ExtResource("2")
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("1")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-32, -32, 64, 64)
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+amount = 6
+lifetime = 0.9
+randomness = 0.6
+local_coords = false
+emission_shape = 1
+emission_sphere_radius = 14.0
+direction = Vector2(0, -1)
+spread = 35.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 10.0
+initial_velocity_max = 28.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color_ramp = SubResource("3")

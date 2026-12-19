@@ -61,7 +61,7 @@ func run() -> void:
 	effects.hit_accepted.connect(func(hit, target, at, first): accepted.append({"hit": hit, "target": target, "position": at, "first": first}))
 	events.xp_spawn_requested.connect(func(_amount, _at): xp_events += 1)
 	await reset_case()
-	check(UPGRADE.foundation_errors().is_empty() and PackedInt32Array(UPGRADE.support_counts) == PackedInt32Array([3, 3, 3]) and PackedFloat32Array(UPGRADE.rank_values) == PackedFloat32Array([1, 1.5, 2]) and PackedFloat32Array(UPGRADE.size_scales) == PackedFloat32Array([1, 1.25, 1.5]), "all ranks keep three satellites while size and direct damage grow")
+	check(UPGRADE.foundation_errors().is_empty() and PackedInt32Array(UPGRADE.support_counts) == PackedInt32Array([3, 3, 3]) and PackedFloat32Array(UPGRADE.rank_values) == PackedFloat32Array([2, 3, 4]) and PackedFloat32Array(UPGRADE.size_scales) == PackedFloat32Array([1, 1.25, 1.5]), "all ranks keep three satellites while size and direct damage grow")
 	check(UPGRADE.orbit_period == 1.25 and UPGRADE.spin_period == 0.625 and UPGRADE.offer_snapshot(0).spin_period == 0.625, "the resource and offer author independent orbit and spin periods")
 	for field in ["orbit_radius", "orbit_period", "spin_period", "contact_radius", "contact_cooldown"]:
 		var invalid := UPGRADE.duplicate() as UpgradeDefinition
@@ -112,7 +112,7 @@ func geometry() -> void:
 		for index in 3:
 			var orb = satellites._orbiters[index]
 			check(orb.position.is_equal_approx(Vector2.from_angle(0.37 + TAU * index / 3) * 32), "all three orbiters remain evenly spaced on the exact thirty-two-pixel circle")
-			check(orb.collision_layer == 0 and orb.collision_mask == CombatTargeting.Layers.ENEMY | CombatTargeting.Layers.ASTEROID and not orb.monitorable and orb.get_child(0).shape.radius == [4, 5, 6][value - 1] and orb.scale == Vector2.ONE, "contact radii grow per rank without scaling the collider node or changing its mask")
+			check(orb.collision_layer == 0 and orb.collision_mask == CombatTargeting.Layers.ENEMY | CombatTargeting.Layers.ASTEROID and not orb.monitorable and is_equal_approx(orb.get_child(0).shape.radius, UPGRADE.contact_radius * UPGRADE.size_scales[value - 1]) and orb.scale == Vector2.ONE, "contact radii grow per rank without scaling the collider node or changing its mask")
 			var sprite: Sprite2D = orb.get_child(1)
 			check(sprite.scale == Vector2.ONE * [1.0, 1.25, 1.5][value - 1] and absf(angle_difference(sprite.rotation, 0.61 + TAU * index / 3)) < 0.0001 and sprite.vframes == 2 and int(sprite.frame / 8.0) == 0 and orb.rotation == 0.0, "each larger red hull keeps its scripted spin and independent contact collider")
 		var selector = load("res://scenes/ui/upgrade_selection.gd").new()
@@ -142,19 +142,19 @@ func rank_growth_contacts() -> void:
 	await reset_case()
 	var satellites = await equip(p1, 1)
 	var at: Vector2 = satellites._orbiters[0].global_position
-	var target = contact_enemy(&"growth_contact", at + Vector2(5.25, 0), 100, 0.5)
+	var target = contact_enemy(&"growth_contact", at + Vector2(UPGRADE.contact_radius * (UPGRADE.size_scales[0] + UPGRADE.size_scales[1]) * 0.5 + 0.5, 0), 100, 0.5)
 	await settle()
 	satellites._resolve_contacts()
 	check(accepted.is_empty() and target.life == 100, "a contact beyond the base core does not damage an enemy")
 	check(p1.apply_upgrade(UPGRADE).applied, "the size upgrade applies through ordinary progression")
 	await settle()
 	satellites._resolve_contacts()
-	check(accepted.size() == 1 and is_equal_approx(target.life, 98.5), "the enlarged rank-two core reaches the same real enemy and deals upgraded damage")
+	check(accepted.size() == 1 and is_equal_approx(target.life, 100.0 - UPGRADE.rank_value(2)), "the enlarged rank-two core reaches the same real enemy and deals upgraded damage")
 	var remaining: float = satellites._cooldowns[&"growth_contact"].left
 	check(p1.apply_upgrade(UPGRADE).applied, "the final size and damage upgrade applies")
 	await settle()
 	satellites._resolve_contacts()
-	check(accepted.size() == 1 and is_equal_approx(target.life, 98.5) and satellites._cooldowns[&"growth_contact"].left == remaining, "growing existing satellites cannot reset the shared contact cooldown or grant an extra hit")
+	check(accepted.size() == 1 and is_equal_approx(target.life, 100.0 - UPGRADE.rank_value(2)) and satellites._cooldowns[&"growth_contact"].left == remaining, "growing existing satellites cannot reset the shared contact cooldown or grant an extra hit")
 
 func contact_cadence(value: int, boosted: bool) -> void:
 	await reset_case()
@@ -168,7 +168,7 @@ func contact_cadence(value: int, boosted: bool) -> void:
 	check(satellites._orbiters.all(func(orb): return orb.overlaps_area(target)), "all orbiters really overlap the same physics target")
 	satellites._resolve_contacts()
 	var amount: float = UPGRADE.rank_value(value) * (2.25 if boosted else 1.0)
-	var cooldown := 0.3 if boosted else 0.5
+	var cooldown := UPGRADE.contact_cooldown * (0.6 if boosted else 1.0)
 	check(is_equal_approx(target.life, 1000 - amount) and accepted.size() == 1, "several orbiters share one accepted direct hit per logical target")
 	check(is_equal_approx(satellites._cooldowns[&"continuous"].left, cooldown), "FIRE_RATE scales only the shared contact cooldown")
 	check(accepted[0].hit.kind() == PlayerHitSnapshot.Kind.SATELLITE and accepted[0].hit.owner_id() == &"player1" and is_equal_approx(accepted[0].hit.authored_base(), UPGRADE.rank_value(value)), "contact roots retain their authored base and owner without applying DAMAGE twice")
@@ -193,7 +193,7 @@ func independent_owners() -> void:
 	await settle()
 	left._resolve_contacts()
 	right._resolve_contacts()
-	check(is_equal_approx(target.life, 996) and accepted.size() == 2, "both owners have an independent contact cooldown on the same enemy")
+	check(is_equal_approx(target.life, 1000.0 - 2.0 * UPGRADE.rank_value(3)) and accepted.size() == 2, "both owners have an independent contact cooldown on the same enemy")
 	check(accepted[0].hit.owner_id() == &"player1" and accepted[1].hit.owner_id() == &"player2" and is_equal_approx(right.phase, PI), "P2 ownership and deterministic initial phase remain distinct")
 
 func crossing_and_reentry() -> void:
@@ -300,7 +300,7 @@ func boss_and_rejections() -> void:
 	expected_rng.randf()
 	satellites._resolve_contacts()
 	check(accepted.size() == 1 and satellites._cooldowns.size() == 1 and effects.combat_random(&"player1").state == expected_rng.state, "all overlapping boss parts share one contact cooldown and one critical roll")
-	check(is_equal_approx(boss.life + boss.get_node("PortCannon").life + boss.get_node("StarboardCannon").life, total - 4), "the logical boss receives exactly one direct critical amount")
+	check(is_equal_approx(boss.life + boss.get_node("PortCannon").life + boss.get_node("StarboardCannon").life, total - UPGRADE.rank_value(3) * 2.0), "the logical boss receives exactly one direct critical amount")
 	for retry in 3: satellites._resolve_contacts()
 	check(accepted.size() == 1, "another orbiter or boss part cannot multiply the same tick")
 	boss.free()
@@ -318,7 +318,7 @@ func proc_and_projectile_rules() -> void:
 	satellites._resolve_contacts()
 	check(accepted[0].hit.modifier_rank(&"piercing") == 0 and accepted[0].hit.modifier_rank(&"ricochet") == 0, "satellite snapshots strip piercing and ricochet")
 	await settle()
-	check(target.life == 99 and next.life == 100 and accepted.size() == 1 and effects._chain_cooldowns.is_empty() and get_nodes_in_group(&"energy_chain").is_empty(), "satellite contact cannot inherit cannon chains or consume their cooldown")
+	check(is_equal_approx(target.life, 100.0 - UPGRADE.rank_value(1)) and next.life == 100 and accepted.size() == 1 and effects._chain_cooldowns.is_empty() and get_nodes_in_group(&"energy_chain").is_empty(), "satellite contact cannot inherit cannon chains or consume their cooldown")
 	var bullet = ProjectilePool.spawn(load("res://scenes/combat/mother_ship_shot.tscn"), at, stage)
 	bullet.set_physics_process(false)
 	await settle()

@@ -2,7 +2,7 @@
 
 Pixel-art survival shmup for one player or two in local co-op. Survive a continuous, escalating assault, collect XP from destroyed ships, pick upgrades at each level-up and shape every run into your own build until the Dread Ark arrives.
 
-**Current release:** Alpha 10 (`0.10.0`, 2026-12-02), see [release notes](docs/releases/alpha_10.md) and [devlog](docs/releases/alpha_10_devlog.md)  
+**Current release:** Alpha 11 (`0.11.0`, 2026-12-19), see [release notes](docs/releases/alpha_11.md)  
 **Play:** [arknoid.itch.io/lost-warden](https://arknoid.itch.io/lost-warden), in the browser or as Windows and Linux downloads  
 **Engine:** Godot **4.8** (GL Compatibility)  
 **Main scene:** `res://scenes/main/main.tscn`
@@ -14,11 +14,13 @@ Started at the OFFGame 2017 jam as an 8-bit shmup; the jam prototype was dropped
 - **Continuous survival:** seeded encounters, a survival timer, an elimination counter and survival-time records, solo and co-op kept separately.
 - **XP and builds:** destroyed ships drop XP orbs. Each level-up pauses the action and offers upgrade cards. Every pilot has three offensive and three utility slots; picking a family again raises its rank. In co-op, XP is shared and each pilot picks their own upgrades.
 - **Offensive families:** side shots, critical hits, energy chains, micro-missiles, escort drones, orbiting satellites, impact explosions, guard blades and ricochet shards.
-- **Utilities:** speed, damage, fire rate, XP attraction, plasma reserve and recovery, piercing beam, Reflector Sphere, Reactive Armor and Retaliation Pulse.
-- **Dread Ark:** a two-phase boss with destructible cannons, hunter drone launches and a sustained beam, returning every five minutes of combat.
+- **Plasma beam:** always ready on its own button; it slows the ship while it fires and triggers energy chains and impact explosions.
+- **Utilities:** speed, damage, fire rate, XP attraction, beam power, piercing beam, Reflector Sphere, Reactive Armor and Retaliation Pulse.
+- **Two acts:** act 1 builds your loadout up to the Dread Ark, a two-phase boss with destructible cannons, hunter drone launches and a sustained beam. Its defeat opens act 2: a denser stretch under a red rift, with asteroid fields and indestructible wrecks that block every shot.
+- **Repair caches:** destructible crates drift down during combat and release hull repair modules.
 - **Enemies:** formation drones, hunters, dive hunters, bombers, snipers, rear stalkers, bastions, assault commanders, asteroids and elite variants, with harder encounters after the first boss victory.
 
-Alpha 10 is experimental: upgrade strength, XP pacing, enemy health, boss difficulty and co-op pressure are still being balanced. The [gameplay roadmap](docs/gameplay_rework_plan.md) tracks what is done and what comes next.
+Alpha 11 is experimental: upgrade strength, XP pacing, enemy health, boss difficulty and co-op pressure are still being balanced. The [gameplay roadmap](docs/gameplay_rework_plan.md) tracks what is done and what comes next.
 
 ## Controls
 
@@ -26,7 +28,7 @@ Alpha 10 is experimental: upgrade strength, XP pacing, enemy health, boss diffic
 |--------|----------|---------|
 | Move | Arrows, WASD or ZQSD | Left stick / D-pad |
 | Fire (hold) | Space, keypad `+` or Insert | A / Cross |
-| Charge plasma beam | Left Shift | B / Circle |
+| Plasma beam (hold, slows the ship) | Left Shift | B / Circle |
 | Pause | Enter or R | Start or Back |
 | Confirm upgrade | Enter or keypad Enter | Start |
 
@@ -53,7 +55,7 @@ godot --headless -s tests/test_xp_orbs.gd
 | F1 / F2 | Lower / raise danger |
 | N | Skip the current encounter |
 | L | Gain a level |
-| F3–F9 | Speed, damage, side shot, shield, fire rate, plasma, max stats |
+| F3–F7, F9 | Speed, damage, side shot, shield, fire rate, max stats |
 | F10 | Paused full [debug inspector](docs/debug_screen.md) |
 | F11 | Compact metrics |
 | F12 | Start the boss now |

@@ -15,8 +15,6 @@ var direct_damage_multiplier := 1.0
 var side_base_damage := 0.0
 var attraction_radius := 0.0
 var outer_side_pair := false
-var beam_capacity := 100.0
-var plasma_pickup_multiplier := 1.0
 var critical_chance := 0.0
 var beam_extra_targets := 0
 var beam_damage_multiplier := 1.0
@@ -38,8 +36,6 @@ func reset() -> void:
 	side_base_damage = 0.0
 	attraction_radius = 0.0
 	outer_side_pair = false
-	beam_capacity = stats.beam_charge_max
-	plasma_pickup_multiplier = 1.0
 	critical_chance = 0.0
 	beam_extra_targets = 0
 	beam_damage_multiplier = 1.0
@@ -117,8 +113,7 @@ func foundation_snapshot() -> Dictionary:
 			"move_speed": move_speed(), "manual_delay": fire_delay,
 			"direct_damage_multiplier": direct_damage_multiplier, "side_base_damage": side_base_damage,
 			"attraction_radius": attraction_radius, "outer_side_pair": outer_side_pair,
-			"plasma_damage_bonus": damage_bonus,
-			"beam_capacity": beam_capacity, "plasma_pickup_multiplier": plasma_pickup_multiplier,
+			"beam_damage_bonus": damage_bonus,
 			"critical_chance": critical_chance,
 			"beam_extra_targets": beam_extra_targets, "beam_damage_multiplier": beam_damage_multiplier,
 			"beam_width_multiplier": beam_width_multiplier,
@@ -181,11 +176,9 @@ func _derive_foundation_stats() -> void:
 		_foundation_config.attraction_base + _foundation_value(UpgradeDefinition.Effect.ORB_MAGNET),
 		_foundation_config.attraction_max
 	)
-	beam_capacity = stats.beam_charge_max + _foundation_value(UpgradeDefinition.Effect.BEAM_CAPACITY)
-	plasma_pickup_multiplier = 1.0 + _foundation_value(UpgradeDefinition.Effect.BEAM_RECHARGE)
 	critical_chance = _foundation_value(UpgradeDefinition.Effect.CRITICAL_HITS)
 	beam_extra_targets = int(_foundation_value(UpgradeDefinition.Effect.BEAM_PIERCING))
-	beam_damage_multiplier = 1.0
+	beam_damage_multiplier = 1.0 + _foundation_value(UpgradeDefinition.Effect.BEAM_POWER)
 	beam_width_multiplier = 1.0
 	for id in _foundation_definitions:
 		var definition := _foundation_definitions[id]

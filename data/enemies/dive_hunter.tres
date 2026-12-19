@@ -13,6 +13,6 @@ max_health = 4
 score = 40
 durability = 2
 xp_value = 1
-xp_drop_chance = 65
+xp_drop_chance = 100
 movement_profile = ExtResource("2")
 explosion = ExtResource("explosion_style")

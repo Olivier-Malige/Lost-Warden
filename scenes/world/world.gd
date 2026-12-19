@@ -9,6 +9,7 @@ var _debug_spawn_total := 0
 var _debug_removed := {"killed": 0, "escaped": 0, "other": 0}
 var _debug_boss_phase := 0
 var progression: ProgressionController
+var pacing := PacingMeter.new()
 @onready var hit_effects: PlayerHitEffects = $PlayerHitEffects
 
 
@@ -21,13 +22,14 @@ func _ready() -> void:
 	Events.boss_defeated.connect(func(id): _debug_log("Boss defeated / %s / recovery 8s" % id))
 	Events.upgrade_changed.connect(_on_debug_upgrade_changed)
 	Events.debug_enemy_removed.connect(_on_debug_enemy_removed)
-	Events.plasma_collected.connect(_on_debug_plasma_collected)
 	$waveGenerator.enemy_spawned.connect(_on_debug_enemy_spawned)
 	get_viewport().size_changed.connect(_layout_for_viewport)
 	_layout_for_viewport()
 	add_child(PixelLight.create_ambience())
 	add_child(BloomLayer.new())
 	global.reset_run()
+	pacing.name = "PacingMeter"
+	add_child(pacing)
 	Events.score_changed.emit(0)
 	if $music.stream:
 		$music.stream.loop = true
@@ -105,9 +107,6 @@ func _on_debug_enemy_removed(_family_id: StringName, reason: String) -> void:
 	if global.Debug and _debug_removed.has(reason):
 		_debug_removed[reason] += 1
 
-func _on_debug_plasma_collected(amount: float) -> void:
-	_debug_log("Plasma collected +%.1f" % amount)
-
 func _on_debug_enemy_spawned(enemy: Enemy) -> void:
 	if not global.Debug:
 		return
@@ -146,7 +145,7 @@ func _on_debug_snapshot_requested() -> void:
 		"progression": progression.progression.snapshot() if progression else {},
 		"xp_pool": progression.pool.snapshot() if progression else {},
 		"spawn_total": _debug_spawn_total, "spawns_last_minute": recent_spawns,
-		"enemy_removed": _debug_removed.duplicate(),
+		"enemy_removed": _debug_removed.duplicate(), "pacing": pacing.snapshot(),
 		"events": _debug_events.duplicate(),
 		"performance": {
 			"fps": Engine.get_frames_per_second(), "process_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,

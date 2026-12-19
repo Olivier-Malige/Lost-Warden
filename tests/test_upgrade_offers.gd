@@ -46,7 +46,7 @@ func subset(names: Array[StringName]) -> UpgradeTable:
 	return table
 
 func check_data_and_legacy() -> void:
-	check(CATALOG.foundation_errors(CONFIG).is_empty() and CATALOG.upgrades.size() == 21 and definition(&"piercing") == null and definition(&"beam_piercing") != null and definition(&"energy_chains") != null and definition(&"micro_missiles") != null and definition(&"escort_drone") != null and definition(&"orbiting_satellites") != null and definition(&"impact_explosions") != null and definition(&"guard_blades") != null and definition(&"ricochet") != null, "completed families including ricochet enter live offers")
+	check(CATALOG.foundation_errors(CONFIG).is_empty() and CATALOG.upgrades.size() == 20 and definition(&"piercing") == null and definition(&"beam_piercing") != null and definition(&"energy_chains") != null and definition(&"micro_missiles") != null and definition(&"escort_drone") != null and definition(&"orbiting_satellites") != null and definition(&"impact_explosions") != null and definition(&"guard_blades") != null and definition(&"ricochet") != null, "completed families including ricochet enter live offers")
 	check([UpgradeDefinition.Effect.SPEED, UpgradeDefinition.Effect.FIRE_RATE, UpgradeDefinition.Effect.DAMAGE, UpgradeDefinition.Effect.SIDE_SHOT, UpgradeDefinition.Effect.SHIELD, UpgradeDefinition.Effect.ENERGY] == [0, 1, 2, 3, 4, 5], "legacy enum ordinals must remain stable")
 	check(LEGACY.upgrades.size() == 6 and STATS.speed_max == 240 and is_equal_approx(STATS.shoot_delay_min, 0.12), "legacy catalog stays readable while live stat limits use the activated foundation")
 	var legacy := PlayerLoadout.new(STATS)
@@ -99,7 +99,7 @@ func check_data_and_legacy() -> void:
 
 func check_foundation_stats() -> void:
 	var build := fresh()
-	check(is_equal_approx(build.move_speed(), 180) and is_equal_approx(build.fire_delay, 0.2) and is_equal_approx(build.attraction_radius, 24), "foundation initialization must derive base stats without modifying PlayerStats")
+	check(is_equal_approx(build.move_speed(), 180) and is_equal_approx(build.fire_delay, 0.2) and is_equal_approx(build.attraction_radius, CONFIG.attraction_base), "foundation initialization must derive base stats without modifying PlayerStats")
 	for id in [&"speed", &"damage", &"fire_rate"]:
 		var upgrade := definition(id)
 		for rank in range(1, upgrade.max_rank + 1):
@@ -110,7 +110,7 @@ func check_foundation_stats() -> void:
 				&"fire_rate": check(is_equal_approx(build.fire_delay, 0.2 - 0.016 * rank), "FIRE_RATE must derive the exact manual delay")
 		check(build.apply_foundation(id).capped, "maximum ranks must reject further increments")
 	check(is_equal_approx(build.move_speed(), 240) and is_equal_approx(build.fire_delay, 0.12), "new caps must exist only in explicit foundation mode")
-	check(is_equal_approx(build.direct_damage_multiplier, 2.25) and is_equal_approx(build.damage_bonus, 1.25), "gun multiplier and plasma additive adapter must remain distinct")
+	check(is_equal_approx(build.direct_damage_multiplier, 2.25) and is_equal_approx(build.damage_bonus, 1.25), "gun multiplier and beam additive bonus must remain distinct")
 	check(not build.can_apply_foundation(&"orb_magnet"), "three occupied utility slots must reject the fourth family")
 	check(build.foundation_snapshot().utility_count == 3, "increasing ranks must not consume more slots")
 	for rank in range(1, 5):
@@ -124,10 +124,10 @@ func check_foundation_stats() -> void:
 	check(build.rank_for(UpgradeDefinition.Effect.SIDE_SHOT) == 4 and is_equal_approx(build.direct_damage_multiplier, 2.25), "mutating a build snapshot must not mutate its owner")
 	build.reset()
 	check(build.acquired_ranks.is_empty() and build.ranks.is_empty() and not build.side_shot and build.foundation_snapshot().utility_count == 0, "reset must clear personal families, enum adapters and slots")
-	check(is_equal_approx(build.direct_damage_multiplier, 1) and is_equal_approx(build.attraction_radius, 24), "reset must recompute base derived stats")
+	check(is_equal_approx(build.direct_damage_multiplier, 1) and is_equal_approx(build.attraction_radius, CONFIG.attraction_base), "reset must recompute base derived stats")
 	for rank in range(1, 5):
 		build.apply_foundation(&"orb_magnet")
-		check(is_equal_approx(build.attraction_radius, 24 + 24 * rank), "attraction must derive its authored radius up to 120")
+		check(is_equal_approx(build.attraction_radius, CONFIG.attraction_base + 36 * rank), "every attraction rank must widen the radius below its cap")
 	var invalid := CONFIG.duplicate() as ProgressionConfig
 	invalid.utility_slots = 0
 	check(not build.initialize_foundation(invalid, CATALOG.upgrades) and build.acquired_ranks.get(&"orb_magnet") == 4, "failed initialization must retain the existing valid build")
@@ -144,10 +144,10 @@ func check_rewards_and_capacity() -> void:
 	check(shield.applied and shield.rank == 1 and shield.reward.is_empty(), "shield acquisition must occupy a ranked utility instead of returning a consumable update")
 	check(vitals == {"energy": 11, "shield": 2}, "reward application must return updates without mutating caller-owned vitals")
 	for index in 5:
-		check(build.apply_foundation(&"energy", {"energy": 3}).reward.value == 5, "repairs must remain repeatable without acquiring ranks")
+		check(build.apply_foundation(&"energy", {"energy": 3}).reward.value == 6, "repairs must remain repeatable without acquiring ranks")
 	check(build.acquired_ranks == {&"shield": 1} and build.foundation_snapshot().utility_count == 1, "repairs do not add ranks while the reflector occupies one utility slot")
 	check(not build.apply_foundation(&"score").applied, "score fallback must never be manually applied as a normal family/reward")
-	var utilities: Array[StringName] = [&"speed", &"damage", &"fire_rate", &"orb_magnet", &"beam_capacity", &"beam_recharge", &"beam_piercing", &"shield", &"reactive_armor", &"retaliation_pulse"]
+	var utilities: Array[StringName] = [&"speed", &"damage", &"fire_rate", &"orb_magnet", &"beam_power", &"beam_piercing", &"shield", &"reactive_armor", &"retaliation_pulse"]
 	for a in utilities.size():
 		for b in range(a + 1, utilities.size()):
 			for c in range(b + 1, utilities.size()):
@@ -226,9 +226,9 @@ func check_offer_policy() -> void:
 	var weighted_build := fresh(weighted)
 	for seed_value in range(50):
 		var expected_rng := rng(seed_value)
-		var expected_id := &"speed" if expected_rng.randi_range(1, 15) <= 10 else &"energy"
-		var hand := weighted.generate_offers(weighted_build.foundation_snapshot(), {"energy": 3}, rng(seed_value), CONFIG)
-		check(hand.offers[0].id == expected_id, "family/reward draws must use the exact authored 10:5 weights")
+		var expected_id := &"energy" if expected_rng.randf() < CONFIG.repair_offer_min_chance else (&"speed" if expected_rng.randi_range(1, 15) <= 10 else &"energy")
+		var hand := weighted.generate_offers(weighted_build.foundation_snapshot(), {"energy": 11}, rng(seed_value), CONFIG)
+		check(hand.offers[0].id == expected_id, "a light repair reservation precedes the exact authored 10:5 family/reward weights")
 
 func check_category_choices() -> void:
 	var builds: Array[PlayerLoadout] = [fresh()]
@@ -238,12 +238,12 @@ func check_category_choices() -> void:
 		builds.append(build)
 	for build in builds:
 		for seed_value in range(50):
-			var hand := CATALOG.generate_offers(build.foundation_snapshot(), {"energy": 3}, rng(seed_value), CONFIG)
+			var hand := CATALOG.generate_offers(build.foundation_snapshot(), FULL, rng(seed_value), CONFIG)
 			var seen := {}
 			for offer in hand.offers: seen[offer.id] = true
 			check(hand.offers.any(func(offer): return offer.category == UpgradeDefinition.Category.OFFENSIVE) and hand.offers.any(func(offer): return offer.category == UpgradeDefinition.Category.UTILITY), "every level offers both eligible categories, including at full family capacity")
 			check(ids(hand).size() == 3 and seen.size() == 3, "category reservations preserve three distinct choices")
-			check(hand.offers.all(func(offer): return build.can_apply_foundation(offer.id, {"energy": 3})), "category reservations never bypass personal eligibility")
+			check(hand.offers.all(func(offer): return build.can_apply_foundation(offer.id, FULL)), "category reservations never bypass personal eligibility")
 			if not build.acquired_ranks.is_empty() and build.foundation_snapshot().offensive_count < 3:
 				check(hand.offers.any(func(offer): return offer.current_rank > 0) and hand.offers.any(func(offer): return offer.current_rank == 0 and offer.category != UpgradeDefinition.Category.REWARD), "category guarantees retain owned-rank and new-family choices whenever available")
 	for category in [UpgradeDefinition.Category.OFFENSIVE, UpgradeDefinition.Category.UTILITY]:
@@ -265,18 +265,16 @@ func check_category_choices() -> void:
 
 func check_beam_stats() -> void:
 	var build := fresh()
-	check(is_equal_approx(build.beam_capacity, 100) and is_equal_approx(build.plasma_pickup_multiplier, 1), "base beam values must preserve the native reserve and cell charge")
+	check(is_equal_approx(build.beam_damage_multiplier, 1), "the beam starts at its base damage")
 	for rank in range(1, 4):
-		check(build.apply_foundation(&"beam_capacity").rank == rank, "reserve family must support three ranks")
-		check(build.apply_foundation(&"beam_recharge").rank == rank, "cell recovery family must support three ranks")
-		check(is_equal_approx(build.beam_capacity, 100 + 25 * rank) and is_equal_approx(build.plasma_pickup_multiplier, 1 + 0.25 * rank), "beam stats must use authored rank totals rather than compound multipliers")
-	check(build.apply_foundation(&"beam_capacity").capped and build.apply_foundation(&"beam_recharge").capped, "maximum beam ranks must reject overflow")
-	check(build.foundation_snapshot().utility_count == 2 and build.foundation_snapshot().offensive_count == 0, "beam upgrades must occupy utility slots while leaving the signature outside offensive slots")
-	check(is_equal_approx(build.direct_damage_multiplier, 1) and is_equal_approx(build.damage_bonus, 0), "charge upgrades must not increase weapon damage")
-	var snapshot := build.foundation_snapshot()
-	check(is_equal_approx(snapshot.stats.beam_capacity, 175) and is_equal_approx(snapshot.stats.plasma_pickup_multiplier, 1.75), "detached build snapshots must expose derived beam values")
+		check(build.apply_foundation(&"beam_power").rank == rank, "beam power must support three ranks")
+		check(is_equal_approx(build.beam_damage_multiplier, 1 + 0.4 * rank), "beam power must use authored rank totals rather than compound multipliers")
+	check(build.apply_foundation(&"beam_power").capped, "maximum beam power must reject overflow")
+	check(build.foundation_snapshot().utility_count == 1 and build.foundation_snapshot().offensive_count == 0, "beam power occupies a utility slot while leaving the signature outside offensive slots")
+	check(is_equal_approx(build.direct_damage_multiplier, 1) and is_equal_approx(build.damage_bonus, 0), "beam power must not increase weapon damage")
+	check(is_equal_approx(build.foundation_snapshot().stats.beam_damage_multiplier, 2.2), "detached build snapshots must expose derived beam values")
 	build.reset()
-	check(is_equal_approx(build.beam_capacity, 100) and is_equal_approx(build.plasma_pickup_multiplier, 1) and build.acquired_ranks.is_empty(), "run reset must clear beam families and derived values")
+	check(is_equal_approx(build.beam_damage_multiplier, 1) and build.acquired_ranks.is_empty(), "run reset must clear beam power")
 
 func trace(seed_value: int, reverse_players := false, unrelated_noise := false) -> Array:
 	var streams := RunRandom.new(seed_value)
@@ -330,7 +328,7 @@ func check_determinism_and_queue() -> void:
 	var progression := RunProgression.new(CONFIG)
 	var table := subset([&"speed"])
 	var build := fresh(table)
-	progression.add_xp(100)
+	progression.add_xp(200)
 	var choices := 0
 	var score := 0
 	while progression.pending_count() > 0:
@@ -341,7 +339,7 @@ func check_determinism_and_queue() -> void:
 		else:
 			choices += 1
 			build.apply_foundation(hand.offers[0].id)
-	check(choices == 4 and score == 500 and progression.xp == 13, "each queued level must recompute eligibility after prior choices without losing XP")
+	check(choices == 4 and score == 500 and progression.xp == 25, "each queued level must recompute eligibility after prior choices without losing XP")
 
 func run() -> void:
 	check_data_and_legacy()
@@ -349,7 +347,21 @@ func run() -> void:
 	check_rewards_and_capacity()
 	check_offer_policy()
 	check_category_choices()
+	check_repair_reservation()
 	check_beam_stats()
 	check_determinism_and_queue()
 	print("Upgrade offers: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func check_repair_reservation() -> void:
+	var build := fresh()
+	var light := 0
+	for seed_value in range(400):
+		var hand := CATALOG.generate_offers(build.foundation_snapshot(), {"energy": 6, "shield": 3}, rng(seed_value), CONFIG)
+		check(hand.offers.size() == 3 and hand.offers.any(func(offer): return offer.id == &"energy"), "a half-broken hull always gets a repair card among three choices")
+		check(hand.offers.any(func(offer): return offer.category == UpgradeDefinition.Category.OFFENSIVE) and hand.offers.any(func(offer): return offer.category == UpgradeDefinition.Category.UTILITY), "the repair card keeps both family categories on offer")
+		var scratched := CATALOG.generate_offers(build.foundation_snapshot(), {"energy": 11, "shield": 3}, rng(seed_value), CONFIG)
+		if scratched.offers.any(func(offer): return offer.id == &"energy"):
+			light += 1
+	check(light > 400 * 0.18 and light < 400 * 0.4, "one missing hull point reserves repair about a quarter of the time")
+	check(CONFIG.defensive_ids.all(func(id): return CATALOG.upgrades.any(func(upgrade): return upgrade.id == id and upgrade.weight == CONFIG.defensive_weight)), "defensive families carry the heavier defensive weight")

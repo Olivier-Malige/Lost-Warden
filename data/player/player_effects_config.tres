@@ -4,11 +4,3 @@
 
 [resource]
 script = ExtResource("1")
-minimum_amount_ratio = 0.35
-maximum_amount_ratio = 0.8
-minimum_speed_scale = 0.6
-maximum_speed_scale = 1.0
-minimum_emission_radius = 8.0
-maximum_emission_radius = 21.0
-minimum_particle_scale = 0.65
-maximum_particle_scale = 1.0

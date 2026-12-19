@@ -5,6 +5,9 @@ signal enemy_spawned(enemy: Enemy)
 
 # Same blue as the Grave Carrier warp-in, so every arrival reads as one family of cues.
 const ENTRY_CUE := Color("42b8ff")
+const DEBRIS_OPENINGS := 4
+const DEBRIS_LOOKAHEAD := 2.0
+const BOULDER_CHANCE := 0.15
 const ENTRY_LEAD := 0.6
 const ENTRY_INSET := 7.0
 const ENTRY_FADE := 0.4
@@ -25,6 +28,10 @@ var _reserved_elites := 0
 var _reserved_families: Dictionary[StringName, int] = {}
 var _definitions: Dictionary[PackedScene, EnemyDefinition] = {}
 var _next_formation_at := 0.0
+var _next_wreck_at := 0.0
+var _next_repair_at := 0.0
+var _repair_due := false
+var _debris := {}
 var _budget_left := 0.0
 var _budget_rate := 1.0
 var _formation_cycle := 0
@@ -96,6 +103,7 @@ func stop_run() -> void:
 	_cancel_formations()
 
 func _cancel_formations() -> void:
+	_debris = {}
 	_generation += 1
 	for item in _pending:
 		_release_reservation(item)
@@ -126,6 +134,10 @@ func _physics_process(delta: float) -> void:
 			return
 	if director.elapsed + 0.000001 >= _next_formation_at:
 		_schedule_formation()
+	if director.survival_combat_time >= config.wreck_interval and director.elapsed >= _next_wreck_at:
+		_spawn_wreck()
+	if _repair_due or (director.regular_elapsed >= config.repair_cache_interval and director.regular_elapsed >= _next_repair_at):
+		_spawn_repair_cache()
 	_flush_pending()
 
 func _begin_boss(force := false) -> bool:
@@ -184,6 +196,7 @@ func _on_boss_defeated() -> void:
 	_cancel_formations()
 	_clear_combat(true)
 	director.boss_defeated()
+	_repair_due = true
 	Events.boss_defeated.emit(_boss_data.id)
 
 # Retire combatants outside collision callbacks and recycle shots through their pool.
@@ -233,6 +246,7 @@ func _spawn_boss_reinforcements() -> void:
 		var context := EnemySpawnContext.new()
 		context.combat_id = _next_combat_identity()
 		context.health_multiplier = _health_multiplier(definition)
+		context.xp_multiplier = _xp_multiplier()
 		context.rule_health_multiplier = rule.health_multiplier
 		context.speed_multiplier = director.speed_multiplier() * rule.speed_multiplier
 		context.fire_delay_multiplier = director.fire_delay_multiplier()
@@ -257,9 +271,14 @@ func _begin_encounter() -> void:
 		return
 	wave_index = catalog.waves.find(wave)
 	_budget_left = director.encounter_budget() * (config.coop_budget_multiplier if _run_coop else 1.0)
+	if wave.family == WaveDefinition.Family.OPENING:
+		_budget_left *= config.opening_budget_multiplier
+	else:
+		_budget_left *= config.survival_budget_multiplier
 	_budget_rate = _budget_left / wave.duration
 	_next_formation_at = director.elapsed
 	_formation_cycle = 0
+	_debris = {}
 	global.wave = director.encounter_number
 	Events.wave_changed.emit(global.wave)
 	Events.encounter_started.emit(wave.id, global.wave)
@@ -351,19 +370,23 @@ func _schedule_formation() -> void:
 	if wave.family == WaveDefinition.Family.DEBRIS:
 		if _formation_cycle == 0:
 			_schedule_debris(wave.rules[0])
-			director.encounter_left = wave.duration
+			if _formation_cycle > 0:
+				director.encounter_left = wave.duration
+		else:
+			_queue_debris_walls()
 		return
 	if wave.family == WaveDefinition.Family.REENTRY and _formation_cycle > 0:
 		return
-	if wave.family != WaveDefinition.Family.OPENING and _offensive_formations() >= (2 if director.survival_tier() >= 3 else 1):
-		_next_formation_at = director.elapsed + 0.25
-		return
+	var limit := config.late_survival_formation_limit if director.survival_tier() >= 3 else config.survival_formation_limit
+	var heavy_full := wave.family != WaveDefinition.Family.OPENING and _offensive_formations() >= limit
 	var eligible: Array[SpawnRule] = []
 	var weights := PackedFloat32Array()
 	for rule in wave.rules:
 		if rule.minimum_combat_time > director.regular_elapsed or rule.minimum_survival_time > director.survival_combat_time:
 			continue
 		var definition := _rule_definition(rule)
+		if heavy_full and (_is_heavy(definition) or rule.reinforcement_scene):
+			continue
 		var weight := rule.weight * definition.weight_at(director.danger()) / rule.interval
 		if wave.family != WaveDefinition.Family.OPENING:
 			weight = rule.weight / rule.interval
@@ -468,6 +491,7 @@ func _queue_member(rule: SpawnRule, definition: EnemyDefinition, marker: Vector2
 	context.elite = elite
 	context.elite_definition = config.elite_definition if elite else null
 	context.health_multiplier = _health_multiplier(definition)
+	context.xp_multiplier = _xp_multiplier()
 	context.speed_multiplier = rule.speed_multiplier * (1.0 if definition.durability == EnemyDefinition.Durability.HAZARD else director.speed_multiplier())
 	context.fire_delay_multiplier = director.fire_delay_multiplier()
 	context.rule_health_multiplier = rule.health_multiplier
@@ -479,7 +503,7 @@ func _queue_member(rule: SpawnRule, definition: EnemyDefinition, marker: Vector2
 		"scene": rule.scene, "position": marker, "context": context,
 		"at": director.elapsed + delay + (1.0 if edge == SpawnRule.Entry.BOTTOM else 0.0),
 		"edge": edge, "slots": definition.spawn_slots, "family": definition.id,
-		"elite": elite, "formation": formation_id, "generation": _generation,
+		"elite": elite, "formation": formation_id, "generation": _generation, "heavy": _is_heavy(definition),
 	}
 	_reserve(item)
 	_pending.append(item)
@@ -522,48 +546,122 @@ func _schedule_followup(rules: Array[SpawnRule], primary: SpawnRule, cost: float
 		return lanes.size() * definition.threat_cost
 	return 0.0
 
+# Counts the specialist and heavy formations still alive or queued; fighters and fodder never hold the stream back.
 func _offensive_formations() -> int:
 	var formations := {}
 	for enemy in get_tree().get_nodes_in_group(&"enemy"):
-		if enemy.has_meta(&"survival_formation") and not enemy.destroyed:
+		if enemy.has_meta(&"survival_formation") and not enemy.destroyed and _is_heavy(enemy.definition):
 			formations[enemy.get_meta(&"survival_formation")] = true
 	for item in _pending:
-		if item.has("formation"):
+		if item.has("formation") and item.get("heavy", false):
 			formations[item.formation] = true
 	return formations.size()
 
-func _schedule_debris(rule: SpawnRule) -> void:
-	var definition := _rule_definition(rule)
-	var openings := 4
-	var members := (config.lane_count - openings) * 3
-	var cost := members * definition.threat_cost
-	if config.lane_count < 8 or _active_enemy_count() > 0 or _available_members(definition) < members or _budget_left < cost:
-		_next_formation_at = director.elapsed + 0.25
+# Act 2 drifts indestructible wrecks down the field. They skip debris crossings, whose openings must stay clear.
+func _spawn_wreck() -> void:
+	var random := director.random.obstacles
+	_next_wreck_at = director.elapsed + config.wreck_interval * random.randf_range(0.7, 1.3)
+	if config.wreck_scene == null or director.encounter == null or director.encounter.family == WaveDefinition.Family.DEBRIS:
 		return
+	var wreck := config.wreck_scene.instantiate() as Wreck
+	wreck.position = _entry_position(SpawnRule.Entry.TOP, random.randi_range(1, config.lane_count - 2)) + Vector2.UP * 24.0
+	wreck.setup(random.randi_range(0, Wreck.VARIANTS - 1), Vector2(random.randf_range(-8.0, 8.0), random.randf_range(30.0, 45.0)), random.randf_range(-0.5, 0.5))
+	add_child(wreck)
+
+# The only hull repair outside upgrades: a crate drifting down a central lane (one per player in co-op), sturdier in act 2.
+func _spawn_repair_cache() -> void:
+	var random := director.random.obstacles
+	_repair_due = false
+	_next_repair_at = director.regular_elapsed + config.repair_cache_interval * random.randf_range(0.85, 1.15)
+	if config.repair_cache_scene == null:
+		return
+	var health := config.repair_cache_health * (config.repair_cache_act_two_health_multiplier if director.victories > 0 else 1.0)
+	var count := config.coop_repair_cache_count if _run_coop else 1
+	# Each cache gets its own slice of the central lanes, so co-op crates never overlap.
+	var first_lane := 2
+	var lane_span := float(config.lane_count - 4) / count
+	for index in count:
+		var cache := config.repair_cache_scene.instantiate() as RepairCache
+		# Two modules most of the time, one or three a quarter of the time each.
+		var roll := random.randf()
+		cache.setup(health, Vector2(random.randf_range(-6.0, 6.0), 26.0), 1 if roll < 0.25 else (2 if roll < 0.75 else 3), random.randi())
+		var lane := random.randi_range(first_lane + floori(index * lane_span), first_lane + floori((index + 1) * lane_span) - 1)
+		cache.position = _entry_position(SpawnRule.Entry.TOP, lane) + Vector2.UP * 16.0
+		add_child(cache)
+		Events.repair_cache_spawned.emit()
+
+
+func _live_enemy_shots() -> bool:
 	for shot in get_tree().get_nodes_in_group(&"enemy_Shot"):
 		if not shot.get_meta(&"pooled", false) and not shot.is_queued_for_deletion():
-			_next_formation_at = director.elapsed + 0.25
-			return
-	var formation_id := _combat_sequence + 1
+			return true
+	return false
+
+func _is_heavy(definition: EnemyDefinition) -> bool:
+	return definition != null and definition.durability >= EnemyDefinition.Durability.SPECIALIST
+
+# Starts a debris crossing: walls of rock, each with a four-lane opening. Walls are queued only a short
+# lookahead in advance, so a long crossing never has to reserve the whole body cap at once.
+func _schedule_debris(rule: SpawnRule) -> void:
+	var definition := _rule_definition(rule)
+	var wave := director.encounter
+	var per_wall := config.lane_count - DEBRIS_OPENINGS
+	var cost := per_wall * wave.debris_rows * definition.threat_cost
+	if config.lane_count < 8 or _available_members(definition) < per_wall or _budget_left < cost:
+		_next_formation_at = director.elapsed + 0.25
+		return
+	# The walls wait for a clear field, but only until the encounter runs out: a lingering heavy must not
+	# hold the crossing back forever.
+	if director.encounter_left > 1.0 and (_active_enemy_count() > 0 or _live_enemy_shots()):
+		_next_formation_at = director.elapsed + 0.25
+		return
 	var formation_seed := director.random.enemies.randi()
-	var opens_right := director.encounter.id == &"debris_right"
-	var start_lane := config.lane_count - 5 if opens_right else 1
+	var opens_right := wave.id == &"debris_right" if wave.debris_sweep == 1 else formation_seed % 2 == 0
+	# A long sweep drifts the opening across the field instead of nudging it against the edge.
 	var shift := 1 if opens_right else -1
-	for row in 3:
-		var gap_start := start_lane + (shift if row == 1 else 0)
-		for lane in config.lane_count:
-			if lane >= gap_start and lane < gap_start + openings:
-				continue
-			_queue_member(rule, definition, _entry_position(SpawnRule.Entry.TOP, lane), row * 0.78, formation_id, formation_seed, false)
-	if director.survival_tier() >= 4 and director.encounter.rules.size() > 1:
-		var bomber_rule := director.encounter.rules[1]
+	_debris = {"rule": rule, "definition": definition, "start": director.elapsed, "row": 0,
+		"formation": _combat_sequence + 1, "seed": formation_seed, "boulder": _debris_boulder(wave),
+		"lane": config.lane_count - 5 if opens_right else 1, "shift": -shift if wave.debris_sweep > 1 else shift}
+	_queue_debris_walls()
+	if director.survival_tier() >= 4 and wave.rules.size() > 1 and not _debris.boulder:
+		var bomber_rule := wave.rules[1]
 		var bomber := _rule_definition(bomber_rule)
 		if _available_members(bomber) > 0 and _budget_left >= cost + bomber.threat_cost:
 			var outside_lane := 0 if opens_right else config.lane_count - 1
-			_queue_member(bomber_rule, bomber, _entry_position(SpawnRule.Entry.TOP, outside_lane), 0.35, formation_id, formation_seed, false)
+			_queue_member(bomber_rule, bomber, _entry_position(SpawnRule.Entry.TOP, outside_lane), 0.35, _debris.formation, formation_seed, false)
 			cost += bomber.threat_cost
 	_budget_left -= cost
 	_formation_cycle += 1
+
+func _queue_debris_walls() -> void:
+	var wave := director.encounter
+	var per_wall := config.lane_count - DEBRIS_OPENINGS
+	while not _debris.is_empty() and _debris.row < wave.debris_rows:
+		var row: int = _debris.row
+		var delay: float = _debris.start + row * wave.debris_row_gap - director.elapsed
+		if delay > DEBRIS_LOOKAHEAD or _available_members(_debris.definition) < per_wall:
+			return
+		var step := row % (2 * wave.debris_sweep)
+		var gap_start := clampi(_debris.lane + _debris.shift * mini(step, 2 * wave.debris_sweep - step), 0, per_wall)
+		for lane in config.lane_count:
+			if lane >= gap_start and lane < gap_start + DEBRIS_OPENINGS:
+				continue
+			# A small stagger breaks the grid so walls read as drifting rock, while each opening stays where it is.
+			var stagger := Vector2(director.random.obstacles.randf_range(-5.0, 5.0), 0.0)
+			var lag := director.random.obstacles.randf_range(0.0, 0.45) * wave.debris_row_gap
+			var rule: SpawnRule = _debris.rule
+			# Boulders stay clear of the opening, so the bigger hull never narrows the way through.
+			var clear_of_opening := lane < gap_start - 1 or lane > gap_start + DEBRIS_OPENINGS
+			if _debris.boulder and clear_of_opening and director.random.obstacles.randf() < BOULDER_CHANCE:
+				rule = _debris.boulder
+			_queue_member(rule, _rule_definition(rule), _entry_position(SpawnRule.Entry.TOP, lane) + stagger, maxf(delay, 0.0) + lag, _debris.formation, _debris.seed, false)
+		_debris.row = row + 1
+
+# A crossing's second rule is a boulder when it is another rock; otherwise it is the late-tier bomber.
+func _debris_boulder(wave: WaveDefinition) -> SpawnRule:
+	if wave.rules.size() < 2 or _rule_definition(wave.rules[1]).durability != EnemyDefinition.Durability.HAZARD:
+		return null
+	return wave.rules[1]
 
 func _draw() -> void:
 	if not _running:
@@ -726,8 +824,11 @@ func _enemy_cap() -> int:
 	return config.coop_enemy_cap if _run_coop else config.solo_enemy_cap
 
 func _health_multiplier(definition: EnemyDefinition) -> float:
-	if definition.durability == EnemyDefinition.Durability.HAZARD:
-		return 1.0
+	# Fodder stays a one-shot kill through act 1 and never scales in co-op; act 2 toughens everything.
+	var act_two := director.victories > 0
+	var growth := 1.0 + config.survival_health_growth * director.survival_tier() if act_two else 1.0
+	if definition.durability in [EnemyDefinition.Durability.HAZARD, EnemyDefinition.Durability.FODDER]:
+		return config.survival_light_health_multiplier * growth if act_two else 1.0
 	var coop_scale := 1.0
 	if _run_coop:
 		match definition.durability:
@@ -743,7 +844,7 @@ func _health_multiplier(definition: EnemyDefinition) -> float:
 			maximum = 1.12
 		EnemyDefinition.Durability.HEAVY:
 			maximum = 1.35
-	return coop_scale * director.health_multiplier(maximum)
+	return coop_scale * director.health_multiplier(maximum) * (config.survival_health_multiplier * growth if act_two else 1.0)
 
 func _rule_definition(rule: SpawnRule) -> EnemyDefinition:
 	if rule == null or rule.scene == null:
@@ -928,3 +1029,6 @@ func _ping_pong_index(maximum: int, cycle: int) -> int:
 	var period := maximum * 2
 	var phase := cycle % period
 	return phase if phase <= maximum else period - phase
+
+func _xp_multiplier() -> float:
+	return config.survival_xp_multiplier if director.victories > 0 else 1.0

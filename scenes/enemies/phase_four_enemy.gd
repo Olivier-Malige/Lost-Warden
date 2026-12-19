@@ -5,7 +5,7 @@ enum Role { DIVER, BOMBER, SNIPER, STALKER, BASTION, COMMANDER }
 signal reinforcement_signal
 
 const SHOT := preload("res://scenes/combat/tie_shot.tscn")
-const DIVE_WIND_UP := 0.65
+const DIVE_WIND_UP := 0.85
 const AIM_LANE := 70.0
 const COMMAND_RING := 19.0
 # The reinforcement call sends rings out in the arrival blue, tying it to the edge chevrons that follow.
@@ -13,7 +13,8 @@ const CALL_TIME := 0.55
 const CALL_REACH := 56.0
 const CALL_COLOR := Color("42b8ff")
 const DIVE_RECOIL := 3.0
-const BOMB_WIND_UP := 0.9
+const DIVE_SPEED := 230.0
+const BOMB_WIND_UP := 1.2
 # The hull eases toward its heading: travel while moving, the target while aiming. About 0.3 s for a U-turn.
 const TURN_RATE := 9.0
 const TURN_MIN_SPEED := 15.0
@@ -21,8 +22,8 @@ const TURN_MIN_SPEED := 15.0
 # side arrival chevrons.
 const HUD_COLUMN := 104.0
 const HOLD_INSET := 72.0
-# The Bomber backs off slowly after its strike, so it stays a target for about 2.4 s instead of 1 s.
-const BOMBER_EXIT_VELOCITY := Vector2(35.0, -40.0)
+# The Bomber stays on screen until destroyed: it pauses this long after each strike, then marks a new one.
+const BOMBER_REARM := 1.8
 
 @export var role: Role
 @export var hull_texture: Texture2D
@@ -98,12 +99,13 @@ func _physics_process(delta: float) -> void:
 			_fire_fan(5, 0.22, 165.0)
 			_stage = 3
 			_left = 1.5
+	elif _stage == 2 and role == Role.BOMBER:
+		if _left <= -BOMBER_REARM:
+			_begin_attack()
 	elif _stage == 3 and role == Role.BASTION and _left > 0.0:
 		position.y += 20.0 * delta
 	else:
-		var velocity := _charge * 265.0 if role == Role.DIVER else Vector2(_horizontal * 35.0, -95.0)
-		if role == Role.BOMBER:
-			velocity = Vector2(_horizontal * BOMBER_EXIT_VELOCITY.x, BOMBER_EXIT_VELOCITY.y)
+		var velocity := _charge * DIVE_SPEED if role == Role.DIVER else Vector2(_horizontal * 35.0, -95.0)
 		if role == Role.STALKER or role == Role.BASTION or role == Role.COMMANDER:
 			velocity = Vector2(_horizontal * 22.0, 102.0)
 		position += velocity * _movement_speed_scale() * delta
@@ -123,8 +125,9 @@ func _begin_attack() -> void:
 			_charge = Vector2(_aim.x, maxf(_aim.y, 0.3)).normalized()
 		Role.BOMBER:
 			_left = BOMB_WIND_UP
-			var center := clampf(position.x, 128.0, _arena_size().x - 128.0)
-			_bombs.assign([Vector2(center - 78.0, 278.0), Vector2(center + 78.0, 278.0)])
+			var center := clampf(position.x + randf_range(-96.0, 96.0), 128.0, _arena_size().x - 128.0)
+			var spread := randf_range(60.0, 96.0)
+			_bombs.assign([Vector2(center - spread, randf_range(230.0, 320.0)), Vector2(center + spread, randf_range(230.0, 320.0))])
 			for bomb in _bombs:
 				BomberMissile.salvo(self, _projectile_parent(), global_position, _bomb_world_position(bomb))
 		Role.SNIPER:
@@ -145,6 +148,9 @@ func _telegraph(delta: float) -> void:
 		_aim = _target_direction()
 	elif role == Role.BOMBER:
 		position.x += _horizontal * 82.0 * delta
+		var edge := HUD_COLUMN * 0.5
+		if position.x < edge or position.x > _arena_size().x - edge:
+			_horizontal = signf(_arena_size().x * 0.5 - position.x)
 
 func _wind_progress() -> float:
 	return clampf(1.0 - _left / _wind_up, 0.0, 1.0)

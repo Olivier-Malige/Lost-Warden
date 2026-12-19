@@ -156,7 +156,9 @@ func run() -> void:
 	mounted._patterns_started = true
 	mounted._attack_state = mounted.AttackState.AIM_COOLDOWN
 	mounted._on_attack_timer_timeout()
-	check(mounted._attack_state == mounted.AttackState.AIM_TELEGRAPH, "mounted turret: aimed bursts must repeat without a radial ring")
+	check(mounted._attack_state == mounted.AttackState.IDLE, "mounted turret: after a burst it waits for the carrier, never a radial ring")
+	mounted.trigger_burst()
+	check(mounted._attack_state == mounted.AttackState.AIM_TELEGRAPH, "mounted turret: the carrier cue starts the next aimed burst")
 	mounted.stop_patterns()
 	var mounted_origin: Vector2 = mounted.position
 	mounted._hit_something(1)

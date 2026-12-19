@@ -175,24 +175,14 @@ func run() -> void:
 	amounts.sort()
 	check(is_equal_approx(amounts[0], 1.35) and is_equal_approx(amounts[2], 2.25) and is_equal_approx(amounts[4], 2.25), "main, side and outer-pair damage must apply common and outer multipliers exactly once")
 	await capture("solo_maximum")
-	p1.beam_charge = 50
-	p1._update_beam(0.01, true)
-	check(p1.beam_active and not p1.continuous_beam.overdrive and is_equal_approx(p1.continuous_beam.damage, 4.25), "manual signature must keep separate additive plasma damage")
-	await capture("plasma_normal")
-	p1._stop_beam()
-	p1.beam_charge = 100
-	p1._update_beam(0.01, true)
-	check(p1.continuous_beam.overdrive and p1.loadout.foundation_snapshot().offensive_count == 3, "full-reserve overdrive must remain native and outside offensive slots")
-	await capture("plasma_overdrive")
+	p1._update_beam(true)
+	check(p1.beam_active and is_equal_approx(p1.continuous_beam.damage, 2.25) and p1.loadout.foundation_snapshot().offensive_count == 3, "the beam adds the shared damage bonus and stays outside offensive slots")
+	await capture("beam")
 	p1._stop_beam()
 	controller.pool.spawn(1, p1.global_position + Vector2(-32, -160))
 	controller.pool.spawn(6, p1.global_position + Vector2(0, -160))
-	var cell = load("res://scenes/ui/plasma_cell.tscn").instantiate()
-	cell.position = p1.position + Vector2(32, -160)
-	world.add_child(cell)
 	for frame in 3: await process_frame
-	check(cell.get_node("Sprite2D").hframes == 1 and cell.get_node("Sprite2D").texture.get_size() == Vector2(16, 16), "plasma pickup must use its dedicated native sprite instead of the old atlas")
-	await capture("xp_and_plasma")
+	await capture("xp")
 	for entry in controller.pool._entries:
 		entry.node.set_physics_process(false)
 		entry.node.global_position = Vector2(620 if entry.amount == 1 else 652, 286)

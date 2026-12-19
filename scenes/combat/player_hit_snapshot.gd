@@ -10,6 +10,7 @@ const SOURCE_MODIFIERS := {
 	Kind.MISSILE: [&"critical_hits", &"impact_explosions"],
 	Kind.DRONE: [&"piercing", &"critical_hits", &"impact_explosions", &"ricochet"],
 	Kind.SATELLITE: [&"critical_hits", &"impact_explosions"],
+	Kind.PLASMA: [&"energy_chains", &"impact_explosions"],
 }
 
 var _values: Dictionary
@@ -48,7 +49,7 @@ func kind() -> Kind:
 	return _values.kind
 
 func is_direct() -> bool:
-	return kind() in [Kind.GUN, Kind.SIDE_GUN, Kind.MISSILE, Kind.DRONE, Kind.SATELLITE]
+	return kind() in [Kind.GUN, Kind.SIDE_GUN, Kind.MISSILE, Kind.DRONE, Kind.SATELLITE, Kind.PLASMA]
 
 func is_critical() -> bool:
 	return _values.critical

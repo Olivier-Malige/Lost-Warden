@@ -16,7 +16,10 @@ func check(condition: bool, message: String) -> void:
 
 func run() -> void:
 	check(CONFIG.validation_errors().is_empty(), "authored progression configuration must validate")
-	var progression := RunProgression.new(CONFIG)
+	# The threshold contract is checked on a fixed base so authored XP tuning does not rewrite every expectation.
+	var contract := CONFIG.duplicate() as ProgressionConfig
+	contract.xp_base = 10
+	var progression := RunProgression.new(contract)
 	check(progression.snapshot() == {"level": 1, "xp": 0, "next_threshold": 10, "pending_count": 0}, "fresh runs must begin at level one without XP or choices")
 	check(progression.take_selection_level() == 0, "an empty selection queue must have no level")
 	check(progression.add_xp(0).is_empty() and progression.add_xp(-9).is_empty(), "nonpositive intake must not change progression")
@@ -38,8 +41,8 @@ func run() -> void:
 	progression.add_xp(100)
 	progression.reset()
 	check(progression.level == 1 and progression.xp == 0 and progression.pending_count() == 0, "reset must clear excess XP and queued selections")
-	var split := RunProgression.new(CONFIG)
-	var combined := RunProgression.new(CONFIG)
+	var split := RunProgression.new(contract)
+	var combined := RunProgression.new(contract)
 	var random := RandomNumberGenerator.new()
 	random.seed = 3102
 	var total := 0
@@ -52,7 +55,7 @@ func run() -> void:
 	while split.pending_count() > 0:
 		check(split.take_selection_level() == combined.take_selection_level(), "partitioning must preserve the same choice queue")
 	for level in range(1, 61):
-		check(CONFIG.threshold_for_level(level) == roundi(10 * pow(1.28, level - 1)), "thresholds must use the exact rounded contract formula")
+		check(contract.threshold_for_level(level) == roundi(10 * pow(1.28, level - 1)), "thresholds must use the exact rounded contract formula")
 	var invalid := CONFIG.duplicate() as ProgressionConfig
 	invalid.xp_growth = NAN
 	check(not invalid.validation_errors().is_empty(), "nonfinite XP growth must be rejected")

@@ -4,16 +4,19 @@
 
 [resource]
 script = ExtResource("1")
-xp_base = 10
+xp_base = 20
 xp_growth = 1.28
 offensive_slots = 3
 utility_slots = 3
 family_weight = 10
 reward_weight = 5
+defensive_ids = Array[StringName]([&"shield", &"reactive_armor", &"retaliation_pulse"])
+defensive_weight = 15
+repair_offer_min_chance = 0.25
 speed_base = 180.0
 speed_max = 240.0
 manual_delay_base = 0.2
 manual_delay_min = 0.12
-attraction_base = 64.0
-attraction_max = 120.0
+attraction_base = 52.0
+attraction_max = 196.0
 energy_max = 12

@@ -38,15 +38,6 @@ func _run() -> void:
 		sound.stop()
 		await process_frame
 		pickup.free()
-	var cell = load("res://scenes/ui/plasma_cell.tscn").instantiate()
-	root.add_child(cell)
-	cell.call("_on_area_entered", player)
-	var beam_sound: AudioStreamPlayer2D = cell.get_node("PickupSound")
-	_check(beam_sound.playing, "plasma collection must start the beam pickup sound")
-	_check(beam_sound.stream.resource_path == "res://assets/audio/sfx/pickups/powers_plasma_energy_up.wav", "beam recharge must use plasma_energy_up, never speed_up")
-	beam_sound.stop()
-	await process_frame
-	cell.free()
 	player.free()
 	await _check_queue()
 	print("pickup audio: ", "PASS" if _failures == 0 else "FAIL")
@@ -68,25 +59,19 @@ func _check_queue() -> void:
 	var pickups: Array[Node] = []
 	var sounds: Array[AudioStreamPlayer2D] = []
 	for i in range(3):
-		var is_plasma := i == 1
-		var path := "res://scenes/ui/plasma_cell.tscn" if is_plasma else "res://scenes/ui/power_up.tscn"
-		var pickup = load(path).instantiate()
+		var pickup = load("res://scenes/ui/power_up.tscn").instantiate()
 		stage.add_child(pickup)
 		pickup.set_physics_process(false)
-		var sound: AudioStreamPlayer2D
-		if is_plasma:
-			sound = pickup.get_node("PickupSound")
-		else:
-			pickup.set("_upgrade", load("res://data/upgrades/speed.tres"))
-			sound = pickup.get_node("sound_Speed_Up")
+		pickup.set("_upgrade", load("res://data/upgrades/speed.tres"))
+		var sound: AudioStreamPlayer2D = pickup.get_node("sound_Speed_Up")
 		sound.stream = clip
 		sound.finished.connect(func(): completion_order.append(i))
-		pickup.call("_on_area_entered" if is_plasma else "_on_powerUp_area_entered", player)
+		pickup.call("_on_powerUp_area_entered", player)
 		pickups.append(pickup)
 		sounds.append(sound)
 		_check(pickup.get("_collected"), "queued audio must not delay pickup collection")
 	_check(sounds[0].playing, "the first collected bonus must play immediately")
-	_check(not sounds[1].playing and not sounds[2].playing, "later bonuses must wait, including plasma")
+	_check(not sounds[1].playing and not sounds[2].playing, "later bonuses must wait")
 	var deadline := Time.get_ticks_msec() + 3000
 	while completion_order.size() < 3 and Time.get_ticks_msec() < deadline:
 		var playing := 0

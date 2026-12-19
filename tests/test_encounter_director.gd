@@ -77,7 +77,15 @@ func _test_curves() -> void:
 		_check(is_equal_approx(director.elite_chance(), chances[index]), "elite curve at %s seconds" % elite_times[index])
 	for seconds in [0.0, 300.0, 600.0, 1200.0, 1800.0]:
 		director.regular_elapsed = seconds
-		_check(is_equal_approx(director.health_multiplier(), 1.0 + minf(seconds / 1200.0, 1.0) * 0.20), "health scales slowly with combat time")
+		_check(is_equal_approx(director.health_multiplier(), 1.0 + clampf(director._enemy_health_curve.sample(seconds), 0.0, 1.0) * 0.20), "health follows the authored combat time curve up to +20%")
+	var late_elapsed := director.elapsed
+	director.elapsed = 0.0
+	_check(is_equal_approx(director.fire_delay_multiplier(), 1.35), "enemies fire a third slower at the start")
+	director.elapsed = 90.0
+	_check(director.fire_delay_multiplier() < 1.35 and director.fire_delay_multiplier() > 1.0, "early fire softening fades during the first three minutes")
+	director.elapsed = 180.0
+	_check(is_equal_approx(director.fire_delay_multiplier(), lerpf(1.0, 0.8, (director.danger() - 1.0) / 4.0)), "the normal fire cadence returns after three minutes")
+	director.elapsed = late_elapsed
 	var custom_curve := Curve.new()
 	custom_curve.max_domain = 1200.0
 	custom_curve.add_point(Vector2(0.0, 0.0))

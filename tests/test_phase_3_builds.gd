@@ -31,7 +31,7 @@ func run() -> void:
 		if upgrade.category == UpgradeDefinition.Category.OFFENSIVE: offensives.append(upgrade)
 		if upgrade.category == UpgradeDefinition.Category.UTILITY: utilities.append(upgrade)
 	check(CONFIG.offensive_slots == 3 and CONFIG.utility_slots == 3, "current slot contract remains three plus three")
-	check(offensives.size() == 9 and utilities.size() == 10, "full current catalog contains nine offensive and ten utility families")
+	check(offensives.size() == 9 and utilities.size() == 9, "full current catalog contains nine offensive and nine utility families")
 	var offensive_sets := triples(offensives)
 	var utility_sets := triples(utilities)
 	var samples := 0

@@ -4,7 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-health_multiplier = 3.0
+health_multiplier = 2.5
 speed_multiplier = 1.1
 fire_delay_multiplier = 0.7
 score_multiplier = 3
+xp_multiplier = 5
+xp_minimum = 15

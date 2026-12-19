@@ -45,6 +45,7 @@ Events (existing signals) ──► Telemetry autoload (core/telemetry.gd) ─�
    | `encounter_id` | `hunter_pincer` | `encounter_started` |
    | `level` | `9` | `progression_changed` |
    | `score` | `48210` | `score_changed` |
+   | `act` | `1` / `2` (2 after the first boss victory) | `boss_defeated` |
 
 3. Builds are sent twice: a readable string `build = "plasma_pierce:2, satellites:3, reactive_armor:1"` for reading, plus flat fields `build_offensive_count`, `build_utility_count` for filtering. No nested dictionaries.
 4. Numbers are rounded (seconds as integers, ratios to 2 decimals). No per-frame or per-kill events.
@@ -56,7 +57,7 @@ Events (existing signals) ──► Telemetry autoload (core/telemetry.gd) ─�
 
 | Event | When | Specific properties | Question it answers |
 |---|---|---|---|
-| `run_started` | `world_requested` (Solo / Co-op chosen) | none beyond context | How many runs per player and session? (PostHog counts per user) |
+| `run_started` | `world_requested` (Solo / Co-op chosen) | `controls_p1` (and `controls_p2` in co-op: `keyboard`, `gamepad1`…), `sound`, `music`, `fullscreen`, `reduced_effects` (Alpha 11) | How many runs per player and session? (PostHog counts per user) |
 | `encounter_started` | `encounter_started` | `encounter_number` | How far do players get? |
 | `upgrade_offered` | `upgrade_selection_requested` | `player_id`, `offers` (ids), `selection_level` | Which upgrades are shown most? |
 | `upgrade_picked` | `upgrade_choice_applied` | `player_id`, `picked`, `rejected`, `choice_time_s`, `build` after pick | Pick rate per upgrade; slow, hard choices |
@@ -66,8 +67,8 @@ Events (existing signals) ──► Telemetry autoload (core/telemetry.gd) ─�
 | `boss_started` | `boss_started` | `boss_id` | How many reach the boss? |
 | `boss_phase_changed` | phase changes in `boss_health_changed` | `boss_id`, `phase`, `boss_time_s` | Which phase blocks players? |
 | `boss_defeated` | `boss_defeated` | `boss_id`, `boss_time_s` | Boss length and win rate |
-| `run_heartbeat` | every 60 s of unpaused play | none beyond context | Abandons where `run_ended` never arrives (closed web tab) |
-| `run_ended` | game over, menu exit, restart, window close or Exit button | `reason` (`death`, `quit_to_menu`, `restart`, `app_closed`), `eliminations`, `max_combo`, `real_time_s` (wall clock, pauses included), `is_new_record` (deaths only); solo: `build` and counts, co-op: `build_player1`, `build_player2` | Survival distribution, abandon reasons, final builds |
+| `run_heartbeat` | every 60 s of unpaused play | `kills_per_min`, `xp_per_min`, `enemies_avg` (live enemies), `ttk_avg_s` (spawn-to-kill seconds) over the last minute, `in_boss` (Phase 7a); `fps_avg`, `fps_min` over the minute and co-op `players_alive` (Alpha 11) | Abandons where `run_ended` never arrives (closed web tab); pacing per minute of play |
+| `run_ended` | game over, menu exit, restart, window close or Exit button | `reason` (`death`, `quit_to_menu`, `restart`, `app_closed`), `eliminations`, `max_combo`, `real_time_s` (wall clock, pauses included), `is_new_record` (deaths only); solo: `build` and counts, co-op: `build_player1`, `build_player2`. Alpha 11: `act`, `act2_time_s`, `fps_avg`, `fps_min` (whole run), `repair_caches_spawned`, `repair_caches_opened`, `repair_hull_restored`, and per ship (`_p1`, `_p2`) `kills`, `hits`, `hull`, `beam_share` (share of run time firing the beam), `death_s`; co-op `solo_survival_s` (time between the two deaths) | Survival distribution, abandon reasons, final builds |
 | `$exception` | automatic (SDK) | stack | Crashes and script errors per platform |
 
 The SDK's automatic lifecycle events (application opened, backgrounded) cover sessions; no custom `session_started` event.

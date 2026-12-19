@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bs2fctmjeypyo" path="res://scenes/player/player.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://beqtme8cupieb" path="res://assets/sprites/player/nomad-red.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://b838lx6vkv5y1" path="res://assets/sprites/player/player1_particle.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://cjnub1l06vqmy" path="res://assets/ui/reactor_pixel.png" id="3_qek5x"]
 [ext_resource type="PackedScene" path="res://scenes/player/shield.tscn" id="4"]
 [ext_resource type="AudioStream" uid="uid://csueshfvpowmr" path="res://assets/audio/sfx/player/explode.wav" id="5"]
@@ -149,25 +148,6 @@ scale_amount_min = 0.25
 scale_amount_max = 0.375
 color_ramp = SubResource("Gradient_reactor_embers")
 
-[node name="BeamChargeParticles" type="CPUParticles2D" parent="Visuals" unique_id=1880830783]
-show_behind_parent = true
-z_as_relative = false
-material = SubResource("13")
-amount = 24
-texture = ExtResource("3")
-lifetime = 0.55
-speed_scale = 0.7
-randomness = 0.5
-local_coords = true
-draw_order = 1
-emission_shape = 2
-emission_sphere_radius = 19.0
-spread = 180.0
-gravity = Vector2(0, 0)
-radial_accel_min = -55.0
-radial_accel_max = -40.0
-color = Color(1, 1, 1, 0.9)
-
 [node name="Weapons" type="Node2D" parent="." unique_id=988691877]
 
 [node name="shootFrom" type="Marker2D" parent="Weapons" unique_id=324376516]
@@ -206,7 +186,6 @@ config = ExtResource("9")
 player_two_core_ramp = SubResource("Gradient_reactor_blue_core")
 player_two_ember_ramp = SubResource("Gradient_reactor_blue_embers")
 reactor_path = NodePath("../../Visuals/Reactor")
-charge_particles_path = NodePath("../../Visuals/BeamChargeParticles")
 
 [node name="shield" parent="." unique_id=879327603 instance=ExtResource("4")]
 position = Vector2(0, 0)
@@ -231,12 +210,6 @@ bus = &"Sounds"
 area_mask = 1
 
 [node name="sound_Beam_normal" type="AudioStreamPlayer2D" parent="Audio" unique_id=2124964877]
-stream = ExtResource("7")
-bus = &"Sounds"
-area_mask = 1
-
-[node name="sound_Beam_full" type="AudioStreamPlayer2D" parent="Audio" unique_id=683535004]
-position = Vector2(0.064255, 0)
 stream = ExtResource("7")
 bus = &"Sounds"
 area_mask = 1

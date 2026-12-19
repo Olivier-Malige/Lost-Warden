@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://ctp3qhk1vo1qm" path="res://data/waves/spawn_rule.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/dive_hunter.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/interceptor.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/drone.tscn" id="5"]
 
 [sub_resource type="Resource" id="Rule0"]
 script = ExtResource("2")
@@ -17,10 +18,18 @@ scene = ExtResource("4")
 formation = 3
 pattern = 7
 
+[sub_resource type="Resource" id="Rule2"]
+script = ExtResource("2")
+scene = ExtResource("5")
+weight = 2.0
+formation = 6
+pattern = 8
+spawn_gap = 0.12
+
 [resource]
 script = ExtResource("1")
 duration = 25.0
-rules = Array[ExtResource("2")]([SubResource("Rule0"), SubResource("Rule1")])
+rules = Array[ExtResource("2")]([SubResource("Rule0"), SubResource("Rule1"), SubResource("Rule2")])
 id = &"elite_hunters"
-threat_budget = 58.0
+threat_budget = 78.0
 family = 4

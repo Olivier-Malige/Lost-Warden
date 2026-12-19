@@ -1,7 +1,6 @@
 class_name PlayerEffects
 extends Node
 
-const BLUE_CHARGE_PALETTE := preload("res://scenes/player/beam/charge_blue_palette.gdshader")
 const SPEED_LENGTH_PER_RANK := 0.12
 const BOOST_LENGTH := 0.9
 const BOOST_DECAY := 2.5
@@ -11,11 +10,9 @@ const MAGNET_GOLD := Color("ffd35a")
 @export var player_two_core_ramp: Gradient
 @export var player_two_ember_ramp: Gradient
 @export_node_path("Node2D") var reactor_path: NodePath
-@export_node_path("CPUParticles2D") var charge_particles_path: NodePath
 
 var _reactor: Node2D
 var _reactor_particles: Array[CPUParticles2D] = []
-var _charge_particles: CPUParticles2D
 var _reactor_amount_ratio := 0.0
 var _reactor_speed_scale := 0.0
 var _reactor_length_scale := 1.0
@@ -23,7 +20,7 @@ var _reactor_brightness := 1.0
 var _configured := false
 var _boost := 0.0
 
-func setup(charge_texture: Texture2D, use_player_two_palette: bool) -> void:
+func setup(use_player_two_palette: bool) -> void:
 	if config == null or not config.is_valid():
 		push_error("PlayerEffects requires a valid PlayerEffectsConfig.")
 		return
@@ -33,19 +30,12 @@ func setup(charge_texture: Texture2D, use_player_two_palette: bool) -> void:
 		for child in _reactor.get_children():
 			if child is CPUParticles2D:
 				_reactor_particles.append(child)
-	_charge_particles = get_node_or_null(charge_particles_path) as CPUParticles2D
-	if _reactor_particles.is_empty() or _charge_particles == null:
-		push_error("PlayerEffects particle paths must reference CPUParticles2D nodes.")
+	if _reactor_particles.is_empty():
+		push_error("PlayerEffects reactor path must hold CPUParticles2D nodes.")
 		return
 	if use_player_two_palette:
 		_apply_player_two_reactor_palette()
 	_configured = true
-	_charge_particles.texture = charge_texture
-	if use_player_two_palette:
-		var charge_canvas_material := ShaderMaterial.new()
-		charge_canvas_material.shader = BLUE_CHARGE_PALETTE
-		_charge_particles.material = charge_canvas_material
-	_charge_particles.scale = Vector2.ONE
 	_reactor_amount_ratio = config.idle_amount_ratio
 	_reactor_speed_scale = config.idle_speed_scale
 	_reactor_length_scale = config.idle_length_scale
@@ -112,35 +102,13 @@ func sync_reactor_copy(reactor: Node2D) -> void:
 			_set_density(particles, _reactor_amount_ratio)
 			particles.speed_scale = _reactor_speed_scale
 
-func update_plasma_reserve(charge_ratio: float) -> void:
-	if not _configured:
-		return
-	var intensity := clampf(charge_ratio, 0.0, 1.0)
-	if is_zero_approx(intensity):
-		hide_charge()
-		return
-	_charge_particles.visible = true
-	_charge_particles.emitting = true
-	_set_density(_charge_particles, lerpf(config.minimum_amount_ratio, config.maximum_amount_ratio, intensity))
-	_charge_particles.speed_scale = lerpf(config.minimum_speed_scale, config.maximum_speed_scale, intensity)
-	_charge_particles.emission_sphere_radius = lerpf(config.minimum_emission_radius, config.maximum_emission_radius, intensity)
-	var particle_scale := lerpf(config.minimum_particle_scale, config.maximum_particle_scale, intensity)
-	_charge_particles.scale_amount_min = particle_scale
-	_charge_particles.scale_amount_max = particle_scale
-
 # CPUParticles2D has no amount_ratio and restarts when amount changes, so density is approximated by fading the emitter.
 static func _set_density(particles: CPUParticles2D, ratio: float) -> void:
 	particles.self_modulate.a = ratio
 
-func hide_charge() -> void:
-	if _charge_particles:
-		_charge_particles.emitting = false
-		_charge_particles.visible = false
-
 func stop() -> void:
 	for particles in _reactor_particles:
 		particles.emitting = false
-	hide_charge()
 
 # One-shot cues for upgrades whose effect is otherwise invisible.
 func upgrade_applied(effect: UpgradeDefinition.Effect, player: Node2D, attraction_radius: float) -> void:

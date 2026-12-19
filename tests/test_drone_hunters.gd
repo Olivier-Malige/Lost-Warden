@@ -70,7 +70,7 @@ func _test_heading(hunter: Variant) -> void:
 		hunter.speedY = velocity.y
 		hunter._update_ship_banking(0.1)
 		_check(Vector2.DOWN.rotated(sprite.rotation).is_equal_approx(velocity.normalized()), "the hunter nose follows its actual velocity in both turn directions")
-		_check(hunter.rotation == 0.0 and collider.global_transform == collision_transform, "visual turning preserves the collision footprint and movement axes")
+		_check(hunter.rotation == 0.0 and collider.global_position == collision_transform.origin and is_equal_approx(collider.rotation, sprite.rotation), "the hull collider turns with the visible hull while the movement axes stay fixed")
 		for index in 2:
 			var reactor := hunter.get_node("droneReactorParticles" + ("2" if index == 1 else "")) as CPUParticles2D
 			var offset := Vector2(4 if index == 1 else -4, -10)
@@ -107,7 +107,7 @@ func _test_catalog() -> void:
 		_check(originals.size() == 1 and is_equal_approx(originals[0].weight + hunter.weight, 1.0), "hunters split an existing drone group's selection weight")
 		_check(hunter.movement_profile_override.mode == MovementProfile.Mode.CHASE and hunter.movement_profile_override.chase_commit_distance == 64.0, "authored hunters use the shared early-commit pursuit profile")
 		_check(spawner._rule_definition(hunter) == load("res://data/enemies/drone.tres"), "hunter scenes resolve the original drone family and threat costs")
-	_check(mixed == 6 and catalog.waves.size() == 18, "six existing encounters mix hunters with formation drones without adding encounters")
+	_check(mixed == 6, "six encounters mix hunters with formation drones")
 	spawner.free()
 
 func _test_approach_and_art() -> void:

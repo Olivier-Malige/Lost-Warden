@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://dpr5rymyr25n2" path="res://data/waves/wave_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://ctp3qhk1vo1qm" path="res://data/waves/spawn_rule.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/drone.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/tie.tscn" id="4"]
+
+[sub_resource type="Resource" id="Rule0"]
+script = ExtResource("2")
+scene = ExtResource("3")
+interval = 1.6
+weight = 2.0
+formation = 9
+pattern = 9
+spawn_gap = 0.05
+
+[sub_resource type="Resource" id="Rule1"]
+script = ExtResource("2")
+entry = 5
+scene = ExtResource("4")
+interval = 4.0
+formation = 4
+pattern = 1
+spawn_gap = 0.3
+
+[resource]
+script = ExtResource("1")
+duration = 24.0
+rules = Array[ExtResource("2")]([SubResource("Rule0"), SubResource("Rule1")])
+id = &"swarm_wall"
+threat_budget = 60.0
+family = 5

@@ -31,7 +31,6 @@ func enemy(id: StringName, at: Vector2, health := 20.0) -> Variant:
 	target.definition = target.definition.duplicate()
 	target.definition.max_health = health
 	target.definition.xp_drop_chance = 100
-	target.definition.plasma_drop_chance = 0
 	var context := EnemySpawnContext.new()
 	context.combat_id = id
 	target.configure_spawn(context)
@@ -218,7 +217,7 @@ func check_plasma_and_reflection() -> void:
 	beam.set_physics_process(false)
 	await settle()
 	beam._damage_overlaps()
-	check(is_equal_approx(target.life, 95.5) and target.last_player_hit_owner == &"player1" and not accepted.back().first and accepted.back().hit.authored_base() == 3.0, "plasma preserves its authored/overdrive damage without gun modifiers or procs")
+	check(is_equal_approx(target.life, 95.5) and target.last_player_hit_owner == &"player1" and accepted.back().first and accepted.back().hit.authored_base() == 3.0, "plasma preserves its authored/overdrive damage; its first contact may start chains and explosions")
 	beam.deactivate()
 	beam.free()
 	var reflected = ProjectilePool.spawn(load("res://scenes/combat/mother_ship_shot.tscn"), p2.shield.global_position, stage)

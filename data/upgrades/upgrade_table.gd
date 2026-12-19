@@ -37,7 +37,9 @@ func foundation_errors(config: ProgressionConfig) -> PackedStringArray:
 		if upgrade.category == UpgradeDefinition.Category.FALLBACK:
 			fallback_count += 1
 		elif config != null:
-			var expected := config.family_weight if upgrade.is_family() else config.reward_weight
+			var expected := config.reward_weight
+			if upgrade.is_family():
+				expected = config.defensive_weight if upgrade.id in config.defensive_ids else config.family_weight
 			if upgrade.weight != expected:
 				errors.append("Foundation offer weight differs from configuration: %s" % upgrade.id)
 	if fallback_count != 1:
@@ -58,6 +60,7 @@ func generate_offers(build: Dictionary, vitals: Dictionary, rng: RandomNumberGen
 	var utility: Array[UpgradeDefinition] = []
 	var ranks: Dictionary = build.get("ranks", {})
 	var fallback_score := 0
+	var repair: UpgradeDefinition = null
 	for upgrade in upgrades:
 		if upgrade.category == UpgradeDefinition.Category.FALLBACK:
 			fallback_score = int(upgrade.rank_value(1))
@@ -65,6 +68,8 @@ func generate_offers(build: Dictionary, vitals: Dictionary, rng: RandomNumberGen
 		if not upgrade.is_eligible(build, vitals, config):
 			continue
 		candidates.append(upgrade)
+		if upgrade.category == UpgradeDefinition.Category.REWARD:
+			repair = upgrade
 		if upgrade.is_family():
 			if int(ranks.get(upgrade.id, 0)) > 0:
 				acquired.append(upgrade)
@@ -77,6 +82,8 @@ func generate_offers(build: Dictionary, vitals: Dictionary, rng: RandomNumberGen
 	if candidates.is_empty():
 		return {"offers": offers, "fallback_score": fallback_score}
 	var selected: Array[UpgradeDefinition] = []
+	if repair != null and rng.randf() < _repair_chance(vitals, config):
+		selected.append(repair)
 	if not offensive.is_empty() and not utility.is_empty():
 		_reserve_offer(offensive, selected, rng)
 		_reserve_offer(utility, selected, rng)
@@ -98,6 +105,10 @@ func generate_player_offers(participants: Dictionary, rng: RandomNumberGenerator
 			var participant: Dictionary = snapshots[player_id]
 			result[player_id] = generate_offers(participant["build"], participant["vitals"], rng, config, first_selection)
 	return result
+
+func _repair_chance(vitals: Dictionary, config: ProgressionConfig) -> float:
+	var missing := config.energy_max - int(vitals.get("energy", config.energy_max))
+	return clampf(missing / (config.energy_max * 0.5), config.repair_offer_min_chance, 1.0)
 
 func _reserve_offer(group: Array[UpgradeDefinition], selected: Array[UpgradeDefinition], rng: RandomNumberGenerator, only_if_missing := true) -> void:
 	if selected.size() >= 3:

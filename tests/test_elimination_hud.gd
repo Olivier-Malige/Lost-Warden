@@ -20,7 +20,6 @@ func actor(kind: String, id: StringName, at: Vector2) -> Variant:
 	target.definition = target.definition.duplicate()
 	target.definition.max_health = 20.0
 	target.definition.xp_drop_chance = 0
-	target.definition.plasma_drop_chance = 0
 	target.definition.drops_on_destroy = false
 	var context := EnemySpawnContext.new()
 	context.combat_id = id
@@ -52,14 +51,14 @@ func run() -> void:
 	check(not first.receive_player_hit(30.0, &"player2") and globals.eliminations == 1, "duplicate contacts on a dead target cannot count again")
 	var second = actor("drone", &"counted_p2", Vector2(440, 150))
 	check(second.receive_player_hit(30.0, &"player2") and globals.eliminations == 2 and counter.text == "ELIMINATIONS\n2", "P2 kills contribute to the same co-op counter")
-	var asteroid = actor("asteroid", &"uncounted_asteroid", Vector2(270, 100))
-	check(asteroid.receive_player_hit(30.0, &"player1") and globals.eliminations == 2, "destroyed asteroids are not enemy eliminations")
+	var asteroid = actor("asteroid", &"counted_asteroid", Vector2(270, 100))
+	check(asteroid.receive_player_hit(30.0, &"player1") and globals.eliminations == 3, "player-destroyed asteroids count as eliminations")
 	var uncredited = actor("drone", &"uncounted_cleanup", Vector2(360, 100))
 	uncredited._hit_something(30.0, false)
-	check(globals.eliminations == 2, "uncredited collision or cleanup deaths cannot count as player eliminations")
+	check(globals.eliminations == 3, "uncredited collision or cleanup deaths cannot count as player eliminations")
 	var score_before: int = globals.score
 	globals.add_score(500)
-	check(globals.score == score_before + 500 and globals.eliminations == 2 and counter.text == "ELIMINATIONS\n2", "salvage changes internal score without changing the elimination HUD")
+	check(globals.score == score_before + 500 and globals.eliminations == 3 and counter.text == "ELIMINATIONS\n3", "salvage changes internal score without changing the elimination HUD")
 	events.score_popup_requested.emit(100, 12, 2.0, Vector2(320, 150))
 	await process_frame
 	await process_frame
@@ -82,10 +81,10 @@ func run() -> void:
 	boss._cannon_flash_tweens[0].custom_step(0.06)
 	check(boss.get_node("Sprite2D").get_instance_shader_parameter(&"port_hit_flash") == 1.0, "critical feedback must hold the struck cannon flash longer than a normal hit")
 	boss.get_node("PortCannon").receive_player_hit(1000.0, &"player1")
-	check(globals.eliminations == 2, "optional boss parts do not count as separate enemy eliminations")
+	check(globals.eliminations == 3, "optional boss parts do not count as separate enemy eliminations")
 	boss.receive_player_hit(10000.0, &"player1")
-	check(globals.eliminations == 3 and counter.text == "ELIMINATIONS\n3", "the defeated boss counts once through its authoritative kill path")
-	check(not boss.receive_player_hit(10000.0, &"player2") and globals.eliminations == 3, "a repeated boss kill cannot increment the counter")
+	check(globals.eliminations == 4 and counter.text == "ELIMINATIONS\n4", "the defeated boss counts once through its authoritative kill path")
+	check(not boss.receive_player_hit(10000.0, &"player2") and globals.eliminations == 4, "a repeated boss kill cannot increment the counter")
 	boss.free()
 	var target = actor("drone", &"critical_flash", Vector2(300, 190))
 	var ordinary = actor("drone", &"ordinary_flash", Vector2(400, 190))

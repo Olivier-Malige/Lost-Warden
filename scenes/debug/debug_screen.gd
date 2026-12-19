@@ -84,7 +84,8 @@ func _on_snapshot_updated(snapshot: Dictionary) -> void:
 	_snapshot = snapshot.duplicate(true)
 	var d: Dictionary = snapshot.director
 	if d.has("elapsed"):
-		$Compact/Margin/Stats.text = "%d FPS D %.2f\nFOES %d/%d +%d\nTHREAT %.0f\nENC %d / %.0fs\nF10 FULL / F11" % [snapshot.performance.fps, d.danger, d.bodies, d.cap, d.reserved, d.budget_left, d.encounter_number, d.encounter_left]
+		var p: Dictionary = snapshot.pacing
+		$Compact/Margin/Stats.text = "%d FPS D %.2f\nFOES %d/%d +%d\nTHREAT %.0f\nENC %d / %.0fs\nKPM %d XPM %d\nAVG %.1f TTK %.1fs\nF10 FULL / F11" % [snapshot.performance.fps, d.danger, d.bodies, d.cap, d.reserved, d.budget_left, d.encounter_number, d.encounter_left, p.kills_per_min, p.xp_per_min, p.enemies_avg, p.ttk_avg_s]
 	if not $Panel.visible:
 		return
 	_status.text = "PAUSED / 4 Hz" if snapshot.paused else "LIVE / 4 Hz"
@@ -124,6 +125,10 @@ func _run_text(data: Dictionary) -> String:
 		"Recorded body spawns: %d   Rolling minute: %d" % [data.spawn_total, data.spawns_last_minute],
 		"Player kills: %d   Escaped: %d   Other removals: %d" % [data.enemy_removed.killed, data.enemy_removed.escaped, data.enemy_removed.other],
 		"Recent encounters: " + ", ".join(d.recent),
+		"", "[color=#d6d653]PACING / LAST MINUTE[/color]",
+		"Kills: %d / min   XP: %d / min   Run average: %d kills / min (%d)" % [data.pacing.kills_per_min, data.pacing.xp_per_min, data.pacing.run_kills_per_min, data.pacing.kills_total],
+		"Live enemies: %d now / %.1f average   Spawn to kill: %.1fs" % [data.pacing.enemies_now, data.pacing.enemies_avg, data.pacing.ttk_avg_s],
+		"Spawn to kill by family: " + ", ".join(data.pacing.family_ttk_s.keys().map(func(id): return "%s %.1fs" % [id, data.pacing.family_ttk_s[id]])),
 		"", "[color=#d6d653]DIFFICULTY MODEL[/color]",
 		"Health x%.3f   Movement x%.3f   Fire delay x%.3f" % [d.health_scale, d.speed_scale, d.fire_scale],
 		"Elite chance: %.1f%%   Elites: %d + %d reserved / %d" % [d.elite_chance * 100.0, d.elites, d.reserved_elites, d.elite_cap],
@@ -175,7 +180,7 @@ func _players_text(data: Dictionary) -> String:
 		lines.append("Speed %.1f   Weapon movement x%.2f   Hit malus %d" % [player.move_speed, player.weapon_speed_multiplier, player.hit_slowdown])
 		lines.append("Primary damage %.2f   Interval %.3fs   Ready %s" % [player.primary_damage, player.fire_delay, player.can_fire])
 		lines.append("Side shots %s   Side damage %.2f   Hit protection %s" % [player.side_shot, player.side_damage, player.touched])
-		lines.append("Plasma %.1f/%.1f   Beam %s   Overdrive %.2fs" % [player.plasma, player.plasma_max, player.beam_active, player.overdrive_left])
+		lines.append("Beam damage %.2f   Active %s" % [player.beam_damage, player.beam_active])
 		var blades: Dictionary = player.get("guard_blades", {})
 		if not blades.is_empty():
 			lines.append("Guard blades %d   Next %.2fs   Sweep %.2fs   Active %s" % [blades.rank, blades.cooldown_left, blades.age, blades.active])

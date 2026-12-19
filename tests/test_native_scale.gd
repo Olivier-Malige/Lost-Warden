@@ -102,7 +102,7 @@ func _run() -> void:
 	world.free()
 	_check(stats.bound_min == Vector2(112.5, 12) and stats.bound_max == Vector2(527.5, 392), "player must remain inside the new playfield")
 	_check(is_equal_approx(stats.speed / 400.0, 360.0 / 800.0), "relative travel speed must be preserved")
-	_check(stats.beam_width == 8.0 and stats.beam_overdrive_width == 16.0, "beam texels must match sprite pixels")
+	_check(stats.beam_width == 8.0, "beam texels must match sprite pixels")
 	for file in DirAccess.get_files_at("res://data/enemies/movement"):
 		if not file.ends_with(".tres"):
 			continue

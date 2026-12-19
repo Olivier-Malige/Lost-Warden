@@ -3,6 +3,11 @@ extends RefCounted
 
 enum State { REGULAR, BOSS, RECOVERY, BOSS_APPROACH }
 
+const EARLY_FIRE_DELAY := 1.35
+const EARLY_FIRE_SECONDS := 180.0
+# Act 2 escalates one tier every two minutes: budget, formation pace and health all climb with it.
+const SURVIVAL_TIER_SECONDS := 120.0
+
 var random: RunRandom
 var elapsed := 0.0
 var regular_elapsed := 0.0
@@ -179,18 +184,20 @@ func health_multiplier(maximum := 1.20) -> float:
 func speed_multiplier() -> float:
 	return lerpf(1.0, 1.2, _scaling_progress())
 
+# Enemies fire a third slower at the start and reach the normal cadence after three minutes,
+# since most early deaths came from tie and interceptor shots before players had a build.
 func fire_delay_multiplier() -> float:
-	return lerpf(1.0, 0.8, _scaling_progress())
+	return lerpf(1.0, 0.8, _scaling_progress()) * lerpf(EARLY_FIRE_DELAY, 1.0, clampf(elapsed / EARLY_FIRE_SECONDS, 0.0, 1.0))
 
 func encounter_budget() -> float:
 	if not encounter:
 		return 0.0
 	if encounter.family == WaveDefinition.Family.OPENING:
 		return encounter.threat_budget * danger()
-	return encounter.threat_budget * (1.0 + 0.15 * survival_tier())
+	return encounter.threat_budget * (1.0 + 0.2 * survival_tier())
 
 func survival_tier() -> int:
-	return floori(survival_combat_time / 180.0)
+	return floori(survival_combat_time / SURVIVAL_TIER_SECONDS)
 
 func formation_interval_scale() -> float:
 	return maxf(0.6, 1.0 - 0.08 * survival_tier())

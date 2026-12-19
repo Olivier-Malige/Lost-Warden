@@ -6,6 +6,8 @@ extends Resource
 @export_range(0.1, 5.0, 0.05) var speed_multiplier := 1.1
 @export_range(0.05, 2.0, 0.05) var fire_delay_multiplier := 0.7
 @export_range(1, 20, 1) var score_multiplier := 3
+@export_range(1, 20, 1) var xp_multiplier := 5
+@export_range(0, 100, 1) var xp_minimum := 15
 
 @export_group("Presentation")
 @export var outline_color := Color("b979c8")

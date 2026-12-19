@@ -4,7 +4,7 @@ class BeamTarget:
 	extends Area2D
 	var hits := 0
 	var state := 0
-	func _hit_something(_damage: int) -> void:
+	func _hit_something(_damage: int, _source := &"") -> void:
 		hits += 1
 
 var _checks := 0
@@ -65,7 +65,7 @@ func _test_parts(coop: bool) -> void:
 	var port = boss.get_node("PortCannon")
 	var starboard = boss.get_node("StarboardCannon")
 	var armor = boss.get_node("Armor")
-	var expected := 144.0 if coop else 90.0
+	var expected := 96.0 if coop else 60.0
 	_check(port.life == expected and starboard.life == expected, "cannons have independent resource-configured solo/co-op health")
 	port._hit_something(10.0)
 	_check(port.life == expected, "cannons cannot be damaged during boss entry")

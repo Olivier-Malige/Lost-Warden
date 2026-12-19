@@ -41,7 +41,6 @@ const REACTOR_LIGHT_ENERGY := 0.9
 @onready var explosion_audio: AudioStreamPlayer2D = $Audio/sound_Explode
 @onready var shooting_audio: AudioStreamPlayer2D = $Audio/sound_Shooting
 @onready var normal_beam_audio: AudioStreamPlayer2D = $Audio/sound_Beam_normal
-@onready var full_beam_audio: AudioStreamPlayer2D = $Audio/sound_Beam_full
 
 enum State { ACTIVE, HIT, DYING, DEAD }
 
@@ -57,22 +56,17 @@ var malusSpeed := 0.0
 var controller := ""
 var id_Player := ""
 var shooting := false
-var beam_charge := 0.0
 var beam_active := false
 var state := State.ACTIVE
 var _recoil_tween: Tween
 var _ship_rest_position := Vector2.ZERO
 var _motion := Vector2.ZERO
-var _beam_overdrive_left := 0.0
 var _movement_animation := StringName()
-var _overdrive_ready := false
-var _reserve_pulse_tween: Tween
 var _hit_flash_tween: Tween
 var _reactor_light: PixelLight
 
 func _ready() -> void:
 	energy = mini(STATS.starting_energy, STATS.energy_max)
-	beam_charge = clampf(STATS.beam_charge_start, 0.0, STATS.beam_charge_max)
 	_setup_components()
 	_setup_player()
 	defenses.setup(self)
@@ -91,8 +85,7 @@ func _setup_player() -> void:
 	ship_sprite.texture = PLAYER_TWO_TEXTURE if set_Player_2 else PLAYER_ONE_TEXTURE
 	_movement_animation = IDLE_ANIMATION
 	animation_player.play(_movement_animation)
-	var charge_texture := load("res://assets/sprites/player/" + id_Player + "_particle.png") as Texture2D
-	effects.setup(charge_texture, set_Player_2)
+	effects.setup(set_Player_2)
 	_ship_rest_position = ship_sprite.position
 	ship_sprite.material = HIT_FLASH_MATERIAL
 	PixelLight.light_up(ship_sprite)
@@ -104,10 +97,8 @@ func _setup_player() -> void:
 	shooting_delay_timer.set_wait_time(loadout.fire_delay)
 	add_to_group("player")
 	_configure_collision()
-	Events.plasma_collected.connect(add_beam_charge)
 	Events.upgrade_choice_applied.connect(_on_upgrade_choice_applied)
 	_emit_upgrade_state()
-	update_beam_charge()
 
 func _configure_collision() -> void:
 	collision_layer = Layers.PLAYER
@@ -126,9 +117,8 @@ func get_debug_snapshot() -> Dictionary:
 		"fire_delay": loadout.fire_delay, "can_fire": canShooting,
 		"primary_damage": WEAPON_PRIMARY.damage * loadout.direct_damage_multiplier,
 		"side_shot": loadout.side_shot, "side_damage": loadout.side_base_damage * loadout.direct_damage_multiplier,
-		"plasma": beam_charge, "plasma_max": loadout.beam_capacity,
-		"plasma_pickup_multiplier": loadout.plasma_pickup_multiplier,
-		"beam_active": beam_active, "overdrive_left": _beam_overdrive_left,
+		"beam_damage": (STATS.beam_damage + loadout.damage_bonus) * loadout.beam_damage_multiplier,
+		"beam_active": beam_active,
 		"ranks": upgrade_ranks,
 	}
 
@@ -162,7 +152,9 @@ func _update_movement(delta: float) -> Vector2:
 
 func _current_move_speed() -> float:
 	var speed_multiplier := 1.0
-	if beam_active or shooting:
+	if beam_active:
+		speed_multiplier = STATS.beam_speed_multiplier
+	elif shooting:
 		speed_multiplier = STATS.weapon_speed_multiplier
 	return maxf(loadout.move_speed() * speed_multiplier - malusSpeed, 0.0)
 
@@ -193,56 +185,39 @@ func _update_weapons(delta: float) -> void:
 	weapons.update_autonomous(delta)
 	var fire_action := controller + "_fire"
 	var beam_action := controller + "_beam"
-	_update_beam(delta, Input.is_action_pressed(beam_action))
+	_update_beam(Input.is_action_pressed(beam_action))
 	shooting = Input.is_action_pressed(fire_action) and not beam_active
 	if shooting and canShooting:
 		weapons.fire_primary()
 
-func _update_beam(delta: float, beam_held: bool) -> void:
+func _update_beam(beam_held: bool) -> void:
 	if not beam_held:
 		_stop_beam()
 		return
 	if not beam_active:
-		if beam_charge < STATS.beam_activation_min:
-			return
 		_start_beam()
-	beam_charge = maxf(beam_charge - STATS.beam_drain_per_second * delta, 0.0)
 	continuous_beam.set_damage((STATS.beam_damage + loadout.damage_bonus) * loadout.beam_damage_multiplier)
 	continuous_beam.extra_targets = loadout.beam_extra_targets
-	if _beam_overdrive_left > 0.0:
-		_beam_overdrive_left = maxf(_beam_overdrive_left - delta, 0.0)
-		if _beam_overdrive_left <= 0.0:
-			continuous_beam.set_overdrive(false)
-	update_beam_charge()
-	if beam_charge <= 0.0:
-		_stop_beam()
+	continuous_beam.modifiers = loadout.acquired_ranks
 
 func _start_beam() -> void:
-	var overdrive := is_equal_approx(beam_charge, loadout.beam_capacity)
 	beam_active = true
-	_beam_overdrive_left = STATS.beam_overdrive_duration if overdrive else 0.0
+	Events.beam_toggled.emit(StringName(id_Player), true)
 	continuous_beam.damage_interval = STATS.beam_damage_interval
 	continuous_beam.beam_width = STATS.beam_width * loadout.beam_width_multiplier
-	continuous_beam.overdrive_width = STATS.beam_overdrive_width * loadout.beam_width_multiplier
 	continuous_beam.collision_width_multiplier = STATS.beam_collision_width_multiplier
-	continuous_beam.overdrive_damage_multiplier = STATS.beam_overdrive_damage_multiplier
 	continuous_beam.extra_targets = loadout.beam_extra_targets
-	continuous_beam.activate(id_Player, (STATS.beam_damage + loadout.damage_bonus) * loadout.beam_damage_multiplier, overdrive)
-	(full_beam_audio if overdrive else normal_beam_audio).play()
-	var kick := 4.0 if overdrive else 2.0
-	play_shot_recoil(kick, 0.1)
-	Events.screen_shake_requested.emit(kick, 0.1)
-	if overdrive:
-		var flash := team_color()
-		flash.a = 0.16
-		Events.screen_flash_requested.emit(flash, 0.12)
-		PixelBurst.spawn(get_parent(), primary_origin.global_position, PackedColorArray([PixelBurst.IVORY, team_color()]), 16, 110.0, 0.3)
+	continuous_beam.modifiers = loadout.acquired_ranks
+	continuous_beam.activate(id_Player, (STATS.beam_damage + loadout.damage_bonus) * loadout.beam_damage_multiplier, false)
+	normal_beam_audio.play()
+	play_shot_recoil(2.0, 0.1)
+	Events.screen_shake_requested.emit(2.0, 0.1)
 
 func _stop_beam() -> void:
 	if not beam_active:
 		return
 	beam_active = false
-	_beam_overdrive_left = 0.0
+	Events.beam_toggled.emit(StringName(id_Player), false)
 	continuous_beam.deactivate()
 
 func reset_weapon_input() -> void:
@@ -289,33 +264,6 @@ func play_hit_flash() -> void:
 func _set_hit_flash(amount: float) -> void:
 	ship_sprite.set_instance_shader_parameter(&"hit_flash", amount)
 
-func _play_reserve_ready_pulse() -> void:
-	if _reserve_pulse_tween:
-		_reserve_pulse_tween.kill()
-	ship_sprite.self_modulate = Color(1.9, 1.9, 1.9)
-	_reserve_pulse_tween = create_tween()
-	_reserve_pulse_tween.tween_property(ship_sprite, "self_modulate", Color.WHITE, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	PixelBurst.spawn(get_parent(), global_position, PackedColorArray([PixelBurst.IVORY, Color("72e0d1"), team_color()]), 14, 70.0, 0.35)
-
-func add_beam_charge(amount: float) -> void:
-	if state == State.DYING or state == State.DEAD or not is_finite(amount) or amount <= 0.0:
-		return
-	beam_charge = clampf(beam_charge + amount * loadout.plasma_pickup_multiplier, 0.0, loadout.beam_capacity)
-	var recharge_rank := loadout.rank_for(UpgradeDefinition.Effect.BEAM_RECHARGE)
-	if recharge_rank > 0:
-		# BEAM_RECHARGE ranks make each plasma pickup ring out wider around the ship.
-		ShockRing.pulse(self, global_position, Color("72e0d1"), 12.0 + 4.0 * recharge_rank, 0.35)
-	update_beam_charge()
-
-func update_beam_charge() -> void:
-	effects.update_plasma_reserve(beam_charge / loadout.beam_capacity)
-	var reserve_full := is_equal_approx(beam_charge, loadout.beam_capacity)
-	if reserve_full and not _overdrive_ready and is_node_ready():
-		_play_reserve_ready_pulse()
-	_overdrive_ready = reserve_full
-	Events.beam_charge_changed.emit(id_Player, beam_charge, loadout.beam_capacity, reserve_full)
-
-
 func play_shot_recoil(amount := 1.0, duration := 0.07) -> void:
 	if _recoil_tween:
 		_recoil_tween.kill()
@@ -361,7 +309,6 @@ func apply_upgrade(upgrade: UpgradeDefinition) -> UpgradeResult:
 			energy = applied.reward.value
 			update_energy()
 	setShootingDelay()
-	update_beam_charge()
 	weapons.sync_support()
 	defenses.sync_loadout()
 	if result.applied:
@@ -408,19 +355,14 @@ func increase_Shield() -> void:
 func debug_increase_fire_rate() -> void:
 	apply_upgrade(UPGRADE_FIRE_RATE)
 
-func debug_add_plasma() -> void:
-	add_beam_charge(25.0)
-
 func debug_max_stats() -> void:
 	for upgrade in [UPGRADE_SPEED, UPGRADE_DAMAGE, UPGRADE_SIDE, UPGRADE_FIRE_RATE]:
 		for rank in upgrade.max_rank:
 			if not loadout.apply_foundation(upgrade.id).applied: break
 	energy = STATS.energy_max
-	beam_charge = loadout.beam_capacity
 	defenses.sync_loadout()
 	setShootingDelay()
 	update_energy()
-	update_beam_charge()
 	_emit_upgrade_state()
 	Events.upgrade_feedback_requested.emit(id_Player, "DEBUG MAX", false)
 

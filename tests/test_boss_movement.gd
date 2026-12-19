@@ -40,7 +40,7 @@ func _trace(seed_value: int, noise: bool) -> Array[Vector2]:
 
 func _run() -> void:
 	var data = load("res://data/bosses/dread_ark.tres")
-	_check(data.is_valid() and data.phase_thresholds == PackedFloat32Array([0.5]) and data.health == 650.0 and data.cannon_health == 90.0, "the boss has two phases at half health with unchanged durability")
+	_check(data.is_valid() and data.phase_thresholds == PackedFloat32Array([0.5]) and data.health == 360.0 and data.cannon_health == 60.0, "the boss has two phases at half health with unchanged durability")
 	var boss = _boss(0)
 	boss._move_between_positions(1.0 / 60.0)
 	_check(boss._reposition_velocity.length() > 0.0 and boss._reposition_velocity.length() < 4.0, "repositioning accelerates from rest instead of jumping straight to cruise speed")

@@ -10,6 +10,7 @@ const _ImpactExplosion := preload("res://scenes/combat/impact_explosion.tscn")
 const _ExplosionDefinition: UpgradeDefinition = preload("res://data/upgrades/impact_explosions.tres")
 const _Feedback := preload("res://scenes/effects/combat_feedback.gd")
 const _Ricochet := preload("res://scenes/combat/ricochet_shard.tscn")
+const _PlayerStats: PlayerStats = preload("res://data/player/player_stats.tres")
 const _RicochetDefinition: UpgradeDefinition = preload("res://data/upgrades/ricochet.tres")
 
 var _ricochet_cooldowns: Dictionary[StringName, float] = {}
@@ -136,6 +137,12 @@ func resolve_hit(hit: PlayerHitSnapshot, target: Area2D, feedback := true, impac
 			target.play_critical_feedback()
 	return true
 
+# A beam tick is a sliver of damage; its procs carry the beam damage dealt over the whole cooldown instead.
+func _proc_damage(hit: PlayerHitSnapshot, cooldown: float) -> float:
+	if hit.kind() == PlayerHitSnapshot.Kind.PLASMA:
+		return hit.pre_critical_damage() * maxf(1.0, cooldown / _PlayerStats.beam_damage_interval)
+	return hit.pre_critical_damage()
+
 # Copy the impact and retain its root before the source projectile can be recycled.
 func _queue_chain(hit: PlayerHitSnapshot, target: Area2D, at: Vector2, local_impact: Vector2) -> void:
 	if not PlayerHitSnapshot.allows_modifier(hit.kind(), &"energy_chains"):
@@ -145,7 +152,7 @@ func _queue_chain(hit: PlayerHitSnapshot, target: Area2D, at: Vector2, local_imp
 		return
 	_chain_cooldowns[hit.owner_id()] = _ChainDefinition.proc_cooldown
 	_request_sequence += 1
-	_chain_requests[_request_sequence] = {"hit": hit.secondary_hit(hit.pre_critical_damage() * _ChainDefinition.secondary_damage_scale),
+	_chain_requests[_request_sequence] = {"hit": hit.secondary_hit(_proc_damage(hit, _ChainDefinition.proc_cooldown) * _ChainDefinition.secondary_damage_scale),
 		"position": at, "budget": int(_ChainDefinition.rank_value(rank)), "radius": _ChainDefinition.range_value(rank),
 		"anchor": {"target": weakref(target), "offset": local_impact},
 		"exclude": CombatTargeting.origin_exclusions(target), "generation": _generation}
@@ -177,7 +184,7 @@ func _queue_explosion(hit: PlayerHitSnapshot, target: Area2D, at: Vector2) -> vo
 	_explosion_cooldowns[hit.owner_id()] = _ExplosionDefinition.proc_cooldown
 	_request_sequence += 1
 	_explosion_requests[_request_sequence] = {
-		"hit": hit.secondary_hit(hit.pre_critical_damage() * _ExplosionDefinition.rank_value(rank)),
+		"hit": hit.secondary_hit(_proc_damage(hit, _ExplosionDefinition.proc_cooldown) * _ExplosionDefinition.rank_value(rank)),
 		"position": at, "rank": rank,
 		"exclude": CombatTargeting.origin_exclusions(target), "generation": _generation,
 	}

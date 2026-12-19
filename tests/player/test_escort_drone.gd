@@ -382,12 +382,11 @@ func lifecycle() -> void:
 	var drone = p1.weapons.escort
 	enemy(&"lifecycle", Vector2(224, 200), 100)
 	await settle()
-	p1.beam_charge = 50
 	Input.action_press(p1.controller + "_beam")
 	p1._update_weapons(0.1)
 	Input.action_release(p1.controller + "_beam")
 	materialize_bolts()
-	check(p1.beam_active and is_equal_approx(p1.beam_charge, 48) and active_bolts().size() == 1, "the independent drone fires during manual plasma use")
+	check(p1.beam_active and active_bolts().size() == 1, "the independent drone fires while the beam is held")
 	var shot = active_bolts()[0]
 	shot.set_physics_process(true)
 	drone.set_process(true)

@@ -12,15 +12,10 @@ extends Resource
 @export var bound_min := Vector2(112.5, 12)
 @export var bound_max := Vector2(527.5, 392)
 
-@export_group("Plasma beam")
-@export_range(0.0, 100.0, 0.5) var beam_charge_start := 0.0
-@export_range(1.0, 100.0, 0.5) var beam_charge_max := 100.0
-@export_range(0.0, 100.0, 0.5) var beam_activation_min := 10.0
-@export_range(0.1, 100.0, 0.5) var beam_drain_per_second := 20.0
+@export_group("Beam")
 @export_range(0.01, 1.0, 0.01) var beam_damage_interval := 0.1
-@export_range(0.1, 100.0, 0.1) var beam_damage := 3.0
+## The beam is always ready: it trades movement speed for focused damage.
+@export_range(0.1, 100.0, 0.1) var beam_damage := 1.0
+@export_range(0.1, 1.0, 0.01) var beam_speed_multiplier := 0.5
 @export_range(1.0, 256.0, 1.0) var beam_width := 8.0
-@export_range(1.0, 256.0, 1.0) var beam_overdrive_width := 16.0
 @export_range(1.0, 2.0, 0.05) var beam_collision_width_multiplier := 1.2
-@export_range(1.0, 10.0, 0.1) var beam_overdrive_damage_multiplier := 1.5
-@export_range(0.0, 10.0, 0.1) var beam_overdrive_duration := 1.0

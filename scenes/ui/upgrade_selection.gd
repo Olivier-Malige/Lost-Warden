@@ -6,11 +6,11 @@ signal closed()
 const FONT := preload("res://assets/fonts/slkscr.ttf")
 const MENU_ICONS := preload("res://assets/sprites/ui/upgrade_icons_64.png")
 const MINI_ICONS := preload("res://assets/sprites/ui/upgrade_miniatures.png")
-const PLAYER_STATS := preload("res://data/player/player_stats.tres")
 const PROGRESSION: ProgressionConfig = preload("res://data/progression/progression_config.tres")
+# Icon lists follow the atlas cell order, so the retired beam_recharge keeps its cell.
 const MENU_ICON_IDS: Array[StringName] = [
 	&"speed", &"damage", &"fire_rate", &"orb_magnet", &"side_shot", &"energy", &"shield", &"score",
-	&"beam_capacity", &"beam_recharge",
+	&"beam_power", &"beam_recharge",
 	&"beam_piercing", &"critical_hits",
 	&"energy_chains",
 	&"micro_missiles",
@@ -31,7 +31,7 @@ const ICON_IDS: Array[StringName] = [
 	&"speed", &"damage", &"fire_rate", &"orb_magnet", &"side_shot", &"energy", &"shield", &"score",
 	&"piercing", &"critical_hits", &"micro_missiles", &"escort_drone", &"orbiting_satellites",
 	&"impact_explosions", &"energy_chains", &"ricochet",
-	&"beam_capacity", &"beam_recharge",
+	&"beam_power", &"beam_recharge",
 	&"beam_piercing",
 	&"reactive_armor", &"retaliation_pulse",
 	&"guard_blades",
@@ -391,8 +391,7 @@ func _effect_lines(offer: Dictionary) -> String:
 		&"shield": return "PROJECTILES ONLY / %d SHOTS\nBODY BREAKS / %.0fS RELOAD" % [roundi(offer.next_value), offer.next_recharge]
 		&"reactive_armor": return "HULL HIT: REPAIR 1 HP\nAFTER %.0fS WITHOUT DAMAGE" % offer.next_interval
 		&"retaliation_pulse": return "BODY CONTACT / %.1fS SAFE\n%.0f DMG / %.0fPX / %.0fS CD" % [offer.protection_duration, offer.next_value, offer.next_range, offer.next_recharge]
-		&"beam_capacity": return "+25 RESERVE\n%d MAX PLASMA" % roundi(PLAYER_STATS.beam_charge_max + offer.next_value)
-		&"beam_recharge": return "+25%% CELL CHARGE\nx%.2f PER CELL" % (1.0 + offer.next_value)
+		&"beam_power": return "+%d%% BEAM DAMAGE\nSLOWER WHILE FIRING" % roundi(offer.next_value * 100.0)
 		&"piercing": return "%d EXTRA TARGETS\n80%% DAMAGE RETAINED" % roundi(offer.next_value)
 		&"beam_piercing": return "%d EXTRA TARGETS\n+%d%% DAMAGE / +%s%% WIDTH" % [roundi(offer.next_value), roundi(offer.next_damage_bonus * 100.0), str(snappedf(offer.next_width_bonus * 100.0, 0.1)).trim_suffix(".0")]
 		&"critical_hits": return "%d%% CRITICAL CHANCE\nx2 DIRECT DAMAGE" % roundi(offer.next_value * 100.0)

@@ -22,7 +22,6 @@ enum Durability { HAZARD, FODDER, FIGHTER, SPECIALIST, HEAVY }
 @export_range(0, 1000000, 1) var score := 0
 @export var durability: Durability = Durability.FODDER
 @export_range(0, 100, 1) var power_up_chance := 0
-@export_range(0, 100, 1) var plasma_drop_chance := 0
 @export_range(0, 100, 1) var xp_drop_chance := 0
 @export_range(0, 1000, 1) var xp_value := 0
 
@@ -56,8 +55,6 @@ func is_valid() -> bool:
 		and collision_damage >= 0 \
 		and score >= 0 \
 		and power_up_chance >= 0 \
-		and plasma_drop_chance >= 0 \
-		and plasma_drop_chance <= 100 \
 		and xp_drop_chance >= 0 and xp_drop_chance <= 100 and xp_value >= 0 \
 		and movement_profile != null \
 		and movement_profile.is_valid() \

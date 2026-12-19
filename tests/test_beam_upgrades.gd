@@ -49,43 +49,23 @@ func run() -> void:
 	start_world()
 	var p1: Variant = world.progression.players[0]
 	var p2: Variant = world.progression.players[1]
-	p1.beam_charge = 100
-	check(p1.apply_upgrade(definition(&"beam_capacity")).applied, "live player must accept the reserve upgrade")
-	check(is_equal_approx(p1.loadout.beam_capacity, 125) and is_equal_approx(p1.beam_charge, 100), "reserve upgrade must preserve existing charge without granting free plasma")
-	var bar: ProgressBar = world.get_node("hud/LeftColumn/plasma_holder_player1/plasma_player1")
-	check(is_equal_approx(bar.max_value, 125) and is_equal_approx(bar.value, 100), "HUD must immediately publish the personal upgraded reserve")
-	check(is_equal_approx(p2.loadout.beam_capacity, 100), "personal reserve upgrade must not alter the partner")
-	p1._update_beam(0.0, true)
-	check(p1.beam_active and not p1.continuous_beam.overdrive, "old base capacity must no longer count as full after reserve expansion")
+	check(p1.apply_upgrade(definition(&"beam_power")).applied, "live player must accept the beam power upgrade")
+	check(is_equal_approx(p1.loadout.beam_damage_multiplier, 1.4), "beam power raises the beam damage")
+	check(world.get_node("hud/LeftColumn").find_child("plasma*", false, false) == null, "the HUD has no plasma gauge")
+	check(is_equal_approx(p2.loadout.beam_damage_multiplier, 1.0), "personal beam power must not alter the partner")
+	p1._update_beam(true)
+	check(p1.beam_active and not p1.continuous_beam.overdrive, "the beam is always ready and never opens an overdrive")
+	check(is_equal_approx(p1._current_move_speed(), maxf(p1.loadout.move_speed() * p1.STATS.beam_speed_multiplier - p1.malusSpeed, 0.0)), "the beam slows the ship")
+	p1._update_beam(true)
+	check(p1.beam_active, "the beam never runs dry")
 	p1._stop_beam()
 	for rank in [2, 3]:
-		check(p1.apply_upgrade(definition(&"beam_capacity")).rank == rank, "live reserve ranks must progress to their cap")
-	p1.beam_charge = 0
-	for rank in range(1, 4):
-		check(p1.apply_upgrade(definition(&"beam_recharge")).rank == rank, "live recovery ranks must progress to their cap")
-		check(is_zero_approx(p1.beam_charge), "recovery rank selection must not grant immediate plasma")
-	check(p1.apply_upgrade(definition(&"beam_capacity")).capped and p1.apply_upgrade(definition(&"beam_recharge")).capped, "live capped families must not change their totals")
-	check(p1.apply_upgrade(definition(&"damage")).applied and not p1.apply_upgrade(definition(&"speed")).applied, "beam families must participate in the three-utility capacity rule")
-	check(p1.apply_upgrade(definition(&"side_shot")).applied and p2.apply_upgrade(definition(&"beam_capacity")).applied, "offensive and partner upgrades must retain independent slots")
-	p1.beam_charge = 0
-	p2.beam_charge = 0
-	var cell = load("res://scenes/ui/plasma_cell.tscn").instantiate()
-	cell.position = p1.position
-	world.add_child(cell)
-	for frame in 4: await physics_frame
-	check((not is_instance_valid(cell) or cell._collected) and is_equal_approx(p1.beam_charge, 21.875) and is_equal_approx(p2.beam_charge, 12.5), "real pickup collision must credit shared base plasma once with each player's own recovery multiplier")
-	var before: float = p1.beam_charge
-	for amount in [-1.0, 0.0, NAN, INF]: p1.add_beam_charge(amount)
-	check(is_equal_approx(p1.beam_charge, before), "invalid charge amounts must not drain or corrupt the reserve")
-	p1.state = p1.State.DYING
-	events.plasma_collected.emit(10.0)
-	check(is_equal_approx(p1.beam_charge, before) and is_equal_approx(p2.beam_charge, 22.5), "dying players must ignore shared recharge while the living partner still receives it")
-	p1.state = p1.State.ACTIVE
-	p1.add_beam_charge(1000)
-	check(is_equal_approx(p1.beam_charge, 175) and is_equal_approx(bar.max_value, 175) and is_equal_approx(bar.value, 175), "scaled recovery must clamp to the expanded personal capacity and fill its HUD")
-	p1._update_beam(0.1, true)
-	check(p1.continuous_beam.overdrive and is_equal_approx(p1.beam_charge, 173), "overdrive must require the new full reserve and keep the original twenty-per-second drain")
-	check(is_equal_approx(p1.continuous_beam.damage, 3.25), "charge upgrades must preserve the separate additive damage adapter")
+		check(p1.apply_upgrade(definition(&"beam_power")).rank == rank, "live beam power ranks must progress to their cap")
+	check(p1.apply_upgrade(definition(&"beam_power")).capped, "live capped beam power must not change its total")
+	check(p1.apply_upgrade(definition(&"damage")).applied and p1.apply_upgrade(definition(&"fire_rate")).applied and not p1.apply_upgrade(definition(&"speed")).applied, "beam power must participate in the three-utility capacity rule")
+	check(p1.apply_upgrade(definition(&"side_shot")).applied and p2.apply_upgrade(definition(&"beam_power")).applied, "offensive and partner upgrades must retain independent slots")
+	p1._update_beam(true)
+	check(is_equal_approx(p1.continuous_beam.damage, (p1.STATS.beam_damage + p1.loadout.damage_bonus) * 2.2), "beam power multiplies the beam damage, damage bonus included")
 	p1._stop_beam()
 	for frame in 2: await process_frame
 	var hud := world.get_node("hud")
@@ -95,20 +75,20 @@ func run() -> void:
 		check(icon.texture.atlas == MINI and icon.texture.region.size == Vector2(16, 16) and icon.texture.region.position.y == (16 if id == &"player2" else 0), "HUD miniatures must match the Nomad effect atlas and their owner's team row")
 	await capture("hud")
 	var snapshot: Dictionary = p1.get_debug_snapshot()
-	check(is_equal_approx(snapshot.plasma_max, 175) and is_equal_approx(snapshot.plasma_pickup_multiplier, 1.75), "inspector snapshots must report the actual personal reserve and recovery")
+	check(is_equal_approx(snapshot.beam_damage, (p1.STATS.beam_damage + p1.loadout.damage_bonus) * 2.2), "inspector snapshots must report the actual beam damage")
 	world.queue_free()
 	for frame in 3: await process_frame
 	start_world()
 	p1 = world.progression.players[0]
 	p2 = world.progression.players[1]
-	check(is_zero_approx(p1.beam_charge) and is_equal_approx(p1.loadout.beam_capacity, 100) and is_equal_approx(p1.loadout.plasma_pickup_multiplier, 1), "new runs must reset charge, capacity, recovery and all acquired ranks")
+	check(is_equal_approx(p1.loadout.beam_damage_multiplier, 1) and p1.loadout.acquired_ranks.is_empty(), "new runs must reset beam power and all acquired ranks")
 	var participants := {}
 	var random := RunRandom.new(882)
 	var preview := UpgradeTable.new()
-	for id in [&"beam_capacity", &"beam_recharge", &"side_shot", &"score"]: preview.upgrades.append(definition(id))
+	for id in [&"beam_power", &"beam_piercing", &"side_shot", &"score"]: preview.upgrades.append(definition(id))
 	for player in [p1, p2]:
-		player.apply_upgrade(definition(&"beam_capacity"))
-		player.apply_upgrade(definition(&"beam_recharge"))
+		player.apply_upgrade(definition(&"beam_power"))
+		player.apply_upgrade(definition(&"beam_piercing"))
 		var build: Dictionary = player.loadout.foundation_snapshot()
 		var hand := preview.generate_offers(build, {"energy": 12, "shield": 3}, random.upgrades, world.progression.CONFIG, true)
 		participants[StringName(player.id_Player)] = {"build": build, "offers": hand.offers}

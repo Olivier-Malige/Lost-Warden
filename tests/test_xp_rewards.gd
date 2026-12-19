@@ -39,49 +39,37 @@ func run() -> void:
 	root.add_child(stage)
 	root.get_node("Events").xp_spawn_requested.connect(func(amount, _point): xp.append(amount))
 	var kinds := ["drone", "tie", "interceptor", "turret", "mother_ship", "mother_ship_turret", "asteroid", "big_asteroid"]
-	var chances := [45, 45, 75, 100, 100, 60, 35, 100]
-	var values := [1, 1, 4, 6, 6, 2, 1, 2]
-	var plasma := [11, 12, 63, 59, 55, 30, 4, 9]
+	var chances := [100, 100, 100, 100, 100, 100, 100, 100]
+	var values := [1, 1, 6, 12, 12, 2, 1, 4]
 	for index in kinds.size():
 		var node: Variant = enemy(kinds[index])
 		check(node.definition.is_valid(), "authored XP data must validate for " + kinds[index])
 		for roll in 100:
 			check(node._xp_for_roll(roll) == (values[index] if roll < chances[index] else 0), "ordinary XP chance/value must match its authored family")
-			check(node._plasma_amount_for_roll(roll) == (12.5 if roll < plasma[index] else 0.0), "plasma must retain its independent authored chance and quantity")
-			check(node._reward_for_roll(roll) != node.RewardDrop.POWER_UP, "no reward roll may yield a legacy direct power-up")
 		await clear_stage()
 	for seed_value in range(20):
 		globals.reset_run(seed_value)
 		var expected := RunRandom.new(seed_value)
 		var node: Variant = enemy("interceptor")
 		var expected_xp: int = node._xp_for_roll(expected.drops.randi_range(0, 99))
-		var expected_plasma: float = node._plasma_amount_for_roll(expected.drops.randi_range(0, 99))
 		xp.clear()
 		node.hitByPlayerShot = true
 		node._hit_something(node.max_life, false)
 		node._hit_something(node.max_life, false)
 		await process_frame
-		check(xp == ([expected_xp] if expected_xp > 0 else []), "accepted defeat must issue XP at most once")
-		check(globals.run_random.drops.state == expected.drops.state, "every accepted kill must draw XP then plasma exactly once each")
-		var cells := 0
+		check(xp == [4, 1, 1] and expected_xp == 6, "accepted defeat must issue its XP once, as one large orb and single-point orbs")
+		check(globals.run_random.drops.state == expected.drops.state, "every accepted kill must draw its XP roll exactly once")
 		for child in stage.get_children():
-			if child.scene_file_path == "res://scenes/ui/plasma_cell.tscn":
-				cells += 1
-				check(is_equal_approx(child.charge_amount, expected_plasma), "independent plasma amount must match the second roll")
 			check(child.scene_file_path != "res://scenes/ui/power_up.tscn", "ordinary defeats must never instantiate legacy power-ups")
-		check(cells == int(expected_plasma > 0), "XP success must not exclude a successful plasma roll")
 		await clear_stage()
 	var elite: Variant = enemy("drone", true)
 	xp.clear()
 	elite.hitByPlayerShot = true
 	elite._hit_something(elite.max_life, false)
 	await process_frame
-	check(xp == [6], "elite drone defeat must guarantee at least six XP")
-	var elite_plasma := false
+	check(xp == [4, 4, 4, 1, 1, 1], "elite drone defeat must guarantee the fifteen XP minimum")
 	for child in stage.get_children():
-		if child.scene_file_path == "res://scenes/ui/plasma_cell.tscn": elite_plasma = is_equal_approx(child.charge_amount, 25)
 		check(child.scene_file_path != "res://scenes/ui/power_up.tscn", "elite defeats must retire guaranteed direct power-ups")
-	check(elite_plasma, "elite defeats must retain guaranteed large plasma")
 	await clear_stage()
 	var asteroid: Variant = enemy("big_asteroid")
 	asteroid.hitByPlayerShot = true
@@ -91,8 +79,8 @@ func run() -> void:
 	for child in stage.get_children():
 		if child is Area2D and child.get("definition") != null and child.definition.id == &"asteroid_small":
 			fragments += 1
-			check(child._spawn_context.asteroid_fragment and child._xp_for_roll(0) == 0 and child._plasma_amount_for_roll(0) == 12.5, "spawned fragments must disable only XP while retaining plasma")
-	check(fragments > 0 and load("res://data/enemies/asteroid.tres").xp_drop_chance == 35, "fragment exclusion must not mutate the shared initial-asteroid resource")
+			check(child._spawn_context.asteroid_fragment and child._xp_for_roll(0) == 0, "spawned fragments must not drop XP")
+	check(fragments > 0 and load("res://data/enemies/asteroid.tres").xp_value == 1, "fragment exclusion must not mutate the shared initial-asteroid resource")
 	await clear_stage()
 	xp.clear()
 	var uncredited: Variant = enemy("drone")
@@ -112,15 +100,11 @@ func run() -> void:
 	var before := RunRandom.new(33)
 	globals.reset_run(33)
 	before.drops.randi_range(0, 99)
-	before.drops.randi_range(0, 99)
 	boss._award_player_kill()
 	await process_frame
-	check(xp == [20] and globals.run_random.drops.state == before.drops.state, "Dread Ark's reward override must issue twenty XP with the fixed roll order")
-	var boss_plasma := false
+	check(xp.reduce(func(sum, amount): return sum + amount, 0) == 40 and globals.run_random.drops.state == before.drops.state, "Dread Ark's reward override must issue forty XP with the fixed roll order")
 	for child in stage.get_children():
-		if child.scene_file_path == "res://scenes/ui/plasma_cell.tscn": boss_plasma = is_equal_approx(child.charge_amount, 25)
 		check(child.scene_file_path != "res://scenes/ui/power_up.tscn", "boss override must never instantiate a legacy direct power-up")
-	check(boss_plasma, "boss override must retain guaranteed large plasma")
 	stage.queue_free()
 	await process_frame
 	print("XP rewards: %d checks, %d failures" % [checks, failures])

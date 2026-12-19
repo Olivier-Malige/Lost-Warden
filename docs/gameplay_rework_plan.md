@@ -1,6 +1,6 @@
 # Gameplay roadmap
 
-Updated: 2026-12-09.
+Updated: 2026-12-19.
 
 **Goal:** a continuous survival shmup with varied builds, enemies and formations, increasing pressure over time, solo and local co-op.
 
@@ -27,8 +27,8 @@ The split is implemented locally. Validation: 142 targeted reflector checks, 343
 | 3 — Experience and power-ups | XP, personal builds, original weapon sprites and audiovisual level-up choices | In progress; steps 1-4 and 6-13 implemented; plasma piercing, criticals, chains, micro-missiles, escort drones, orbiting satellites, impact explosions, guard blades and ricochet shards playable; human XP acceptance deferred |
 | 4 — Enemies and density | Six combat roles, multidirectional entries, obstacle passages and escalating endless survival | Implemented for playtest; solo/co-op gameplay and XP pacing acceptance pending |
 | 5 — Combat effects | Impacts, explosions, collections, upgrade feedback, UI motion, dynamic lighting and effects quality | Complete (2026-12-08); 5a to 5e accepted, merged to `master` on 2026-12-09 |
-| 6 — Per-item visual identity | Distinct spawn, telegraph, hit and death visuals for every enemy, power-up and pickup, a shared explosion library and a spectacular Dread Ark death | In progress; 6a audit delivered, 6b explosion library approved; 6c telegraph look approved |
-| 7 — Final balance | Complete solo/co-op runs, performance and regression checks | Planned; includes deferred co-op gameplay acceptance after power-up and balance rework |
+| 6 — Per-item visual identity | Distinct spawn, telegraph, hit and death visuals for every enemy, power-up and pickup, a shared explosion library and a spectacular Dread Ark death | Complete; merged to `master` on 2026-12-13 |
+| 7 — Pacing and balance | Much denser enemies and kills, early deaths, a shorter boss, enemy/power-up/XP/fire-rate balance, then solo/co-op, performance and regression checks; ends with the Alpha 11 release | Done on `feat/phase-7-balance` (7a-7f); ships as Alpha 11 |
 | T — Player telemetry | Anonymous PostHog events for runs, builds, deaths and abandons on web, Linux and Windows | Complete (2026-12-04); release events confirmed in PostHog and the itch.io notice is published; feeds Phase 7 balance |
 
 ## Phase 2 — Continuous survival foundation
@@ -152,6 +152,63 @@ Give each enemy, power-up and pickup its own readable look in every state (spawn
 - **6h — Web performance and `REDUCED` check:** closed on desktop measurements on 2026-12-12, at the maintainer's request. A 60 s dense co-op scene (waves, boss phases, maxed builds, uncapped frame rate, 640x400) costs 1.74 ms per frame in `FULL` against 1.71 ms on `master` before Phase 6 (+2%), and 1.34 ms in `REDUCED` against 1.39 ms (−4%). Scaled from the 5e web reference (3.3 ms), the web build should stay near 3.4 ms, under the 4 ms budget; the maintainer will confirm in play on itch.io. A browser run was not possible here because the hidden in-app browser throttles to about one frame per second. The only remaining desktop spike (about 23 ms, a HUD rebuild driven by the test) is the same before and after Phase 6. Prewarming every effect shader changed nothing on desktop, so no prewarm was added; the boss-appear hitches seen on the web in 5e stay to be checked in play. The removed guard blade and retaliation pulse sheets also shrink the texture load. No code change.
 
 Web budget: a dense scene in `FULL` stays at or under 4 ms of main-thread time (5e reference: 3.3 ms), and `REDUCED` costs no more than today. `CPUParticles2D` only, existing caps, no new permanent `PixelLight`, no new full-screen pass, shaders reused. Bonus: prewarm shaders to remove the 33–42 ms boss-appear hitches.
+
+## Phase 7 — Pacing and balance
+
+Make the game far denser in enemies and kills, with a Steredenn-like boss rhythm, then rebalance enemies, power-ups, XP and fire rate. Approved by the maintainer on 2026-12-13 and delivered on `feat/phase-7-balance` in sub-steps, each stopping for a playtest. Phase 7 ends with the Alpha 11 release, which carries the new pacing telemetry.
+
+Baseline from PostHog (2026-12-03 to 12-10, Alpha 10 web, 143 runs by 38 players, nearly all solo):
+
+- 20 to 28 kills per minute, flat from the first minute to 25-minute runs.
+- Median run 3 min; half of the deaths happen before 3 min. The worst spike is the dive hunter introduction (about 1:20). Top killers: dive hunter, tie shots, interceptor side shots.
+- 14 of 38 players played a single run.
+- Dread Ark fights last 3:36 at the median; 3 players beat it; its orbs are the largest damage source.
+- About 50 s per level; most players stay under level 5. Beam upgrades, orb magnet, energy and satellites are rarely picked.
+
+Run structure (maintainer vision, 2026-12-13): a run has three acts.
+
+1. **Act 1 — Build a base:** dense, readable waves up to the first boss. The Dread Ark checks that the player has a working base build.
+2. **Act 2 — Pressure:** after the first boss the game gets much denser, with new enemy patterns and obstacles to dodge, up to a second boss.
+3. **Act 3 — Enemy base:** the final stretch closes in on the enemy base, with new scenery and a difficulty that tests the build; it needs more power-up ranks.
+
+Phase 7 covers acts 1 and 2 without the second boss. The second boss, act 3, its scenery and the extra power-up ranks are later phases.
+
+Sub-steps:
+
+- **7a — Measure pacing:** a `PacingMeter` in the world keeps rolling one-minute kills, XP, live enemies and spawn-to-kill time (overall and per family). The debug overlay and the Run page show them, and the PostHog heartbeat sends them (`kills_per_min`, `xp_per_min`, `enemies_avg`, `ttk_avg_s`, `in_boss`). Targets: 80 kills per minute in act 1, 120 or more in act 2.
+- **7b — Act 1 density and early deaths:** many more enemies that die in one or two shots, fewer gaps, and softer dive hunter, tie and interceptor threats in the first three minutes, so most players reach the boss. Implemented for playtest: opening encounters get twice their threat budget (`WaveSpawnerConfig.opening_budget_multiplier`), Razor Wings and small asteroids drop to 1 HP and fodder no longer gains health over time or in co-op, enemies fire 35% slower at the start and return to the normal cadence by 3:00, and Dive Hunters arrive at 1:30 instead of 1:00 with a 0.85 s wind-up (was 0.65 s) and a 230 px/s dive (was 265). A scripted bot (invulnerable, sweeping and firing, first upgrade picked) goes from 5-22 to 60-108 kills per minute over the first five minutes and reaches level 6 instead of 2; encounter introductions (Dive Hunter, Bomber) still dip to about 20.
+- **Beam rework (maintainer request, after 7b):** the plasma beam is always ready. It no longer needs or drains plasma, deals 1 damage per 0.1 s tick (was 3, about twice the main cannon's damage per second) and slows the ship to 50% while it fires (the cannon keeps 88%). Plasma is removed: no plasma cells, HUD gauge, ship charge glow or overdrive trigger. The Plasma Reserve upgrade becomes Beam Power (+25/50/75% beam damage) and Plasma Recovery is retired. An overheat limit was discussed and deferred: the slowdown is the beam's cost unless playtests show it is too strong.
+- **7c — First boss as a build check:** a 90 to 120 s Dread Ark fight with fewer orbs and weak reinforcements to destroy; XP pacing brings a base build (about five or six upgrades) by the time it arrives.
+  - Implementation: Dread Ark health 650 → 360 and cannons 90 → 60 (Alpha 10 survivors needed a 216 s median at 650; the base build should now finish in 90 to 120 s). Its orb attacks are thinned: rings 24/32 → 16/22 projectiles, spirals 16/20 → 10/14 emissions. Its drone reinforcements stay one-hit kills that now always drop XP.
+  - XP orbs (maintainer request): every kill drops XP and splits it into orbs of 4 and 1, so there are more orbs worth less each. Values are doubled with the expected yield of the old drop chance (drone 1, interceptor 6, turret 12, boss 40; elites at least 12) and the level thresholds are doubled too (base 20), so the leveling pace is unchanged. The boss wreck scatters up to 5 large and 20 small orbs.
+  - Bot: the invulnerable sweeping bot reaches the boss at level 6 or 7 (five or six upgrades).
+- **7d — Act 2 pressure:** after the first victory, a much denser stream (higher formation limit and caps), new enemy patterns and obstacles to dodge.
+  - Density: only specialist and heavy formations count toward the act 2 limit (2, then 3 from the third tier), so fighters and fodder never wait behind a lingering carrier; act 2 budgets are ×1.5 and grow 20% per tier; a tier now lasts two minutes. Act 2 health is ×1.5 for fighters and up (×2 for asteroids and fodder) and grows 12% per tier.
+  - Theme: the first boss wreck fades the background to the red rift; act 1 never reaches it.
+  - Obstacles: indestructible wrecks (industrial wreckage sheet, red rim, hazard stripes, smouldering seams) drift down every ~7 s, block every shot both ways, hurt players on contact and deal 10 damage to enemies that crash into them. The `asteroid_field` crossing sends 12 staggered walls of slower rock with a winding opening and a few boulders; walls are queued a short lookahead ahead so the crossing never reserves the whole body cap. A crossing waits for a clear field only until its encounter runs out.
+  - Patterns: `swarm_wall` (gap walls of drones, tie pincers) and `pincer_sweep` (dive hunter pincers, drone sweeps).
+  - Feel (maintainer playtest): every enemy and boss shot flies at 0.9× its authored speed. The carrier attacks one step at a time (hull fan, port turret, starboard turret, rest), its hull is redrawn with a breathing red trench that flares while the fan charges, and it warps in within 0.4 s.
+  - Bot: after the boss, 8 to 12 live enemies and 50 to 95 kills per minute (0 to 20 before).
+- **7e — Enemy, power-up, XP and fire-rate balance:** enemy health, speed and fire, rebalanced upgrades (rarely picked ones first) and player fire rate tuned across both acts. The plasma beam becomes the ship signature of a plasma build: energy chains (and possibly impact explosions) trigger from beam ticks behind a per-target cooldown; ricochet stays a projectile effect.
+  - Plasma build: beam ticks count as direct hits for energy chains and impact explosions, behind the same per-player cooldowns as the cannon (0.5 s and 0.3 s) rather than a per-target one. A tick is a sliver of damage, so each beam proc carries the beam damage of its whole cooldown. Ricochet and criticals stay off the beam.
+  - XP attraction cap raised from 120 to 148 px: with the 52 px base, ranks 3 and 4 were capped and did nothing.
+  - Stale tests realigned with shipped behaviour (authored enemy health curve, dread ark beam damage source, rotating hunter collider, fodder health in act 1, HUD eliminations label, isolated legacy save defaults).
+  - Upgrade buffs (maintainer approved): beam power +40/80/120%, piercing beam damage +35/50/70%, XP attraction +36 px per rank (cap 196 px), satellites ×1.5/2/2.5 contact damage every 0.35 s (later 2/3/4), repair restores 3 energy.
+  - Repair caches (maintainer request, runs felt too punishing without healing): a crate drifts down about every 90 s of regular combat and right after each boss victory. It soaks enemy shots, takes 16 damage to open (×2.5 in act 2) and drops a module that falls slowly, is pulled in by the XP attraction radius and releases 1 to 3 modules (25% one, 50% two, 25% three, kept hidden as a surprise) that scatter out of the crate, then each fall slowly, pulled in by the XP attraction radius and restoring 1 hull energy to the first ship that needs it. A health bar sits above the crate, inside a small green halo.
+  - Act 2 pacing (bot, 2026-12-16): act 1 holds about 100 kills per minute (target 80), but act 2 fell to 25-60 with 3-6 s kills and half the XP per minute, so levelling stalled at 8-9. Act 2 health is now ×1.25 for fighters and up (was ×1.5) and ×1.5 for asteroids and fodder (was ×2), still growing 12% per tier, and act 2 kills drop ×1.5 XP. The re-run shows 25-110 kills per minute (about 70 on average), kills back near 2 s and level 11 by ten minutes. The 120 per minute act 2 target is not reached yet; the quietest stretches were the elite hunter, elite convoy and crossfire bomber encounters, which now add drone sweeps and larger budgets (78, 88 and 88).
+  - Maintainer playtests (2026-12-17 to 12-19):
+    - Interceptors fire three small side shots at 0.8× speed (no fighter bolt) and have 7 HP (was 10).
+    - Bombers wait 1.2 s before a strike (was 0.9 s), pick a random centre, gap and depth for each pair of markers, and stay on screen, striking again 1.8 s after each impact until destroyed.
+    - Elites take ×2.5 health (was ×3) and drop 5× their base XP, at least 15 (was 3×, at least 12). Both values live in `EliteDefinition`.
+    - The beam ticks 1.5 damage every 0.1 s (was 1).
+    - Satellites deal 2/3/4 per contact (was 1.5/2/2.5) with a 6 px base contact radius (was 4). They keep three orbiters and a 1.25 s orbit.
+    - Upgrade offers: a damaged hull reserves a repair card (25% with one point missing, certain from half hull down). Shield, reactive armor and retaliation pulse weigh 15 (`ProgressionConfig.defensive_ids` / `defensive_weight`).
+    - Co-op scaling eases to a ×1.1 encounter budget and ×1.1/1.25/1.4 health for common, specialist and heavy enemies (was ×1.2 and ×1.25/1.45/1.6). Co-op drops one solo-strength repair cache per player instead of one sturdier crate.
+    - Player-destroyed asteroids count as eliminations, the counter the future meta-progression builds on.
+- **7f — Release check:** web performance with more entities, co-op acceptance, regressions, then Alpha 11.
+  - Web (2026-12-16, debug export with an invulnerable bot, maintainer's browser): a steady 120 FPS through act 2, including 50 enemies or 20 enemies with 35 shots on screen. The only dips came from the tab being hidden.
+  - Fixes from playtests: large asteroids destroyed below the screen no longer leave unseen fragments that kept bottom-edge chevrons and held back the boss; the boss sounds now follow the Sounds bus, so the mute option silences them; a held stick steps one upgrade card per push, and the hint names the choose and confirm controls.
+  - Known failures carried over from `master`: `test_collision_alignment` (several redrawn hulls and shots outgrow their colliders) and `test_screen_fades` (music while combat is paused).
 
 ## Track T — Player telemetry
 

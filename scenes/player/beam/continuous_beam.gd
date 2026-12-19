@@ -31,6 +31,8 @@ var active := false
 var overdrive := false
 var damage := 3.0
 var damage_interval := 0.1
+## Acquired upgrade ranks; the beam only carries energy chains and impact explosions.
+var modifiers: Dictionary[StringName, int] = {}
 var player_id := "player1"
 var beam_width := 8.0
 var overdrive_width := 16.0
@@ -156,7 +158,7 @@ func _damage_overlaps() -> void:
 	_update_geometry()
 	var tick_damage := damage * (overdrive_damage_multiplier if overdrive else 1.0)
 	var effects := PlayerHitEffects.find_service(self)
-	var hit := effects.create_hit(StringName(player_id), damage, tick_damage, {}, PlayerHitSnapshot.Kind.PLASMA) if effects and not _contacts.is_empty() else null
+	var hit := effects.create_hit(StringName(player_id), damage, tick_damage, modifiers, PlayerHitSnapshot.Kind.PLASMA) if effects and not _contacts.is_empty() else null
 	var changed := false
 	for index in _contacts.size():
 		var contact: Dictionary = _contacts[index]

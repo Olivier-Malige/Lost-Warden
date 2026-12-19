@@ -7,6 +7,11 @@ extends Resource
 @export var utility_slots: int = 3
 @export var family_weight: int = 10
 @export var reward_weight: int = 5
+## Defensive families get a heavier offer weight so survival picks show up more often.
+@export var defensive_ids: Array[StringName] = []
+@export var defensive_weight: int = 10
+## A damaged hull reserves a repair card: this chance with one point missing, certain from half hull down.
+@export_range(0.0, 1.0, 0.05) var repair_offer_min_chance: float = 0.25
 @export var speed_base: float = 180.0
 @export var speed_max: float = 240.0
 @export var manual_delay_base: float = 0.20
@@ -24,7 +29,7 @@ func validation_errors() -> PackedStringArray:
 		errors.append("XP thresholds require a positive base and finite growth >= 1.")
 	if offensive_slots <= 0 or utility_slots <= 0:
 		errors.append("Family slot capacities must be positive.")
-	if family_weight <= 0 or reward_weight <= 0:
+	if family_weight <= 0 or reward_weight <= 0 or defensive_weight <= 0:
 		errors.append("Offer weights must be positive.")
 	for limits in [[speed_base, speed_max], [manual_delay_min, manual_delay_base], [attraction_base, attraction_max]]:
 		if not is_finite(limits[0]) or not is_finite(limits[1]) or limits[0] <= 0.0 or limits[1] < limits[0]:

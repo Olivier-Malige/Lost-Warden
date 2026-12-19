@@ -21,7 +21,8 @@ scene = ExtResource("4")
 [sub_resource type="Resource" id="Rule2"]
 script = ExtResource("2")
 scene = ExtResource("5")
-formation = 4
+weight = 2.0
+formation = 6
 pattern = 2
 
 [resource]
@@ -29,6 +30,6 @@ script = ExtResource("1")
 duration = 25.0
 rules = Array[ExtResource("2")]([SubResource("Rule0"), SubResource("Rule1"), SubResource("Rule2")])
 id = &"crossfire_bombers"
-threat_budget = 68.0
+threat_budget = 88.0
 family = 5
 coordinated = true

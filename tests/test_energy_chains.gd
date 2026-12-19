@@ -38,8 +38,8 @@ func run() -> void:
 	check(not PlayerHitSnapshot.allows_modifier(999, &"energy_chains") and not PlayerHitSnapshot.allows_modifier(999, &"impact_explosions") and not PlayerHitSnapshot.allows_modifier(PlayerHitSnapshot.Kind.GUN, &"future_effect"), "unregistered sources and effects require explicit compatibility before they can trigger")
 	for kind in PlayerHitSnapshot.Kind.values():
 		var snapshot := PlayerHitSnapshot.new(&"player1", 1, 1, 1, {&"energy_chains": 3, &"impact_explosions": 3}, kind)
-		check((snapshot.modifier_rank(&"energy_chains") == 3) == (kind == PlayerHitSnapshot.Kind.GUN), "source policy strips chains at snapshot creation, including raw packets")
-		check((snapshot.modifier_rank(&"impact_explosions") == 3) == (kind in [PlayerHitSnapshot.Kind.GUN, PlayerHitSnapshot.Kind.SIDE_GUN, PlayerHitSnapshot.Kind.MISSILE, PlayerHitSnapshot.Kind.DRONE, PlayerHitSnapshot.Kind.SATELLITE]), "explosion compatibility remains distinct from cannon-only chains")
+		check((snapshot.modifier_rank(&"energy_chains") == 3) == (kind in [PlayerHitSnapshot.Kind.GUN, PlayerHitSnapshot.Kind.PLASMA]), "source policy strips chains at snapshot creation, including raw packets")
+		check((snapshot.modifier_rank(&"impact_explosions") == 3) == (kind in [PlayerHitSnapshot.Kind.GUN, PlayerHitSnapshot.Kind.SIDE_GUN, PlayerHitSnapshot.Kind.MISSILE, PlayerHitSnapshot.Kind.DRONE, PlayerHitSnapshot.Kind.SATELLITE, PlayerHitSnapshot.Kind.PLASMA]), "explosion compatibility remains distinct from cannon and beam chains")
 	for field in ["range_values", "secondary_damage_scale", "proc_cooldown", "rank_values"]:
 		var invalid := CHAIN.duplicate() as UpgradeDefinition
 		match field:
@@ -181,14 +181,22 @@ func cooldown_and_sources() -> void:
 	strike(packet(1), origin)
 	await settle()
 	check(is_equal_approx(next.life, before - 1.8), "the next eligible contact after 0.5 seconds can trigger again")
-	for kind in [PlayerHitSnapshot.Kind.PLASMA, PlayerHitSnapshot.Kind.REFLECTED, PlayerHitSnapshot.Kind.SECONDARY, PlayerHitSnapshot.Kind.MISSILE, PlayerHitSnapshot.Kind.DRONE, PlayerHitSnapshot.Kind.SATELLITE, PlayerHitSnapshot.Kind.SIDE_GUN]:
+	for kind in [PlayerHitSnapshot.Kind.REFLECTED, PlayerHitSnapshot.Kind.SECONDARY, PlayerHitSnapshot.Kind.MISSILE, PlayerHitSnapshot.Kind.DRONE, PlayerHitSnapshot.Kind.SATELLITE, PlayerHitSnapshot.Kind.SIDE_GUN]:
 		await reset_case()
 		origin = enemy(&"origin", Vector2(240, 200))
 		next = enemy(&"next", Vector2(290, 200))
 		await settle()
 		strike(packet(3, kind), origin)
 		await settle()
-		check(next.life == 20.0 and get_nodes_in_group(&"energy_chain").is_empty(), "only cannon sources can start chains; supports and secondary effects cannot inherit them")
+		check(next.life == 20.0 and get_nodes_in_group(&"energy_chain").is_empty(), "only the cannon and the beam can start chains; supports and secondary effects cannot inherit them")
+	await reset_case()
+	origin = enemy(&"origin", Vector2(240, 200))
+	next = enemy(&"next", Vector2(290, 200))
+	await settle()
+	strike(packet(1, PlayerHitSnapshot.Kind.PLASMA), origin)
+	await settle()
+	var beam_window: float = effects._ChainDefinition.proc_cooldown / effects._PlayerStats.beam_damage_interval
+	check(is_equal_approx(next.life, 20.0 - 2.0 * beam_window * 0.45), "a beam tick chains with the beam damage of a whole cooldown")
 	await reset_case()
 	origin = enemy(&"origin", Vector2(240, 200))
 	next = enemy(&"kill", Vector2(290, 200), 1.0)

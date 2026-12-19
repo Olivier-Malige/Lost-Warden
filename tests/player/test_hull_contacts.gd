@@ -285,5 +285,5 @@ func build_capacity() -> void:
 	check(not p1.loadout.side_shot and p1.loadout.foundation_snapshot().offensive_count == 3 and p1.loadout.foundation_snapshot().utility_count == 3, "debug side shots and maximum cannot add a fourth offensive or extra utilities")
 	check(p2.loadout.foundation_snapshot().offensive_count == 3 and not p2.apply_upgrade(load("res://data/upgrades/critical_hits.tres")).applied, "a full co-op build rejects a fourth offensive independently")
 	check(p1.apply_upgrade(load("res://data/upgrades/critical_hits.tres")).rank == 2 and p2.apply_upgrade(load("res://data/upgrades/micro_missiles.tres")).rank == 2, "both owners can rank acquired families at full capacity")
-	p1._update_beam(0.01, true)
-	check(p1.beam_active and p1.continuous_beam.overdrive and p1.loadout.foundation_snapshot().offensive_count == 3, "the full-reserve signature remains available outside the three offensive slots")
+	p1._update_beam(true)
+	check(p1.beam_active and p1.loadout.foundation_snapshot().offensive_count == 3, "the signature beam remains available outside the three offensive slots")

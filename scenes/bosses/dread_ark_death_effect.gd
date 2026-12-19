@@ -74,17 +74,15 @@ const WHITE_FLASH_TIME := 0.12
 const SEAM_COLOR := Color("ff9d32")
 const SEAM_CORE := Color("ffe6a0")
 const BURST_COLORS := [Color("fff8e8"), Color("ffe6a0"), Color("ff9d32"), Color("f05a9d")]
-const PLASMA_CELL := preload("res://scenes/ui/plasma_cell.tscn")
 const LARGE_ORB := 4
-const LARGE_ORBS := 2
-const SMALL_ORBS := 12
+const LARGE_ORBS := 5
+const SMALL_ORBS := 20
 const REDUCED_ORBS := 5
 
 var hull_texture: Texture2D
 var hull_frame := 0
 # Rewards the killing hit earned, dropped by the final blast.
 var reward_xp := 0
-var reward_plasma := 0.0
 var _elapsed := 0.0
 var _next_burst := 0
 var _next_detach := 0
@@ -160,11 +158,6 @@ func _drop_rewards() -> void:
 		var angle := index * 2.39996
 		var radius := 14.0 + 30.0 * sqrt((index + 0.5) / pieces.size())
 		Events.xp_spawn_requested.emit(pieces[index], global_position + Vector2.from_angle(angle) * radius)
-	if reward_plasma > 0.0:
-		var cell := PLASMA_CELL.instantiate() as PlasmaCell
-		cell.charge_amount = reward_plasma
-		cell.position = position
-		get_parent().add_child(cell)
 
 # Splits the boss XP into a scatter of orbs with the same total: two large orbs, the rest small ones, the
 # small ones capped so a bigger reward fattens the large orbs instead. REDUCED keeps a few large orbs only.

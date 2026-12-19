@@ -166,8 +166,9 @@ func _test_state_and_mode() -> void:
 	var spawner = _make_spawner(8, true)
 	_globals.coop = false
 	_check(spawner._enemy_cap() == 90, "run-level co-op caps remain fixed after partner death")
-	var common: EnemyDefinition = load("res://data/enemies/drone.tres")
-	_check(is_equal_approx(spawner._health_multiplier(common), 1.25), "run-level co-op health remains fixed")
+	var common: EnemyDefinition = load("res://data/enemies/tie.tres")
+	_check(is_equal_approx(spawner._health_multiplier(common), spawner.config.coop_common_health_multiplier), "run-level co-op health remains fixed")
+	_check(is_equal_approx(spawner._health_multiplier(load("res://data/enemies/drone.tres")), 1.0), "fodder stays a one-shot kill in co-op")
 	var before: float = spawner.director.elapsed
 	paused = true
 	await process_frame

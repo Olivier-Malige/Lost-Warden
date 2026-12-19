@@ -1,6 +1,6 @@
 # Debug screen
 
-While `global.Debug` is enabled, a compact overlay appears automatically during gameplay. **F11** toggles it, showing FPS, internal danger, enemy bodies/cap/reservations, threat budget and encounter number/time remaining in the right HUD rail.
+While `global.Debug` is enabled, a compact overlay appears automatically during gameplay. **F11** toggles it, showing FPS, internal danger, enemy bodies/cap/reservations, threat budget, encounter number/time remaining and last-minute pacing (kills and XP per minute, average live enemies, average spawn-to-kill time) in the right HUD rail.
 
 **F10** opens the full inspector and pauses gameplay. F10, Start or CLOSE returns to the previous compact visibility and restores the previous pause state. A pre-existing pause menu remains paused. Full view consumes gameplay/menu input; close it before using combat cheats. Screen transitions, disabling debug or freeing the owner release only pauses acquired by the inspector.
 
@@ -10,15 +10,15 @@ Keyboard navigation in full view: Left/Right or Tab/Shift-Tab cycle tabs, wrappi
 
 | Page | Information |
 | --- | --- |
-| Run | Seed, mode, simulation state, survival/regular time, danger/offset, score/combo, encounter ID/history/time, threat budget/rate, formation timing, occupied/reserved slots, recorded spawns and removals, scaling, elite chance/counts, boss health/phase/attack/pattern/adds and next milestone |
+| Run | Seed, mode, simulation state, survival/regular time, danger/offset, score/combo, encounter ID/history/time, threat budget/rate, formation timing, occupied/reserved slots, recorded spawns and removals, last-minute pacing with spawn-to-kill time per family, scaling, elite chance/counts, boss health/phase/attack/pattern/adds and next milestone |
 | Enemies | Alive/exploding bodies, elites, cap usage, per-family counts and remaining health, current formation rules, lane ranges, threat costs, selection weights and available family capacity |
-| Players | Both players' controllers, state, position, health, shield, movement/weapon stats, fire readiness, hit protection, plasma, beam/overdrive state and upgrade ranks |
+| Players | Both players' controllers, state, position, health, shield, movement/weapon stats, fire readiness, hit protection, beam damage and state, and upgrade ranks |
 | Perf | Engine version, FPS, process/physics time, memory, node/resource/orphan counts, draw calls, collision pairs, logical viewport, active/parked projectiles, pool buckets and read-only RNG states |
-| Events | Last 64 encounter, player-loss, upgrade, plasma, elite-spawn and boss start/phase/defeat notifications, newest first |
+| Events | Last 64 encounter, player-loss, upgrade, elite-spawn and boss start/phase/defeat notifications, newest first |
 
 **COPY** copies the current snapshot as JSON for bug reports. Rich-text pages scroll and retain their scroll position during refresh. The event page is a gameplay journal, not a replacement for Godot's error console.
 
-In compact mode, existing debug controls remain active: F1/F2 lower/raise danger; N skips regular encounters; F3 speed, F4 damage, F5 side shots, F6 shield, F7 fire rate, F8 plasma, F9 maximum stats.
+In compact mode, existing debug controls remain active: F1/F2 lower/raise danger; N skips regular encounters; F3 speed, F4 damage, F5 side shots, F6 shield, F7 fire rate, F9 maximum stats.
 
 **L** grants exactly the remaining XP for the next level and opens the normal personal upgrade choices, including both living players in co-op. Confirm the choices to resume, then press L again for another level. It requires `global.Debug`, active gameplay and at least one living player. Held-key repeats, pauses, transitions, the full inspector, pending/open/closing choices and cancelled runs cannot queue additional levels. It changes no enemy scheduling or build directly.
 

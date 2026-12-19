@@ -6,6 +6,7 @@ const MAX_SPEED_Y := 50.0
 const SPEED_RESPONSE := 65.0
 const WAVES_PER_THEME := 6
 const THEME_FADE_SECONDS := 8.0
+const RED_THEME := 2
 
 const THEME_TEXTURES := [
 	[
@@ -34,6 +35,7 @@ var _player_intents := {}
 var _target_speed_y := BASE_SPEED_Y
 var _theme_index := -1
 var _theme_fade_elapsed := THEME_FADE_SECONDS
+var _act_two := false
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_update_horizontal_repeat)
@@ -41,6 +43,7 @@ func _ready() -> void:
 	Events.player_motion_changed.connect(_on_player_motion_changed)
 	if wave_theme_enabled:
 		Events.wave_changed.connect(_on_wave_changed)
+		Events.boss_wreck_exploded.connect(_on_boss_wreck_exploded)
 		_apply_theme_for_wave(maxi(global.wave, 1))
 
 
@@ -89,8 +92,14 @@ func _on_wave_changed(wave: int) -> void:
 	_apply_theme_for_wave(wave)
 
 
+# Act 1 moves from the home orbit to the violet orbit; the first boss wreck opens act 2 in the red nebulae.
+func _on_boss_wreck_exploded() -> void:
+	_act_two = true
+	_apply_theme_for_wave(maxi(global.wave, 2))
+
+
 func _apply_theme_for_wave(wave: int) -> void:
-	var theme_index := mini(maxi(floori(float(wave - 1) / float(WAVES_PER_THEME)), 0), THEME_TEXTURES.size() - 1)
+	var theme_index := RED_THEME if _act_two else mini(maxi(floori(float(wave - 1) / float(WAVES_PER_THEME)), 0), RED_THEME - 1)
 	if theme_index == _theme_index:
 		return
 	_theme_index = theme_index

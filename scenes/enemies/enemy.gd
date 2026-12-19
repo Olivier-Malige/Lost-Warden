@@ -3,11 +3,12 @@ extends Area2D
 
 const Layers := preload("res://core/collision_layers.gd")
 const EliteIndicatorScene := preload("res://scenes/enemies/elite_indicator.gd")
-const PlasmaCellScene := preload("res://scenes/ui/plasma_cell.tscn")
-const PROJECTILE_SPEED_MULTIPLIER := 1.1
+# Every enemy and boss shot flies a little slower than authored, so dense act 2 volleys stay readable.
+const PROJECTILE_SPEED_MULTIPLIER := 0.9
 const HIT_FLASH_MATERIAL := preload("res://scenes/effects/enemy_hit_flash.tres")
 const ELITE_EXPLOSION_SCALE := 1.25
 const ELITE_CAMERA_BOOST := 1.4
+const LARGE_XP_ORB := 4
 const ROCK_IDS: Array[StringName] = [&"asteroid_small", &"asteroid_large"]
 # Rocks bounce off each other: restitution, how long a fresh rock (a split fragment above all) ignores
 # the others, the share of its drift fall speed a bounce always leaves so rocks never stall on screen,
@@ -25,7 +26,6 @@ const ROCK_MAX_PUSH := 3.0
 ## Live drifting rocks in spawn order, so each pair is resolved once and in a repeatable order.
 static var _rocks: Array[Enemy] = []
 
-enum RewardDrop { NONE, PLASMA, POWER_UP }
 enum PatrolState { ENTERING, PATROLLING, EXITING }
 
 @export var definition: EnemyDefinition
@@ -66,6 +66,7 @@ var _chase_target: WeakRef
 var _chase_committed := false
 var _chase_exit_y := INF
 var _chase_exiting := false
+var _spawned_at := 0.0
 
 func _ready() -> void:
 	if definition == null:
@@ -76,6 +77,7 @@ func _ready() -> void:
 		push_error("EnemyDefinition contains invalid combat or presentation values for %s." % scene_file_path)
 		queue_free()
 		return
+	_spawned_at = global.survival_time
 	_apply_definition()
 	_resolve_shoot_timers()
 	_apply_spawn_context()
@@ -515,44 +517,31 @@ func impact_colors() -> PackedColorArray:
 	return definition.burst_colors if definition else PackedColorArray()
 
 func _award_player_kill() -> void:
-	global.register_kill(points, definition.id not in [&"asteroid_small", &"asteroid_large"])
-	var xp := _xp_for_roll(global.run_random.drops.randi_range(0, 99))
-	var plasma := _plasma_amount_for_roll(global.run_random.drops.randi_range(0, 99))
-	_drop_rewards(xp, plasma)
+	global.register_kill(points)
+	Events.kill_credited.emit(last_player_hit_owner)
+	Events.enemy_killed.emit(definition.id, global.survival_time - _spawned_at)
+	_drop_rewards(_xp_for_roll(global.run_random.drops.randi_range(0, 99)))
 
-# Spawns the pickups a kill earned. Bosses override it to hold them until their wreck blows apart.
-func _drop_rewards(xp: int, plasma: float) -> void:
-	if xp > 0:
-		Events.xp_spawn_requested.emit(xp, global_position)
-	if plasma > 0.0:
-		_spawn_plasma_cell(plasma)
+# Spawns the XP a kill earned as a small scatter: large orbs first, the rest as single-point orbs, so
+# every kill leaves several orbs to collect. Bosses override it to hold the orbs until their wreck blows apart.
+func _drop_rewards(xp: int) -> void:
+	var index := 0
+	while xp > 0:
+		var piece := LARGE_XP_ORB if xp >= LARGE_XP_ORB else 1
+		# Golden-angle offsets keep the scatter even and repeatable without touching the seeded run random.
+		var offset := Vector2.ZERO if index == 0 else Vector2.from_angle(index * 2.39996) * (4.0 + 3.0 * sqrt(index))
+		Events.xp_spawn_requested.emit(piece, global_position + offset)
+		xp -= piece
+		index += 1
 
 func _xp_for_roll(roll: int) -> int:
 	if _spawn_context.asteroid_fragment:
 		return 0
 	if elite:
-		return maxi(6, 3 * definition.xp_value)
-	return definition.xp_value if roll < definition.xp_drop_chance else 0
-
-func _plasma_amount_for_roll(roll: int) -> float:
-	if elite: return 25.0
-	return 12.5 if roll < definition.plasma_drop_chance else 0.0
-
-func _reward_for_roll(roll: int) -> RewardDrop:
-	if roll < definition.plasma_drop_chance:
-		return RewardDrop.PLASMA
-	return RewardDrop.NONE
-
-func _spawn_plasma_cell(amount: float) -> void:
-	call_deferred("_materialize_plasma_cell", amount, global_position)
-
-func _materialize_plasma_cell(amount: float, point: Vector2) -> void:
-	if not is_inside_tree() or get_parent().is_queued_for_deletion():
-		return
-	var plasma_cell := PlasmaCellScene.instantiate() as PlasmaCell
-	plasma_cell.charge_amount = amount
-	plasma_cell.position = get_parent().to_local(point)
-	get_parent().add_child(plasma_cell)
+		var elite_data := _spawn_context.elite_definition
+		var elite_xp := maxi(elite_data.xp_minimum, elite_data.xp_multiplier * definition.xp_value) if elite_data else maxi(12, 3 * definition.xp_value)
+		return roundi(elite_xp * _spawn_context.xp_multiplier)
+	return roundi(definition.xp_value * _spawn_context.xp_multiplier) if roll < definition.xp_drop_chance else 0
 
 func _drop_debris() -> void:
 	if definition.drop_scene == null:

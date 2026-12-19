@@ -48,9 +48,10 @@ func make_enemy(kind: String, elapsed: float, elite := false) -> Variant:
 
 func check_health_and_impacts() -> void:
 	var kinds := ["drone", "tie", "interceptor", "turret", "mother_ship", "mother_ship_turret", "asteroid", "big_asteroid"]
-	var base_health := [2.0, 2.0, 10.0, 56.0, 76.0, 19.0, 2.0, 8.0]
-	var coop_scale := [1.25, 1.25, 1.45, 1.6, 1.6, 1.45, 1.0, 1.0]
-	var health_bonus := [0.12, 0.12, 0.20, 0.35, 0.35, 0.20, 0.0, 0.0]
+	var base_health := [1.0, 2.0, 7.0, 56.0, 76.0, 19.0, 1.0, 8.0]
+	var coop_config = load("res://data/waves/wave_spawner_config.tres")
+	var coop_scale := [1.0, coop_config.coop_common_health_multiplier, coop_config.coop_specialist_health_multiplier, coop_config.coop_heavy_health_multiplier, coop_config.coop_heavy_health_multiplier, coop_config.coop_specialist_health_multiplier, 1.0, 1.0]
+	var health_bonus := [0.0, 0.12, 0.20, 0.35, 0.35, 0.20, 0.0, 0.0]
 	for coop in [false, true]:
 		globals.coop = coop
 		spawner._run_coop = coop
@@ -60,7 +61,7 @@ func check_health_and_impacts() -> void:
 			for index in kinds.size():
 				var data := definition(kinds[index])
 				var expected: float = coop_scale[index] if coop else 1.0
-				expected *= 1.0 + health_bonus[index] * minf(elapsed / 1200.0, 1.0)
+				expected *= 1.0 + health_bonus[index] * clampf(spawner.director._enemy_health_curve.sample(elapsed), 0.0, 1.0)
 				check(is_equal_approx(data.max_health * spawner._health_multiplier(data), base_health[index] * expected), "%s health: coop=%s elapsed=%s" % [kinds[index], coop, elapsed])
 		spawner.director.regular_elapsed = 0.0
 		for kind in ["drone", "tie"]:
@@ -75,14 +76,15 @@ func check_health_and_impacts() -> void:
 				while not enemy.destroyed and hits < 4:
 					enemy._hit_something(damage, false)
 					hits += 1
-				check(hits == ceili((2.5 if coop else 2.0) / damage), "%s opening impacts: coop=%s rank=%s" % [kind, coop, rank])
+				var opening: float = 1.0 if kind == "drone" else 2.0 * (spawner.config.coop_common_health_multiplier if coop else 1.0)
+				check(hits == ceili(opening / damage), "%s opening impacts: coop=%s rank=%s" % [kind, coop, rank])
 				enemy.free()
 	globals.coop = false
 	spawner._run_coop = false
 	var fractional = make_enemy("drone", 0.0, true)
 	fractional._hit_something(1.25, false)
-	check(is_equal_approx(fractional.life, 4.75), "fractional damage must remain in enemy health")
-	check(is_equal_approx(fractional._elite_indicator.current_health, 4.75), "elite bar must retain fractional health")
+	check(is_equal_approx(fractional.life, fractional.max_life - 1.25), "fractional damage must remain in enemy health")
+	check(is_equal_approx(fractional._elite_indicator.current_health, fractional.max_life - 1.25), "elite bar must retain fractional health")
 	fractional.free()
 
 func check_upgrades_and_rewards() -> void:
@@ -95,18 +97,6 @@ func check_upgrades_and_rewards() -> void:
 	for rank in range(1, 5):
 		loadout.apply(SIDE)
 		check(is_equal_approx(loadout.side_base_damage, SIDE.rank_value(rank)), "side base damage must follow the authored four ranks")
-	var reward_kinds := ["drone", "tie", "interceptor", "turret", "mother_ship", "mother_ship_turret", "asteroid", "big_asteroid"]
-	var power_chances := [0, 0, 0, 0, 0, 0, 0, 0]
-	var plasma_chances := [11, 12, 63, 59, 55, 30, 4, 9]
-	for index in reward_kinds.size():
-		var kind: String = reward_kinds[index]
-		var enemy = make_enemy(kind, 1.0)
-		var counts := [0, 0, 0]
-		for roll in range(100):
-			counts[enemy._reward_for_roll(roll)] += 1
-		check(counts[enemy.RewardDrop.PLASMA] == plasma_chances[index], "%s plasma probability must remain unchanged" % kind)
-		check(counts[enemy.RewardDrop.POWER_UP] == power_chances[index], "%s must no longer emit direct power-ups" % kind)
-		enemy.free()
 	var pool := ProjectilePool.new()
 	stage.add_child(pool)
 	var packed: PackedScene = load("res://scenes/player/player_shot.tscn")
@@ -159,7 +149,7 @@ func check_duo_death() -> void:
 	world.nbr_Player = 2
 	world._on_player_died()
 	check(world.nbr_Player == 1 and globals.coop, "one-player death must leave the duo run active")
-	check(spawner._enemy_cap() == 90 and is_equal_approx(spawner._health_multiplier(definition("drone")), 1.25), "future spawns must retain duo durability and caps after death")
+	check(spawner._enemy_cap() == 90 and is_equal_approx(spawner._health_multiplier(definition("tie")), spawner.config.coop_common_health_multiplier), "future spawns must retain duo durability and caps after death")
 	world.free()
 
 func run() -> void:

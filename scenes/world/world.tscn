@@ -28,21 +28,6 @@ corner_radius_bottom_left = 2
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxPlasmaBackground"]
-bg_color = Color(0.027451, 0.0313726, 0.0666667, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.36, 0.58, 0.9)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxPlasmaFill"]
-bg_color = Color(0.74, 0.59, 0.9, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
-
 [node name="world" type="Node2D" unique_id=871126695]
 process_mode = 1
 texture_filter = 1
@@ -179,27 +164,6 @@ SIDE 0/7"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="plasma_holder_player1" type="VBoxContainer" parent="hud/LeftColumn" unique_id=402816331]
-visible = false
-custom_minimum_size = Vector2(0, 24)
-layout_mode = 2
-theme_override_constants/separation = 1
-
-[node name="label" type="Label" parent="hud/LeftColumn/plasma_holder_player1" unique_id=2113360214]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 12
-text = "PLASMA"
-horizontal_alignment = 1
-
-[node name="plasma_player1" type="ProgressBar" parent="hud/LeftColumn/plasma_holder_player1" unique_id=388242266]
-custom_minimum_size = Vector2(84, 8)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_styles/background = SubResource("StyleBoxPlasmaBackground")
-theme_override_styles/fill = SubResource("StyleBoxPlasmaFill")
-show_percentage = false
-
 [node name="LeftSpacer" type="Control" parent="hud/LeftColumn" unique_id=445969611]
 layout_mode = 2
 size_flags_vertical = 3
@@ -245,27 +209,6 @@ RATE 0/8
 SIDE 0/7"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="plasma_holder_player2" type="VBoxContainer" parent="hud/RightColumn" unique_id=975394743]
-visible = false
-custom_minimum_size = Vector2(0, 24)
-layout_mode = 2
-theme_override_constants/separation = 1
-
-[node name="label" type="Label" parent="hud/RightColumn/plasma_holder_player2" unique_id=906946759]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 12
-text = "PLASMA"
-horizontal_alignment = 1
-
-[node name="plasma_player2" type="ProgressBar" parent="hud/RightColumn/plasma_holder_player2" unique_id=579230451]
-custom_minimum_size = Vector2(84, 8)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_styles/background = SubResource("StyleBoxPlasmaBackground")
-theme_override_styles/fill = SubResource("StyleBoxPlasmaFill")
-show_percentage = false
 
 [node name="RightSpacer" type="Control" parent="hud/RightColumn" unique_id=1455964552]
 layout_mode = 2

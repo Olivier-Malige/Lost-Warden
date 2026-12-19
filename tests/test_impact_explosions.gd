@@ -208,7 +208,7 @@ func sources_and_cooldowns() -> void:
 		await settle()
 		strike(packet(3, kind), source_target)
 		await complete_blasts()
-		check((splash_target.life < 100) == (kind in [PlayerHitSnapshot.Kind.GUN, PlayerHitSnapshot.Kind.SIDE_GUN, PlayerHitSnapshot.Kind.DRONE, PlayerHitSnapshot.Kind.MISSILE, PlayerHitSnapshot.Kind.SATELLITE]), "only compatible direct sources trigger explosions: %d" % kind)
+		check((splash_target.life < 100) == (kind in [PlayerHitSnapshot.Kind.GUN, PlayerHitSnapshot.Kind.SIDE_GUN, PlayerHitSnapshot.Kind.DRONE, PlayerHitSnapshot.Kind.MISSILE, PlayerHitSnapshot.Kind.SATELLITE, PlayerHitSnapshot.Kind.PLASMA]), "only compatible direct sources trigger explosions: %d" % kind)
 	await reset_case()
 	effects.set_physics_process(false)
 	for value in 5: p1.loadout.apply_foundation(&"fire_rate")
@@ -390,7 +390,8 @@ func actual_satellite() -> void:
 	await settle()
 	satellites._resolve_contacts()
 	await complete_blasts()
-	check(origin.life == 99 and is_equal_approx(neighbor.life, 99.3), "real satellite overlap uses the same bounded explosion contract")
+	var contact: float = load("res://data/upgrades/orbiting_satellites.tres").rank_value(1)
+	check(is_equal_approx(origin.life, 100.0 - contact) and is_equal_approx(neighbor.life, 100.0 - contact * 0.7), "real satellite overlap uses the same bounded explosion contract")
 
 func chains_and_rewards() -> void:
 	await reset_case()
@@ -407,7 +408,6 @@ func chains_and_rewards() -> void:
 	await reset_case()
 	origin = tiny_enemy(&"origin", Vector2(240, 200))
 	var victim = tiny_enemy(&"victim", Vector2(260, 200), 1)
-	victim.definition.plasma_drop_chance = 100
 	await settle()
 	var before_score: int = globals.score
 	var before_kills: int = globals.eliminations
@@ -415,8 +415,6 @@ func chains_and_rewards() -> void:
 	await complete_blasts()
 	check(victim.destroyed and victim.last_player_hit_owner == &"player1" and xp_events == 1 and globals.score > before_score and globals.eliminations == before_kills + 1, "splash kills retain normal owner credit, score, XP and one elimination")
 	check(not victim.receive_player_hit(100, &"player2") and xp_events == 1, "duplicate contact cannot repeat a splash kill reward")
-	var cells := stage.get_children().filter(func(child): return child.scene_file_path == "res://scenes/ui/plasma_cell.tscn")
-	check(cells.size() == 1 and cells[0].charge_amount == 12.5, "a guaranteed secondary plasma drop spawns exactly one normal cell")
 
 func boss_surfaces() -> void:
 	await reset_case()

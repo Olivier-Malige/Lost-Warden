@@ -86,9 +86,10 @@ func _simulate(coop: bool) -> Array[StringName]:
 		_check(spawner._active_elite_count() <= spawner.config.elite_cap, "promotions fit the elite cap")
 		_check(spawner._budget_left >= 0.0, "formations fit the available budget")
 		max_tier = maxi(max_tier, director.survival_tier())
-		if spawner._offensive_formations() == 2:
+		var formations: int = spawner._offensive_formations()
+		_check(formations <= (3 if director.survival_tier() >= 3 else 2), "heavy formations fit the act 2 limit")
+		if formations >= 2:
 			saw_pair = true
-			_check(director.survival_tier() >= 3, "two formations require tier three")
 		await process_frame
 		if tick % 3 == 2:
 			_clear_field(spawner)
@@ -197,10 +198,13 @@ func _test_attack_windows() -> void:
 	var centers: Array[Vector2] = bomber._bombs
 	_check(centers.size() == 2 and centers[0].distance_to(centers[1]) > 72.0, "bomb markers leave an opening")
 	_check(is_equal_approx(bomber._bomb_world_position(centers[0]).x, centers[0].x + 64.0), "bomb damage follows the centered playfield")
-	bomber._physics_process(0.89)
+	bomber._physics_process(bomber.BOMB_WIND_UP - 0.01)
 	_check(bomber._stage == 1, "the bomber leaves the marker before the impact")
 	bomber._physics_process(0.02)
 	_check(bomber._stage == 2, "the bomber impacts after the warning")
+	var held_at: float = bomber.position.y
+	bomber._physics_process(bomber._left + bomber.BOMBER_REARM + 0.01)
+	_check(bomber._stage == 1 and is_equal_approx(bomber.position.y, held_at), "the bomber holds on screen and marks a new strike")
 	spawner.stop_run()
 	spawner.free()
 
