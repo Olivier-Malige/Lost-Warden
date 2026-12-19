@@ -1,0 +1,138 @@
+# Builds every platform and ships them. A pushed alpha-* tag publishes to GitHub Releases and itch.io;
+# a push to a ci/* branch, or a manual run with publish off, only builds and keeps the zips as artifacts.
+name: Release
+
+on:
+  push:
+    tags: ["alpha-*"]
+    branches: ["ci/**"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to GitHub Releases and itch.io"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.8"
+  ITCH_TARGET: arknoid/lost-warden
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read release info
+        id: info
+        run: |
+          version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          label=$(sed -n 's/^config\/release_label="\(.*\)"/\1/p' project.godot)
+          publish=false
+          if [[ "$GITHUB_REF_TYPE" == "tag" || "${{ inputs.publish }}" == "true" ]]; then publish=true; fi
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "$label" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match config/release_label $label"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Building $label ($version), publish=$publish"
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-stable
+
+      - name: Install Godot and export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot ~/.local/share/godot/export_templates
+          curl -sSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d ~/godot
+          curl -sSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q templates.tpz -d ~/.local/share/godot/export_templates
+          mv ~/.local/share/godot/export_templates/templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          rm godot.zip templates.tpz
+
+      - name: Write telemetry key
+        env:
+          POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+        run: |
+          if [[ -z "$POSTHOG_API_KEY" ]]; then
+            echo "::warning::POSTHOG_API_KEY is not set, builds ship with telemetry disabled"
+          else
+            printf '[posthog]\napi_key="%s"\n' "$POSTHOG_API_KEY" > data/telemetry/posthog_key.cfg
+          fi
+
+      - name: Export
+        run: |
+          godot=~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          mkdir -p build/windows build/linux build/web
+          $godot --headless --path . --import
+          $godot --headless --path . --export-release "Windows Desktop" build/windows/lost-warden.exe
+          $godot --headless --path . --export-release "Linux/X11" build/linux/lost-warden.x86_64
+          $godot --headless --path . --export-release "Web" build/web/index.html
+          for f in build/windows/lost-warden.exe build/linux/lost-warden.x86_64 build/web/index.html; do
+            [[ -s "$f" ]] || { echo "::error::Missing export $f"; exit 1; }
+          done
+
+      - name: Zip builds
+        run: |
+          label=${{ steps.info.outputs.label }}
+          for platform in windows linux web; do
+            (cd build/$platform && zip -qr "../Lost-Warden-$label-$platform.zip" .)
+          done
+          ls -la build/*.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lost-Warden-${{ steps.info.outputs.label }}
+          path: build/*.zip
+          retention-days: 7
+
+      - name: Publish GitHub release
+        if: steps.info.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          label=${{ steps.info.outputs.label }}
+          notes="docs/releases/${label//-/_}.md"
+          [[ -f "$notes" ]] || notes=/dev/null
+          if gh release view "$label" > /dev/null 2>&1; then
+            gh release upload "$label" build/*.zip --clobber
+          else
+            gh release create "$label" build/*.zip --title "Lost Warden ${label^}" --notes-file "$notes" --prerelease
+          fi
+
+      - name: Install butler
+        run: |
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+
+      # Build-only runs still prove the itch key works, so a release tag never fails on credentials.
+      - name: Check itch.io access
+        if: steps.info.outputs.publish != 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [[ -z "$BUTLER_API_KEY" ]]; then echo "::warning::BUTLER_API_KEY is not set"; exit 0; fi
+          ./butler/butler status "$ITCH_TARGET"
+
+      - name: Push to itch.io
+        if: steps.info.outputs.publish == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          version=${{ steps.info.outputs.version }}
+          ./butler/butler push build/windows "$ITCH_TARGET:windows" --userversion "$version"
+          ./butler/butler push build/linux "$ITCH_TARGET:linux" --userversion "$version"
+          ./butler/butler push build/web "$ITCH_TARGET:html5" --userversion "$version"
