@@ -560,6 +560,11 @@ func _drop_debris() -> void:
 	var debris_rng := RandomNumberGenerator.new()
 	debris_rng.seed = _derived_seed(_spawn_context.movement_seed, 701)
 	for index in range(definition.drop_count):
+		var drop_position := global_position + Vector2(debris_rng.randf_range(-definition.drop_range, definition.drop_range), debris_rng.randf_range(-definition.drop_range, definition.drop_range))
+		# A fragment born below the screen drifts away unseen and never fires screen_exited, so it would linger
+		# forever and hold back the boss. Fragments above the top still fall into view.
+		if drop_position.y > get_viewport_rect().end.y:
+			continue
 		var debris := definition.drop_scene.instantiate()
 		if debris is Enemy:
 			var debris_context := EnemySpawnContext.new()
@@ -568,7 +573,6 @@ func _drop_debris() -> void:
 			debris_context.movement_seed = _derived_seed(_spawn_context.movement_seed, index + 1)
 			debris_context.formation_seed = _spawn_context.formation_seed
 			debris.configure_spawn(debris_context)
-		var drop_position := global_position + Vector2(debris_rng.randf_range(-definition.drop_range, definition.drop_range), debris_rng.randf_range(-definition.drop_range, definition.drop_range))
 		debris.position = get_parent().to_local(drop_position)
 		if debris is Enemy and get_parent().has_method("queue_enemy"):
 			get_parent().queue_enemy(debris)

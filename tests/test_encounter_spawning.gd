@@ -314,6 +314,24 @@ func _run() -> void:
 	await _test_caps(true)
 	await _test_state_and_mode()
 	_check(await _debris_trace(false) == await _debris_trace(true), "debris positions are independent of cosmetic randomness")
+	await _test_offscreen_debris()
 	await _test_debug_skip()
 	print("Encounter spawning: %d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures else 0)
+
+func _test_offscreen_debris() -> void:
+	var spawner = _make_spawner(15)
+	var asteroid = load("res://scenes/enemies/big_asteroid.tscn").instantiate()
+	var context := EnemySpawnContext.new()
+	context.movement_seed = 77
+	asteroid.configure_spawn(context)
+	asteroid.position = Vector2(320, 100)
+	spawner.queue_enemy(asteroid)
+	await process_frame
+	asteroid.global_position = Vector2(asteroid.global_position.x, root.get_visible_rect().size.y + 80.0)
+	asteroid._drop_debris()
+	await process_frame
+	var fragments: Array = spawner.get_children().filter(func(child): return child != asteroid and child.is_in_group("enemy"))
+	_check(fragments.is_empty(), "a large asteroid destroyed below the screen leaves no unseen debris to hold back the boss")
+	spawner.stop_run()
+	spawner.free()
