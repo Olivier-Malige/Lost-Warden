@@ -82,6 +82,7 @@ script = ExtResource("8")
 shape = SubResource("Cannon")
 
 [node name="ExplosionSound" type="AudioStreamPlayer2D" parent="PortCannon"]
+bus = &"Sounds"
 stream = ExtResource("9")
 volume_db = 0.0
 
@@ -93,6 +94,7 @@ script = ExtResource("8")
 shape = SubResource("Cannon")
 
 [node name="ExplosionSound" type="AudioStreamPlayer2D" parent="StarboardCannon"]
+bus = &"Sounds"
 stream = ExtResource("9")
 volume_db = 0.0
 
@@ -110,12 +112,15 @@ polygon = PackedVector2Array(62, 15, 55, -2, 30, -18, 22, -40, 12, -44, 12, 30, 
 libraries = {&"": SubResource("Animations")}
 
 [node name="sound_Hit" type="AudioStreamPlayer2D" parent="."]
+bus = &"Sounds"
 
 [node name="sound_Explode" type="AudioStreamPlayer2D" parent="."]
+bus = &"Sounds"
 stream = ExtResource("5")
 volume_db = 6.0
 
 [node name="sound_Shooting" type="AudioStreamPlayer2D" parent="."]
+bus = &"Sounds"
 stream = ExtResource("6")
 
 [connection signal="area_entered" from="." to="." method="_on_area_entered"]

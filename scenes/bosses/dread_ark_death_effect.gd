@@ -100,9 +100,11 @@ func _ready() -> void:
 	z_index = 10
 	_small_sound.stream = SMALL_SOUND
 	_small_sound.volume_db = -2.0
+	_small_sound.bus = &"Sounds"
 	add_child(_small_sound)
 	_final_sound.stream = FINAL_SOUND
 	_final_sound.volume_db = 6.0
+	_final_sound.bus = &"Sounds"
 	add_child(_final_sound)
 	_torn = [hull_texture in [DAMAGED_HULLS[0], DAMAGED_HULLS[2]], hull_texture in [DAMAGED_HULLS[1], DAMAGED_HULLS[2]]]
 	Events.screen_shake_requested.emit(14.0, 0.3)
