@@ -1,0 +1,72 @@
+extends Node
+
+## Plays frequent one-shot sound effects through small per-family voice pools.
+## Dense scenes would otherwise stack dozens of identical sounds into noise, and web
+## builds skip bus effects, so voice limits are the only mix control that works everywhere.
+
+const BUS := &"Sounds"
+## voices: simultaneous sounds kept for the family.
+## pitch: random spread applied to each play, so repeats do not sound mechanical.
+## cooldown_ms: the same stream replayed this soon is dropped, as it only adds volume.
+## steal: when every voice is busy, restart the oldest instead of dropping the new sound.
+## The player's own shots steal so the firing rhythm never has holes.
+const FAMILIES := {
+	&"player_shot": {voices = 3, pitch = 0.03, cooldown_ms = 0, steal = true},
+	&"impact": {voices = 4, pitch = 0.05, cooldown_ms = 40, steal = false},
+	&"explosion": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
+	&"enemy_shot": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
+}
+
+var _voices: Dictionary[StringName, Array] = {}
+var _last_played: Dictionary[AudioStream, int] = {}
+var _rng := RandomNumberGenerator.new()
+
+func _ready() -> void:
+	# Sounds must finish during pause and screen fades instead of freezing mid-play.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_rng.randomize()
+	for family: StringName in FAMILIES:
+		var pool: Array[AudioStreamPlayer2D] = []
+		for index in int(FAMILIES[family].voices):
+			var voice := AudioStreamPlayer2D.new()
+			voice.name = "%s_%d" % [family, index]
+			voice.bus = BUS
+			add_child(voice)
+			pool.append(voice)
+		_voices[family] = pool
+
+## Plays the stream, volume and position held by a scene's AudioStreamPlayer2D, which stays
+## the place where each enemy or weapon declares its sound.
+func play_from(source: AudioStreamPlayer2D, family: StringName) -> bool:
+	if source == null:
+		return false
+	return play(source.stream, family, source.global_position, source.volume_db)
+
+func play(stream: AudioStream, family: StringName, at: Vector2, volume_db := 0.0) -> bool:
+	if stream == null or not _voices.has(family):
+		return false
+	var settings: Dictionary = FAMILIES[family]
+	var now := Time.get_ticks_msec()
+	var cooldown: int = settings.cooldown_ms
+	if cooldown > 0 and now - _last_played.get(stream, -cooldown) < cooldown:
+		return false
+	var voice := _free_voice(family, settings.steal)
+	if voice == null:
+		return false
+	_last_played[stream] = now
+	var spread: float = settings.pitch
+	voice.stream = stream
+	voice.volume_db = volume_db
+	voice.pitch_scale = 1.0 + _rng.randf_range(-spread, spread)
+	voice.global_position = at
+	voice.play()
+	return true
+
+func _free_voice(family: StringName, steal: bool) -> AudioStreamPlayer2D:
+	var oldest: AudioStreamPlayer2D = null
+	for voice: AudioStreamPlayer2D in _voices[family]:
+		if not voice.playing:
+			return voice
+		if oldest == null or voice.get_playback_position() > oldest.get_playback_position():
+			oldest = voice
+	return oldest if steal else null

@@ -112,7 +112,7 @@ func fire_primary() -> void:
 	_spawn_gun(Player.WEAPON_PRIMARY.projectile, player.primary_origin, Player.WEAPON_PRIMARY.damage, PlayerHitSnapshot.Kind.GUN)
 	player.play_shot_recoil()
 	_muzzle_flash()
-	player.shooting_audio.playing = true
+	Sfx.play_from(player.shooting_audio, &"player_shot")
 	player.canShooting = false
 	player.shooting_delay_timer.start()
 	if player.loadout.side_shot:

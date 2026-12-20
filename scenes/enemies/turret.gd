@@ -201,7 +201,7 @@ func _fire_aimed_projectile() -> void:
 	var spread_radians := deg_to_rad(AIM_SPREAD[_burst_index])
 	_spawn_shot_velocity(TurretShot, origin, direction.rotated(spread_radians) * AIM_SPEED * shot_speed_multiplier)
 	_burst_index += 1
-	$sound_Shooting.playing = true
+	Sfx.play_from($sound_Shooting, &"enemy_shot")
 
 func _begin_ring_telegraph() -> void:
 	_attack_state = AttackState.RING_TELEGRAPH
@@ -219,7 +219,7 @@ func _fire_ring() -> void:
 		var angle := _ring_offset + TAU * float(index) / float(RING_SHOT_COUNT)
 		_spawn_shot_velocity(TurretShot, _shoot_origin.global_position, Vector2.DOWN.rotated(angle) * RING_SPEED * shot_speed_multiplier)
 	_ring_offset = deg_to_rad(RING_OFFSET_DEGREES) if is_zero_approx(_ring_offset) else 0.0
-	$sound_Shooting.playing = true
+	Sfx.play_from($sound_Shooting, &"enemy_shot")
 	_attack_state = AttackState.RING_COOLDOWN
 	_schedule(RING_COOLDOWN)
 

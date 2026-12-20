@@ -417,7 +417,7 @@ func _hit_something(dmg: float = 0.0, impact_feedback := true) -> void:
 	if _elite_indicator:
 		_elite_indicator.set_health(life)
 	if impact_feedback:
-		$sound_Hit.playing = true
+		Sfx.play_from($sound_Hit, &"impact")
 		position.y -= 5.0
 	if life <= 0:
 		_destroy()
@@ -479,7 +479,7 @@ func _destroy() -> void:
 	if weight >= 0.1 or elite:
 		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, lerpf(0.08, 0.14, weight) * camera), lerpf(0.08, 0.14, weight))
 	_spawn_destruction_burst(weight)
-	$sound_Explode.playing = true
+	Sfx.play_from($sound_Explode, &"explosion")
 	$anim.play("explode")
 	$CollisionShape2D.set_deferred("disabled", true)
 	set_deferred("monitoring", false)

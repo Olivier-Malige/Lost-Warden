@@ -21,6 +21,7 @@ config/release_label="alpha-11.1"
 
 global="*res://core/global.gd"
 Events="*res://core/events.gd"
+Sfx="*res://core/sfx.gd"
 Telemetry="*res://core/telemetry.gd"
 PostHog="*res://addons/posthog/posthog.gd"
 
