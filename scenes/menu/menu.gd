@@ -40,6 +40,7 @@ const STICK_REARM := 0.3
 var _stick_steps: Dictionary = {}
 const VOLUME_STEP := 10
 const VOLUME_SLIDER_WIDTH := 60.0
+const VOLUME_SLIDER_GAP := 12.0
 const VOLUME_KINDS := ["music", "sound"]
 var _volume_sliders: Dictionary[String, HSlider] = {}
 
@@ -95,19 +96,15 @@ func _ready() -> void:
 # left/right on the focused button moves it, and the mouse can drag it directly.
 func _add_volume_slider(kind: String) -> void:
 	var button: Button = get_node(BUTTON_GROUP + "/" + kind)
-	# Reserve the slider's width on the right so the centered label sits in the remaining space.
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
-		var style := button.get_theme_stylebox(state).duplicate() as StyleBox
-		style.content_margin_right = VOLUME_SLIDER_WIDTH + 16.0
-		button.add_theme_stylebox_override(state, style)
+		button.add_theme_stylebox_override(state, button.get_theme_stylebox(state).duplicate())
 	var slider := HSlider.new()
 	slider.name = "Slider"
 	slider.max_value = 100
 	slider.step = VOLUME_STEP
 	slider.focus_mode = Control.FOCUS_NONE
-	slider.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	slider.offset_left = -VOLUME_SLIDER_WIDTH - 8.0
-	slider.offset_right = -8.0
+	slider.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.9)
 	track.content_margin_top = 2.0
@@ -128,6 +125,20 @@ func _add_volume_slider(kind: String) -> void:
 	slider.drag_ended.connect(func(_changed: bool) -> void: global.save_Data())
 	button.add_child(slider)
 	_volume_sliders[kind] = slider
+	button.resized.connect(_center_volume_option.bind(kind))
+
+
+# Centers the label and its slider as one group, since their combined width changes with the label.
+func _center_volume_option(kind: String) -> void:
+	var button: Button = get_node(BUTTON_GROUP + "/" + kind)
+	var font := button.get_theme_font(&"font")
+	var text_width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
+	var left := floorf((button.size.x - text_width - VOLUME_SLIDER_GAP - VOLUME_SLIDER_WIDTH) * 0.5)
+	for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
+		button.get_theme_stylebox(state).content_margin_left = left
+	var slider := _volume_sliders[kind]
+	slider.offset_left = left + text_width + VOLUME_SLIDER_GAP
+	slider.offset_right = slider.offset_left + VOLUME_SLIDER_WIDTH
 
 
 func _on_volume_changed(value: float, kind: String) -> void:
@@ -361,6 +372,7 @@ func _set_volume_label(kind: String) -> void:
 	var percent := global.volume_percent(kind)
 	_volume_sliders[kind].set_value_no_signal(percent)
 	get_node(BUTTON_GROUP + "/" + kind).set_text(kind.to_upper() if percent > 0 else kind.to_upper() + " : OFF")
+	_center_volume_option(kind)
 
 
 func _fullscreen_label() -> String:
