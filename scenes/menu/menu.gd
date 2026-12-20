@@ -39,6 +39,7 @@ const STICK_PRESS := 0.5
 const STICK_REARM := 0.3
 var _stick_steps: Dictionary = {}
 const VOLUME_STEP := 10
+const VOLUME_SLIDER_WIDTH := 90.0
 const VOLUME_KINDS := ["music", "sound"]
 var _volume_sliders: Dictionary[String, HSlider] = {}
 
@@ -94,18 +95,18 @@ func _ready() -> void:
 # left/right on the focused button moves it, and the mouse can drag it directly.
 func _add_volume_slider(kind: String) -> void:
 	var button: Button = get_node(BUTTON_GROUP + "/" + kind)
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# Reserve the slider's width on the right so the centered label sits in the remaining space.
 	for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
 		var style := button.get_theme_stylebox(state).duplicate() as StyleBox
-		style.content_margin_left = 8.0
+		style.content_margin_right = VOLUME_SLIDER_WIDTH + 16.0
 		button.add_theme_stylebox_override(state, style)
 	var slider := HSlider.new()
 	slider.name = "Slider"
 	slider.max_value = 100
 	slider.step = VOLUME_STEP
 	slider.focus_mode = Control.FOCUS_NONE
-	slider.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	slider.anchor_left = 0.55
+	slider.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	slider.offset_left = -VOLUME_SLIDER_WIDTH - 8.0
 	slider.offset_right = -8.0
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.9)
