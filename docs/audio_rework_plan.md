@@ -134,6 +134,23 @@ Decided on 2026-12-20. Frequent sounds lean 16-bit (dry, short, gritty); rare, b
 | Fruity Parametric EQ 2, Fruity Limiter | Frequency placement, -1 dB ceiling | On each family track and on the master |
 | Fruity Reeverb 2, Fruity Delay 3 | Rare sounds only | Reverb on frequent sounds muddies the mix |
 
+#### Vital: the main synth on the synthwave side
+
+Vital replaces FLEX, Harmless and Sytrus for every synthwave sound and most hybrid ones. It is faster to tune because everything is visible and modulation is drag and drop. 3x Osc stays simpler for small 16-bit blips.
+
+| Where | Vital setting |
+| --- | --- |
+| Beam, boss warning, Dread Ark, level-up, upgrade opening | Saw oscillator (Basic Shapes wavetable), Unison 3 to 5 voices, Detune 10 to 20 |
+| Every pitch envelope ("pew", drops, rises) | Drag ENV 2 onto the oscillator's Transpose and set the amount in semitones. Shape the decay with the envelope's curve handle. |
+| Telegraph rises and boss charges | LFO in Envelope mode (one pass), synced to the target length. Mod Remap to speed up the end of the rise. |
+| Energy chain, crackles | Random LFO (sample and hold) on Transpose and filter |
+| Metallic sounds (critical impacts, Bastion, Sniper) | Oscillator FM or RM warp mode with a non-integer ratio |
+| Noise (impacts, explosions, whooshes) | Vital's Sample source with white or pink noise, plus filter and envelope |
+| Effects | Vital's own Distortion, Chorus, Delay and Reverb instead of FL plugins, so a preset holds the whole sound |
+
+- **Mono is mandatory:** set unison Stereo Spread to 0 on every patch, or a sound that feels wide in FL thins out once summed to mono in game.
+- **Custom presets:** save one Vital preset per family (Player, Impacts, Synthwave, Telegraphs) to keep each batch consistent.
+
 #### Build in 3 layers
 
 Almost every action sound uses the same recipe: an **attack** (0 to 20 ms, a click or noise, gives the punch), a **body** (50 to 300 ms, tonal, gives the identity) and a **tail** (filtered noise or reverb, gives the weight). Save each good layer as a preset: it will serve other sounds.
