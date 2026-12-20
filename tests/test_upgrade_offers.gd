@@ -4,7 +4,7 @@ const CONFIG: ProgressionConfig = preload("res://data/progression/progression_co
 const CATALOG: UpgradeTable = preload("res://data/upgrades/foundation_catalog.tres")
 const LEGACY: UpgradeTable = preload("res://data/upgrades/upgrade_table.tres")
 const STATS: PlayerStats = preload("res://data/player/player_stats.tres")
-const FULL := {"energy": 12, "shield": 3}
+const FULL := {"energy": 6, "shield": 3}
 
 var checks := 0
 var failures := 0
@@ -137,14 +137,14 @@ func check_rewards_and_capacity() -> void:
 	var build := fresh()
 	check(not build.can_apply_foundation(&"energy", FULL) and build.can_apply_foundation(&"shield", FULL), "full vitals must suppress reward offers")
 	check(not build.can_apply_foundation(&"energy") and build.can_apply_foundation(&"shield"), "reflector acquisition is independent of consumable vital snapshots")
-	var vitals := {"energy": 11, "shield": 2}
+	var vitals := {"energy": 5, "shield": 2}
 	var repair := build.apply_foundation(&"energy", vitals)
 	var shield := build.apply_foundation(&"shield", vitals)
-	check(repair.applied and repair.reward.value == 12 and repair.reward.amount == 1, "repair must clamp immediately to twelve")
+	check(repair.applied and repair.reward.value == 6 and repair.reward.amount == 1, "repair must clamp immediately to the hull cap")
 	check(shield.applied and shield.rank == 1 and shield.reward.is_empty(), "shield acquisition must occupy a ranked utility instead of returning a consumable update")
-	check(vitals == {"energy": 11, "shield": 2}, "reward application must return updates without mutating caller-owned vitals")
+	check(vitals == {"energy": 5, "shield": 2}, "reward application must return updates without mutating caller-owned vitals")
 	for index in 5:
-		check(build.apply_foundation(&"energy", {"energy": 3}).reward.value == 6, "repairs must remain repeatable without acquiring ranks")
+		check(build.apply_foundation(&"energy", {"energy": 1}).reward.value == 4, "repairs must remain repeatable without acquiring ranks")
 	check(build.acquired_ranks == {&"shield": 1} and build.foundation_snapshot().utility_count == 1, "repairs do not add ranks while the reflector occupies one utility slot")
 	check(not build.apply_foundation(&"score").applied, "score fallback must never be manually applied as a normal family/reward")
 	var utilities: Array[StringName] = [&"speed", &"damage", &"fire_rate", &"orb_magnet", &"beam_power", &"beam_piercing", &"shield", &"reactive_armor", &"retaliation_pulse"]
@@ -221,13 +221,13 @@ func check_offer_policy() -> void:
 	var reward_only := subset([&"energy"])
 	var reward_build := fresh(reward_only)
 	check(reward_only.generate_offers(reward_build.foundation_snapshot(), FULL, rng(1), CONFIG).fallback_score == 500, "inapplicable rewards must not compete with automatic fallback")
-	check(reward_only.generate_offers(reward_build.foundation_snapshot(), {"energy": 11, "shield": 3}, rng(1), CONFIG).offers.size() == 1, "only applicable repeatable rewards may appear")
+	check(reward_only.generate_offers(reward_build.foundation_snapshot(), {"energy": 5, "shield": 3}, rng(1), CONFIG).offers.size() == 1, "only applicable repeatable rewards may appear")
 	var weighted := subset([&"speed", &"energy"])
 	var weighted_build := fresh(weighted)
 	for seed_value in range(50):
 		var expected_rng := rng(seed_value)
-		var expected_id := &"energy" if expected_rng.randf() < CONFIG.repair_offer_min_chance else (&"speed" if expected_rng.randi_range(1, 15) <= 10 else &"energy")
-		var hand := weighted.generate_offers(weighted_build.foundation_snapshot(), {"energy": 11}, rng(seed_value), CONFIG)
+		var expected_id := &"energy" if expected_rng.randf() < maxf(1.0 / CONFIG.energy_max, CONFIG.repair_offer_min_chance) else (&"speed" if expected_rng.randi_range(1, 15) <= 10 else &"energy")
+		var hand := weighted.generate_offers(weighted_build.foundation_snapshot(), {"energy": 5}, rng(seed_value), CONFIG)
 		check(hand.offers[0].id == expected_id, "a light repair reservation precedes the exact authored 10:5 family/reward weights")
 
 func check_category_choices() -> void:
@@ -289,7 +289,7 @@ func trace(seed_value: int, reverse_players := false, unrelated_noise := false) 
 				streams.enemies.randi()
 				streams.drops.randi()
 		var p1_view := {"build": p1.foundation_snapshot(), "vitals": FULL.duplicate()}
-		var p2_view := {"build": p2.foundation_snapshot(), "vitals": {"energy": 5, "shield": 1}}
+		var p2_view := {"build": p2.foundation_snapshot(), "vitals": {"energy": 2, "shield": 1}}
 		var participants := {&"player2": p2_view, &"player1": p1_view} if reverse_players else {&"player1": p1_view, &"player2": p2_view}
 		var hands := CATALOG.generate_player_offers(participants, streams.upgrades, CONFIG, level == 2)
 		result.append([ids(hands.player1), ids(hands.player2)])
@@ -356,12 +356,17 @@ func run() -> void:
 func check_repair_reservation() -> void:
 	var build := fresh()
 	var light := 0
+	var heavy := 0
 	for seed_value in range(400):
-		var hand := CATALOG.generate_offers(build.foundation_snapshot(), {"energy": 6, "shield": 3}, rng(seed_value), CONFIG)
-		check(hand.offers.size() == 3 and hand.offers.any(func(offer): return offer.id == &"energy"), "a half-broken hull always gets a repair card among three choices")
+		var hand := CATALOG.generate_offers(build.foundation_snapshot(), {"energy": 1, "shield": 3}, rng(seed_value), CONFIG)
+		check(hand.offers.size() == 3, "a damaged hull still gets three choices")
+		if hand.offers.any(func(offer): return offer.id == &"energy"):
+			heavy += 1
 		check(hand.offers.any(func(offer): return offer.category == UpgradeDefinition.Category.OFFENSIVE) and hand.offers.any(func(offer): return offer.category == UpgradeDefinition.Category.UTILITY), "the repair card keeps both family categories on offer")
-		var scratched := CATALOG.generate_offers(build.foundation_snapshot(), {"energy": 11, "shield": 3}, rng(seed_value), CONFIG)
+		var scratched := CATALOG.generate_offers(build.foundation_snapshot(), {"energy": 5, "shield": 3}, rng(seed_value), CONFIG)
 		if scratched.offers.any(func(offer): return offer.id == &"energy"):
 			light += 1
-	check(light > 400 * 0.18 and light < 400 * 0.4, "one missing hull point reserves repair about a quarter of the time")
+	check(heavy > 400 * 0.7 and heavy < 400 * 0.95, "five missing hull points reserve repair most of the time")
+	check(light > 400 * 0.18 and light < 400 * 0.4, "one missing hull point reserves repair about one time in four")
+	check(CATALOG.generate_offers(build.foundation_snapshot(), FULL, rng(1), CONFIG).offers.all(func(offer): return offer.id != &"energy"), "a full hull never gets a repair card")
 	check(CONFIG.defensive_ids.all(func(id): return CATALOG.upgrades.any(func(upgrade): return upgrade.id == id and upgrade.weight == CONFIG.defensive_weight)), "defensive families carry the heavier defensive weight")

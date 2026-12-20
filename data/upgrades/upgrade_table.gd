@@ -108,7 +108,7 @@ func generate_player_offers(participants: Dictionary, rng: RandomNumberGenerator
 
 func _repair_chance(vitals: Dictionary, config: ProgressionConfig) -> float:
 	var missing := config.energy_max - int(vitals.get("energy", config.energy_max))
-	return clampf(missing / (config.energy_max * 0.5), config.repair_offer_min_chance, 1.0)
+	return clampf(float(missing) / config.energy_max, config.repair_offer_min_chance, 1.0)
 
 func _reserve_offer(group: Array[UpgradeDefinition], selected: Array[UpgradeDefinition], rng: RandomNumberGenerator, only_if_missing := true) -> void:
 	if selected.size() >= 3:

@@ -435,7 +435,7 @@ func _effect_lines(offer: Dictionary) -> String:
 			if offer.next_projectile_count < 4: return "2 SHOTS / %.2f DMG\nPAIRED SIDE CANNONS" % offer.next_value
 			var outer_size := "SMALL" if offer.next_secondary_visual_tier == 0 else "MEDIUM" if offer.next_secondary_visual_tier < 4 else "FULL"
 			return "4 SHOTS / PAIR %.2f\n%s OUTER / %.2f DMG" % [offer.next_value, outer_size, offer.next_value * offer.secondary_damage_scale]
-		&"energy": return "RESTORE 2 ENERGY\nUP TO 12 ENERGY"
+		&"energy": return "RESTORE %d HP\nUP TO %d HP" % [roundi(offer.next_value), PROGRESSION.energy_max]
 		&"shield": return "PROJECTILES ONLY / %d SHOTS\nBODY BREAKS / %.0fS RELOAD" % [roundi(offer.next_value), offer.next_recharge]
 		&"reactive_armor": return "HULL HIT: REPAIR 1 HP\nAFTER %.0fS WITHOUT DAMAGE" % offer.next_interval
 		&"retaliation_pulse": return "BODY CONTACT / %.1fS SAFE\n%.0f DMG / %.0fPX / %.0fS CD" % [offer.protection_duration, offer.next_value, offer.next_range, offer.next_recharge]

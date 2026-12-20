@@ -10,7 +10,7 @@ extends Resource
 ## Defensive families get a heavier offer weight so survival picks show up more often.
 @export var defensive_ids: Array[StringName] = []
 @export var defensive_weight: int = 10
-## A damaged hull reserves a repair card: this chance with one point missing, certain from half hull down.
+## A damaged hull reserves a repair card with a chance equal to the missing share of the hull, never below this floor.
 @export_range(0.0, 1.0, 0.05) var repair_offer_min_chance: float = 0.25
 @export var speed_base: float = 180.0
 @export var speed_max: float = 240.0

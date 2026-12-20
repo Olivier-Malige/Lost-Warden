@@ -112,7 +112,7 @@ func check_upgrades_and_rewards() -> void:
 	await process_frame
 	var player = load("res://scenes/player/player.tscn").instantiate()
 	stage.add_child(player)
-	check(player.energy == 3 and STATS.energy_max == 12, "players must start with three health while retaining the repair cap")
+	check(player.energy == 3 and STATS.energy_max == 6, "players start with three hull points under a cap of six")
 	player.set_physics_process(false)
 	player.shooting_audio.stream = null
 	for rank in DAMAGE.max_rank:

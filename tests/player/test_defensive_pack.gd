@@ -244,17 +244,19 @@ func beam_contacts() -> void:
 func reactive_armor(value: int) -> void:
 	await reset_case()
 	equip(p1, ARMOR, value)
+	p1.energy = 3
 	p1._hit_something()
-	check(p1.energy == 11 and p1.defenses.grace_left == 1 and p1.defenses.repair_left == ARMOR.interval_value(value) and is_equal_approx(p1.touched_reset_timer.wait_time, 1), "armor schedules repair while keeping ordinary one-second injury grace")
+	check(p1.energy == 2 and p1.defenses.grace_left == 1 and p1.defenses.repair_left == ARMOR.interval_value(value) and is_equal_approx(p1.touched_reset_timer.wait_time, 1), "armor schedules repair while keeping ordinary one-second injury grace")
 	p1.defenses._physics_process(1.01)
 	p1._on_touchedReset_timeout()
 	check(not p1.touched and p1.malusSpeed == 0 and p1.ship_sprite.modulate == Color.WHITE, "repair armor does not extend ordinary invulnerability or hit feedback")
 	p1._hit_something()
-	check(p1.energy == 10 and p1.defenses.repair_left == ARMOR.interval_value(value), "another ordinary wound restarts the repair delay")
+	check(p1.energy == 1 and p1.defenses.repair_left == ARMOR.interval_value(value), "another ordinary wound restarts the repair delay")
+	p1.energy = 2
 	p1._hit_by_beam()
-	check(p1.energy == 9 and p1.defenses.repair_left == ARMOR.interval_value(value), "continuous beam wounds also restart repair without being absorbed")
+	check(p1.energy == 1 and p1.defenses.repair_left == ARMOR.interval_value(value), "continuous beam wounds also restart repair without being absorbed")
 	p1.defenses._physics_process(ARMOR.interval_value(value) + 0.01)
-	check(p1.energy == 10 and p1.defenses.repair_left == 0 and p1.defenses.repair_flash_left > 0, "the full quiet interval repairs one point once")
+	check(p1.energy == 2 and p1.defenses.repair_left == 0 and p1.defenses.repair_flash_left > 0, "the full quiet interval repairs one point once")
 
 func countermeasure_protection() -> void:
 	await reset_case()
