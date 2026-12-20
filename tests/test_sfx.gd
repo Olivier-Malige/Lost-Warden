@@ -2,6 +2,7 @@ extends SceneTree
 
 var _failures := 0
 var _sfx: Node
+var _global: Node
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -28,6 +29,7 @@ func _playing(family: StringName) -> int:
 
 func _run() -> void:
 	_sfx = root.get_node("Sfx")
+	_global = root.get_node("global")
 	_check(_sfx.process_mode == Node.PROCESS_MODE_ALWAYS, "effects must keep playing through pause and fades")
 	for voice: AudioStreamPlayer2D in _sfx.get_children():
 		_check(voice.bus == &"Sounds", "%s must play on the Sounds bus" % voice.name)
@@ -62,5 +64,27 @@ func _run() -> void:
 	_check(not source.playing, "the scene player itself must stay silent")
 	source.free()
 
+	_check_volume_cycle()
 	print("sfx: ", "PASS" if _failures == 0 else "FAIL")
 	quit(0 if _failures == 0 else 1)
+
+func _check_volume_cycle() -> void:
+	var config: Dictionary = _global.saveData.config
+	var saved := config.duplicate()
+	var bus := AudioServer.get_bus_index(&"Music")
+	config.music = true
+	config.music_volume = 100
+	_global.apply_audio_config()
+	var full_db := AudioServer.get_bus_volume_db(bus)
+	_check(_global.cycle_volume("music") == 80, "the first press must lower music to 80%")
+	_check(AudioServer.get_bus_volume_db(bus) < full_db and not AudioServer.is_bus_mute(bus), "80% must lower the music bus without muting it")
+	for step in 4:
+		_global.cycle_volume("music")
+	_check(_global.volume_percent("music") == 0 and not config.music and AudioServer.is_bus_mute(bus), "the last step must mute music and keep the legacy flag in sync")
+	_check(config.music_volume == 20, "muting must keep the last audible level")
+	_check(_global.cycle_volume("music") == 100 and config.music, "OFF must wrap back to full volume")
+	_check(is_equal_approx(AudioServer.get_bus_volume_db(bus), full_db), "full volume must restore the layout level")
+	config.music = false
+	_check(_global.volume_percent("music") == 0, "a legacy save with music off must read as OFF")
+	config.merge(saved, true)
+	_global.apply_audio_config()

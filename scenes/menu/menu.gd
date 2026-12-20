@@ -87,8 +87,8 @@ func set_mode(menu_mode: int) -> void:
 			enabled = [OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE, OPTION_DISCORD, OPTION_EXIT]
 		MENU_OPTIONS:
 			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_EFFECTS, OPTION_DISPLAY]
-			_set_toggle(BUTTON_GROUP + "/music", "MUSIC : ", config.music)
-			_set_toggle(BUTTON_GROUP + "/sound", "SOUND : ", config.sound)
+			_set_volume_label("music")
+			_set_volume_label("sound")
 			_set_effects_label()
 		MENU_PAUSE:
 			enabled = [OPTION_RESUME, OPTION_OPTIONS, OPTION_RESTART, OPTION_EXIT]
@@ -277,16 +277,14 @@ func _on_return_button_down() -> void:
 
 
 func _on_sound_button_down() -> void:
-	config.sound = not config.sound
-	_set_toggle(BUTTON_GROUP + "/sound", "SOUND : ", config.sound)
-	global.setSound(config.sound)
+	global.cycle_volume("sound")
+	_set_volume_label("sound")
 	global.save_Data()
 
 
 func _on_music_button_down() -> void:
-	config.music = not config.music
-	_set_toggle(BUTTON_GROUP + "/music", "MUSIC : ", config.music)
-	global.setMusic(config.music)
+	global.cycle_volume("music")
+	_set_volume_label("music")
 	global.save_Data()
 
 
@@ -368,6 +366,11 @@ func _next_controller(current: String) -> String:
 
 func _set_toggle(path: String, prefix: String, on: bool) -> void:
 	get_node(path).set_text(prefix + ("ON" if on else "OFF"))
+
+
+func _set_volume_label(kind: String) -> void:
+	var percent := global.volume_percent(kind)
+	get_node(BUTTON_GROUP + "/" + kind).set_text("%s : %s" % [kind.to_upper(), "%d%%" % percent if percent > 0 else "OFF"])
 
 
 func _fullscreen_label() -> String:
