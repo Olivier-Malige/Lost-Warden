@@ -59,7 +59,7 @@ func run() -> void:
 		else: p2 = player
 	effects.hit_accepted.connect(func(hit, target, at, first): accepted.append({"hit": hit, "target": target, "position": at, "first": first}))
 	await reset_case()
-	check(UPGRADE.foundation_errors().is_empty() and PackedFloat32Array(UPGRADE.rank_values) == PackedFloat32Array([0.6, 0.75, 0.9]) and PackedFloat32Array(UPGRADE.interval_values) == PackedFloat32Array([0.65, 0.55, 0.45]), "all drone ranks and intervals match the approved contract")
+	check(UPGRADE.foundation_errors().is_empty() and PackedFloat32Array(UPGRADE.rank_values) == PackedFloat32Array([1, 1.25, 1.5]) and PackedFloat32Array(UPGRADE.interval_values) == PackedFloat32Array([0.65, 0.55, 0.45]), "all drone ranks and intervals match the approved contract")
 	for field in ["target_range", "projectile_speed", "projectile_lifetime"]:
 		var invalid := UPGRADE.duplicate() as UpgradeDefinition
 		invalid.weapon = UPGRADE.weapon.duplicate()
@@ -317,7 +317,7 @@ func modifiers_and_contacts() -> void:
 	var shot = active_bolts()[0]
 	shot.position = one.position
 	await settle()
-	check(is_equal_approx(one.life, 95.95) and not shot.get_meta("pooled", false) and shot.remaining_penetrations == 0, "legacy compatible piercing retains emission-time critical damage on its first real contact")
+	check(is_equal_approx(one.life, 93.25) and not shot.get_meta("pooled", false) and shot.remaining_penetrations == 0, "legacy compatible piercing retains emission-time critical damage on its first real contact")
 	check(two.life == 100 and accepted.size() == 1 and effects._chain_cooldowns.is_empty() and get_nodes_in_group(&"energy_chain").is_empty(), "drone criticals cannot emit electric chains or consume the cannon cooldown")
 	check(not effects.resolve_hit(shot.hit_snapshot, one), "a drone's piercing root cannot hit the same target twice")
 	await settle()
@@ -325,7 +325,7 @@ func modifiers_and_contacts() -> void:
 	var third = enemy(&"penetrated", Vector2(320, 220), 100)
 	shot.position = third.position
 	await settle()
-	check(is_equal_approx(third.life, 96.76) and shot.get_meta("pooled", false), "the next unvisited direct target receives eighty percent of the same critical root")
+	check(is_equal_approx(third.life, 94.6) and shot.get_meta("pooled", false), "the next unvisited direct target receives eighty percent of the same critical root")
 	effects.queue_drone_bolt(&"player2", UPGRADE, 1, Vector2(450, 300), Vector2.UP, 1, {}, 0)
 	materialize_bolts()
 	var reused = active_bolts()[0]
@@ -362,7 +362,7 @@ func chain_exclusion() -> void:
 		check(shot.hit_snapshot.is_critical() and shot.hit_snapshot.modifier_rank(&"energy_chains") == 0, "drone snapshots retain criticals but discard electric-chain capability")
 		shot.position = target.position
 		await settle()
-		check(is_equal_approx(target.life, 95.95) and target.last_player_hit_owner == owner_id and nearby.life == 100, "each owner's real drone impact deals only its direct critical damage")
+		check(is_equal_approx(target.life, 93.25) and target.last_player_hit_owner == owner_id and nearby.life == 100, "each owner's real drone impact deals only its direct critical damage")
 		check(get_nodes_in_group(&"energy_chain").is_empty() and effects._chain_cooldowns.is_empty() and effects.get_debug_snapshot().roots == 0, "drone impacts create no lightning, chain cooldown or retained proc root")
 		var raw: PlayerHitSnapshot = effects.create_hit(owner_id, 1, 1, {&"energy_chains": 3}, PlayerHitSnapshot.Kind.DRONE)
 		check(effects.resolve_hit(raw, target), "a raw drone packet still resolves its direct damage")
@@ -408,7 +408,7 @@ func lifecycle() -> void:
 	check(p1.weapons.escort == null and is_instance_valid(p2.weapons.escort) and effects.get_debug_snapshot().requests == 0, "DYING removes only the owner's support and cancels reserved emissions")
 	var victim = enemy(&"after_death", shot.position, 100)
 	await settle()
-	check(is_equal_approx(victim.life, 99.4) and shot.get_meta("pooled", false) and not accepted.back().first, "airborne direct bolts may finish after owner death without new procs")
+	check(is_equal_approx(victim.life, 99.0) and shot.get_meta("pooled", false) and not accepted.back().first, "airborne direct bolts may finish after owner death without new procs")
 	await reset_case()
 	check(get_nodes_in_group(&"escort_drone").is_empty() and active_bolts().is_empty() and effects.get_debug_snapshot().roots == 0, "reset leaves no support or old root behind")
 	# Let the retreat pops of the reset drones finish before counting nodes.
