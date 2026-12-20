@@ -27,6 +27,10 @@ const GOLD := Color("ffd35a")
 const TEAM := [Color("ff5a4d"), Color("7ad9ff")]
 const CARD_OUTLINE_SHADER := preload("res://scenes/ui/upgrade_card_select.gdshader")
 const OUTLINE_MARGIN := 3.0
+# Holding fire confirms, so a tap or the stream of shots that opened the menu never picks a card.
+const HOLD_CONFIRM_MS := 500
+const STICK_PRESS := 0.5
+const STICK_REARM := 0.3
 const ICON_IDS: Array[StringName] = [
 	&"speed", &"damage", &"fire_rate", &"orb_magnet", &"side_shot", &"energy", &"shield", &"score",
 	&"piercing", &"critical_hits", &"micro_missiles", &"escort_drone", &"orbiting_satellites",
@@ -49,8 +53,8 @@ var _dim: ColorRect
 var _flash: ColorRect
 var _panels: Dictionary = {}
 var _blocked: Dictionary = {}
-# A held stick sends a motion event every frame, so each direction moves the cursor once until released.
 var _stick_held: Dictionary = {}
+var _holds: Dictionary = {}
 var _pending := {}
 var _bindings := {}
 var _armed_at := 0
@@ -149,6 +153,7 @@ func open(id: int, snapshots: Dictionary, progression: Dictionary, gameplay_musi
 
 func refresh_bindings() -> void:
 	_stick_held.clear()
+	_holds.clear()
 	for player_id in participants:
 		_bindings[player_id] = String(global.saveData.config.player1 if player_id == &"player1" else global.saveData.config.player2) if global.coop else "all"
 		_blocked[player_id] = []
@@ -161,8 +166,8 @@ func refresh_bindings() -> void:
 			if hint: hint.text = _controls_hint(player_id)
 
 func _controls_hint(player_id: StringName) -> String:
-	if _bindings[player_id] == "all": return "ARROWS / STICK: CHOOSE\nENTER / START: CONFIRM"
-	return "STICK: CHOOSE\nSTART: CONFIRM" if _bindings[player_id].begins_with("gamepad") else "ARROWS: CHOOSE\nENTER: CONFIRM"
+	if _bindings[player_id] == "all": return "ARROWS / STICK: CHOOSE\nHOLD SPACE / A: CONFIRM"
+	return "STICK: CHOOSE\nHOLD A: CONFIRM" if _bindings[player_id].begins_with("gamepad") else "ARROWS: CHOOSE\nHOLD SPACE: CONFIRM"
 
 # An unassigned controller must not turn a confirmation press into a nested pause menu.
 func is_confirmation_event(event: InputEvent) -> bool:
@@ -182,10 +187,18 @@ func handle_input(event: InputEvent) -> void:
 		for action in _blocked[player_id].duplicate():
 			if event.is_action_released(action):
 				_blocked[player_id].erase(action)
+		var prefix: String = _bindings[player_id]
+		if event.is_action_released(prefix + "_fire"):
+			_cancel_hold(player_id)
 		if not _can_interact(player_id):
 			continue
-		var prefix: String = _bindings[player_id]
-		if event is InputEventJoypadMotion and _stick_repeats(player_id, prefix, event):
+		if event.is_action_pressed(prefix + "_fire"):
+			_holds[player_id] = Time.get_ticks_msec()
+			continue
+		if event is InputEventJoypadMotion:
+			var step := _stick_step(player_id, prefix, event)
+			if step != 0:
+				select_card(player_id, posmod(int(cursors[player_id]) + step, participants[player_id].offers.size()))
 			continue
 		if event.is_action_pressed(prefix + "_up") or event.is_action_pressed(prefix + "_left"):
 			select_card(player_id, posmod(int(cursors[player_id]) - 1, participants[player_id].offers.size()))
@@ -194,17 +207,45 @@ func handle_input(event: InputEvent) -> void:
 		elif event.is_action_pressed(prefix + "_upgrade_confirm"):
 			confirm_choice(selection_id, player_id, participants[player_id].offers[cursors[player_id]].id)
 
-func _stick_repeats(player_id: StringName, prefix: String, event: InputEvent) -> bool:
-	var held: Array = _stick_held.get_or_add(player_id, [])
+# One step per push, re-armed only near rest, so a stick wobbling around the deadzone cannot skip cards.
+func _stick_step(player_id: StringName, prefix: String, event: InputEventJoypadMotion) -> int:
+	var mine := false
 	for suffix in ["up", "down", "left", "right"]:
-		var action: String = prefix + "_" + suffix
-		if event.is_action_released(action):
-			held.erase(action)
-		elif event.is_action_pressed(action):
-			if action in held:
-				return true
-			held.append(action)
-	return false
+		mine = mine or event.is_action(prefix + "_" + suffix)
+	if not mine:
+		return 0
+	var key := "%s:%d" % [player_id, event.axis]
+	var latched: int = _stick_held.get(key, 0)
+	if latched != 0 and (absf(event.axis_value) < STICK_REARM or signf(event.axis_value) != latched):
+		latched = 0
+	var step := 0
+	if latched == 0 and absf(event.axis_value) >= STICK_PRESS:
+		latched = int(signf(event.axis_value))
+		step = latched
+	_stick_held[key] = latched
+	return step
+
+func _process(_delta: float) -> void:
+	for player_id in _holds.keys():
+		if not _can_interact(player_id) or not Input.is_action_pressed(StringName(_bindings[player_id] + "_fire")):
+			_cancel_hold(player_id)
+			continue
+		var progress := clampf(float(Time.get_ticks_msec() - int(_holds[player_id])) / HOLD_CONFIRM_MS, 0.0, 1.0)
+		_set_hold_fill(player_id, progress)
+		if progress >= 1.0:
+			_cancel_hold(player_id)
+			confirm_choice(selection_id, player_id, participants[player_id].offers[cursors[player_id]].id)
+
+func _cancel_hold(player_id: StringName) -> void:
+	_holds.erase(player_id)
+	_set_hold_fill(player_id, 0.0)
+
+func _set_hold_fill(player_id: StringName, progress: float) -> void:
+	if not _panels.has(player_id):
+		return
+	var confirm: Button = _panels[player_id].get_node("Confirm")
+	var fill := confirm.get_node("HoldFill") as ColorRect
+	fill.size = Vector2(confirm.size.x * progress, confirm.size.y)
 
 func _can_interact(player_id: StringName) -> bool:
 	return participants.has(player_id) and not suspended and not _closing and not ready_players.get(player_id, false) and not _pending.get(player_id, false) and Time.get_ticks_msec() >= _armed_at and _blocked.get(player_id, []).is_empty() and not participants[player_id].offers.is_empty()
@@ -213,6 +254,7 @@ func select_card(player_id: StringName, index: int) -> void:
 	if not _can_interact(player_id) or index < 0 or index >= participants[player_id].offers.size():
 		return
 	cursors[player_id] = index
+	_cancel_hold(player_id)
 	_refresh_panel(player_id)
 	UiMotion.pop(_panels[player_id].get_meta("cards")[index], 1.04)
 	audio.navigate()
@@ -331,6 +373,12 @@ func _build_panel(player_id: StringName, team: int, solo: bool) -> void:
 	confirm.add_theme_font_size_override("font_size", 10)
 	confirm.add_theme_stylebox_override("normal", _style(team, 1))
 	panel.add_child(confirm)
+	var fill := ColorRect.new()
+	fill.name = "HoldFill"
+	fill.color = Color(TEAM[team], 0.55)
+	fill.size = Vector2(0, confirm.size.y)
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	confirm.add_child(fill)
 	confirm.pressed.connect(func():
 		if not offers.is_empty(): confirm_choice(panel_selection_id, player_id, offers[cursors[player_id]].id)
 	)

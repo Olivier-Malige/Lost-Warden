@@ -116,7 +116,7 @@ func run() -> void:
 	check(choices.is_empty() and not main.menuShow, "confirmation held when selection opens must be released without opening the pause menu")
 	main._input(action(&"keyboard_upgrade_confirm", false))
 	Input.action_release("keyboard_upgrade_confirm")
-	check(ui._panels.player1.get_node("ControlsHint").text == "STICK: CHOOSE\nSTART: CONFIRM" and ui._panels.player2.get_node("ControlsHint").text == "ARROWS: CHOOSE\nENTER: CONFIRM", "personal hints advertise a confirmation control distinct from firing")
+	check(ui._panels.player1.get_node("ControlsHint").text == "STICK: CHOOSE\nHOLD A: CONFIRM" and ui._panels.player2.get_node("ControlsHint").text == "ARROWS: CHOOSE\nHOLD SPACE: CONFIRM", "personal hints advertise hold-to-confirm on each owner's fire button")
 	ui.handle_input(action(&"gamepad1_down"))
 	check(ui.cursors.player1 == 1 and ui.cursors.player2 == 0, "P1 navigation must not move P2's cursor")
 	check(Input.is_action_pressed("gamepad1_fire"), "holding fire does not block upgrade navigation")
@@ -136,6 +136,10 @@ func run() -> void:
 	stick.call(0.0)
 	stick.call(0.9)
 	check(ui.cursors.player1 == posmod(start_cursor + 2, offer_count), "releasing the stick lets the next push move again")
+	stick.call(0.0)
+	for value in [0.52, 0.48, 0.53, 0.47]:
+		stick.call(value)
+	check(ui.cursors.player1 == posmod(start_cursor + 3, offer_count), "a stick wobbling around the deadzone moves the cursor once")
 	stick.call(0.0)
 	ui.select_card(&"player1", 1)
 	check(not ui.confirm_choice(0, &"player1", views.player1.offers[1].id), "stale selection IDs must be ignored")
@@ -202,7 +206,7 @@ func run() -> void:
 	await wait_until_armed(ui)
 	main._input(action(&"all_fire"))
 	check(not ui.ready_players.player1, "solo firing cannot confirm an upgrade")
-	check(ui._panels.player1.get_node("ControlsHint").text.contains("ENTER") and ui._panels.player1.get_node("ControlsHint").text.contains("START"), "solo hints include both keyboard and gamepad confirmation")
+	check(ui._panels.player1.get_node("ControlsHint").text.contains("HOLD SPACE / A"), "solo hints include both keyboard and gamepad hold confirmation")
 	check(ui._panels.size() == 1 and ui._panels.player1.size.x == 608, "solo must use the approved horizontal wide panel")
 	check(ui._panels.player1.find_children("BuildSlot*", "Panel", false, false).size() == 6, "solo draws the same six configured family slots")
 	var solo_icon: TextureRect = ui._panels.player1.get_meta("cards")[0].get_node("Icon")
@@ -217,8 +221,21 @@ func run() -> void:
 	var cards: Array = ui._panels.player1.get_meta("cards")
 	cards[2].pressed.emit()
 	check(ui.cursors.player1 == 2, "a mouse card action must address its owning panel")
-	main._input(action(&"all_upgrade_confirm"))
-	check(ui.ready_players.player1 and choices.size() == 4 and not main.menuShow, "Enter confirms a solo choice instead of opening pause")
+	Input.action_press("all_fire")
+	main._input(action(&"all_fire"))
+	await create_timer(0.2).timeout
+	var fill: ColorRect = ui._panels.player1.get_node("Confirm/HoldFill")
+	check(not ui.ready_players.player1 and fill.size.x > 0.0, "a short fire hold fills the confirm gauge without picking")
+	main._input(action(&"all_fire", false))
+	Input.action_release("all_fire")
+	await process_frame
+	check(not ui.ready_players.player1 and fill.size.x == 0.0, "releasing fire early cancels the hold")
+	Input.action_press("all_fire")
+	main._input(action(&"all_fire"))
+	await create_timer(0.6).timeout
+	check(ui.ready_players.player1 and choices.size() == 4 and not main.menuShow, "holding fire confirms the selected solo card")
+	main._input(action(&"all_fire", false))
+	Input.action_release("all_fire")
 	main._transitioning = true
 	main._cancel_selection()
 	await create_timer(0.2).timeout
