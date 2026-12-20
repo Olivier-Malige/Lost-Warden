@@ -33,45 +33,55 @@ var _first_option: Button
 var _menu_mode: int = MENU_START
 var _entrance: Tween
 # A stick drifting around the action deadzone presses ui_up/ui_down again and again, skipping options.
-# The menu reads the vertical stick itself: one step per push, re-armed only once the stick is back near rest.
+# The menu reads the left stick itself: one step per push, re-armed only once the stick is back near rest.
+# Vertical pushes move the focus, horizontal pushes move a focused volume slider.
 const STICK_PRESS := 0.5
 const STICK_REARM := 0.3
 var _stick_steps: Dictionary = {}
-const VOLUME_STEP := 5
+const VOLUME_STEP := 10
 const VOLUME_KINDS := ["music", "sound"]
 var _volume_sliders: Dictionary[String, HSlider] = {}
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
+	if visible and event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
 		get_viewport().set_input_as_handled()
 		_stick_step(event)
 		return
 	if (event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")) and not event.is_echo():
 		$sound_switch.playing = true
 	var horizontal := int(event.is_action_pressed("ui_right", true)) - int(event.is_action_pressed("ui_left", true))
-	if visible and horizontal != 0:
-		var focused := get_viewport().gui_get_focus_owner()
-		for kind in _volume_sliders:
-			if focused == get_node(BUTTON_GROUP + "/" + kind):
-				get_viewport().set_input_as_handled()
-				_volume_sliders[kind].value += horizontal * VOLUME_STEP
-				global.save_Data()
+	if visible and horizontal != 0 and _step_focused_volume(horizontal):
+		get_viewport().set_input_as_handled()
 
 
 func _stick_step(event: InputEventJoypadMotion) -> void:
-	var latched: int = _stick_steps.get(event.device, 0)
+	var key := Vector2i(event.device, event.axis)
+	var latched: int = _stick_steps.get(key, 0)
 	var value := event.axis_value
 	if latched != 0 and (absf(value) < STICK_REARM or signf(value) != latched):
 		latched = 0
 	if latched == 0 and absf(value) >= STICK_PRESS:
 		latched = int(signf(value))
-		var focused := get_viewport().gui_get_focus_owner()
-		var next := focused.find_valid_focus_neighbor(SIDE_BOTTOM if latched > 0 else SIDE_TOP) if focused else null
-		if next:
-			next.grab_focus()
-			$sound_switch.playing = true
-	_stick_steps[event.device] = latched
+		if event.axis == JOY_AXIS_LEFT_X:
+			_step_focused_volume(latched)
+		else:
+			var focused := get_viewport().gui_get_focus_owner()
+			var next := focused.find_valid_focus_neighbor(SIDE_BOTTOM if latched > 0 else SIDE_TOP) if focused else null
+			if next:
+				next.grab_focus()
+				$sound_switch.playing = true
+	_stick_steps[key] = latched
+
+
+func _step_focused_volume(direction: int) -> bool:
+	var focused := get_viewport().gui_get_focus_owner()
+	for kind in _volume_sliders:
+		if focused == get_node(BUTTON_GROUP + "/" + kind):
+			_volume_sliders[kind].value += direction * VOLUME_STEP
+			global.save_Data()
+			return true
+	return false
 
 
 func _ready() -> void:
@@ -349,7 +359,7 @@ func _set_toggle(path: String, prefix: String, on: bool) -> void:
 func _set_volume_label(kind: String) -> void:
 	var percent := global.volume_percent(kind)
 	_volume_sliders[kind].set_value_no_signal(percent)
-	get_node(BUTTON_GROUP + "/" + kind).set_text("%s : %s" % [kind.to_upper(), "%d%%" % percent if percent > 0 else "OFF"])
+	get_node(BUTTON_GROUP + "/" + kind).set_text(kind.to_upper() if percent > 0 else kind.to_upper() + " : OFF")
 
 
 func _fullscreen_label() -> String:

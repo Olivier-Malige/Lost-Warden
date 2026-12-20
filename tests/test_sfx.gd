@@ -93,9 +93,11 @@ func _check_volume_cycle() -> void:
 	menu.set_mode(menu.MENU_OPTIONS)
 	var button: Button = menu.get_node(menu.BUTTON_GROUP + "/music")
 	var slider: HSlider = button.get_node("Slider")
-	_check(slider.value == 100 and button.text == "MUSIC : 100%", "the music slider must show the saved level")
+	_check(slider.value == 100 and button.text == "MUSIC", "the music slider must show the saved level")
 	slider.value = 60
-	_check(_global.volume_percent("music") == 60 and button.text == "MUSIC : 60%", "moving the slider must set the music volume")
+	_check(_global.volume_percent("music") == 60, "moving the slider must set the music volume")
+	slider.value = 0
+	_check(button.text == "MUSIC : OFF", "a muted option must say so")
 	menu.free()
 	config.merge(saved, true)
 	_global.apply_audio_config()
