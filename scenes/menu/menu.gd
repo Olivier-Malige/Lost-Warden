@@ -39,7 +39,7 @@ const STICK_PRESS := 0.5
 const STICK_REARM := 0.3
 var _stick_steps: Dictionary = {}
 const VOLUME_STEP := 10
-const VOLUME_SLIDER_WIDTH := 90.0
+const VOLUME_SLIDER_WIDTH := 60.0
 const VOLUME_KINDS := ["music", "sound"]
 var _volume_sliders: Dictionary[String, HSlider] = {}
 
@@ -110,16 +110,16 @@ func _add_volume_slider(kind: String) -> void:
 	slider.offset_right = -8.0
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.9)
-	track.content_margin_top = 2.0
-	track.content_margin_bottom = 2.0
+	track.content_margin_top = 1.0
+	track.content_margin_bottom = 1.0
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = Color(0.882353, 0.352941, 0.262745, 1)
-	fill.content_margin_top = 2.0
-	fill.content_margin_bottom = 2.0
+	fill.content_margin_top = 1.0
+	fill.content_margin_bottom = 1.0
 	slider.add_theme_stylebox_override(&"slider", track)
 	slider.add_theme_stylebox_override(&"grabber_area", fill)
 	slider.add_theme_stylebox_override(&"grabber_area_highlight", fill)
-	var grabber_image := Image.create(4, 10, false, Image.FORMAT_RGBA8)
+	var grabber_image := Image.create(3, 8, false, Image.FORMAT_RGBA8)
 	grabber_image.fill(Color(0.839216, 0.839216, 0.32549, 1))
 	var grabber := ImageTexture.create_from_image(grabber_image)
 	for icon in [&"grabber", &"grabber_highlight", &"grabber_disabled"]:
