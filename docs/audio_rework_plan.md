@@ -104,6 +104,20 @@ Measure with Youlean Loudness Meter (free) or FL's master meter.
 
 Starting values, to be tuned by ear over the music. Plugins are bundled with FL Studio (Producer edition or above). ADSR is written A / D / S / R, with A, D and R in milliseconds and S in percent.
 
+### Style direction: between synthwave and 16-bit
+
+Decided on 2026-12-20. Frequent sounds lean 16-bit (dry, short, gritty); rare, big sounds lean synthwave (wide, reverberant, bright). The split also serves the hierarchy: what repeats constantly stays discreet, big moments take space.
+
+| Side | Sounds | FL ingredients |
+| --- | --- | --- |
+| 16-bit | Player shot, impacts, enemy shots, small explosions, XP, menus | Square and pulse (12 to 25% width), 2-operator Mega Drive style FM in Sytrus, very short envelopes, no reverb. Fruity Squeeze or Fruity Waveshaper: rate brought down near 22 kHz and 12 bits for grit. Fast arpeggios instead of chords. |
+| Synthwave | Beam, boss warning, Dread Ark, level-up, upgrade opening, player death, heavy explosions | Detuned saws (3 to 5 voices), chorus, slow filter sweeps, long Fruity Reeverb 2, Fruity Delay 3 synced to the music tempo, slightly softer attacks. |
+| Both | Power-ups, secondary weapons, enemy signatures | 16-bit body (square or FM) with a light synthwave layer on top (filtered saw, chorus), no long reverb. |
+
+- **Common thread:** the same Fruity Squeeze grit on the 16-bit bus, and the same reverb on every synthwave sound. That is what makes it all sound like one game.
+- **Mono:** detuned synthwave saws lose thickness in mono. Compensate with an oscillator one octave down rather than more unison.
+- **Reference:** Retro-Futurist Drive is already synthwave. Synthwave sounds should feel like they come out of that track; 16-bit sounds should feel like they play on top of it.
+
 ### Shared principles
 
 #### FL tools
@@ -354,7 +368,6 @@ One colour per category, so the player knows what they picked without reading.
 
 ## Open questions
 
-- Style: retro 8/16-bit close to the current sounds, or more modern and synthetic to match the new VFX?
 - Roadmap placement: before the act 2 boss, or in parallel? Batch 0 is quick and can go first either way.
 - Music: keep Retro-Futurist Drive as the main theme, or replace it too?
 - Does audio need a web performance budget, like the 4 ms of phase 6?
