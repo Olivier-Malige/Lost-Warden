@@ -32,11 +32,35 @@ var config = global.saveData.config
 var _first_option: Button
 var _menu_mode: int = MENU_START
 var _entrance: Tween
+# A stick drifting around the action deadzone presses ui_up/ui_down again and again, skipping options.
+# The menu reads the vertical stick itself: one step per push, re-armed only once the stick is back near rest.
+const STICK_PRESS := 0.5
+const STICK_REARM := 0.3
+var _stick_steps: Dictionary = {}
 
 
 func _input(event: InputEvent) -> void:
+	if visible and event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
+		get_viewport().set_input_as_handled()
+		_stick_step(event)
+		return
 	if (event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")) and not event.is_echo():
 		$sound_switch.playing = true
+
+
+func _stick_step(event: InputEventJoypadMotion) -> void:
+	var latched: int = _stick_steps.get(event.device, 0)
+	var value := event.axis_value
+	if latched != 0 and (absf(value) < STICK_REARM or signf(value) != latched):
+		latched = 0
+	if latched == 0 and absf(value) >= STICK_PRESS:
+		latched = int(signf(value))
+		var focused := get_viewport().gui_get_focus_owner()
+		var next := focused.find_valid_focus_neighbor(SIDE_BOTTOM if latched > 0 else SIDE_TOP) if focused else null
+		if next:
+			next.grab_focus()
+			$sound_switch.playing = true
+	_stick_steps[event.device] = latched
 
 
 func _ready() -> void:
