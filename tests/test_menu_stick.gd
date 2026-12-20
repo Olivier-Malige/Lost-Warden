@@ -12,10 +12,10 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-func stick(value: float) -> void:
+func stick(value: float, axis := JOY_AXIS_LEFT_Y) -> void:
 	var motion := InputEventJoypadMotion.new()
 	motion.device = 0
-	motion.axis = JOY_AXIS_LEFT_Y
+	motion.axis = axis
 	motion.axis_value = value
 	Input.parse_input_event(motion)
 	await process_frame
@@ -38,5 +38,29 @@ func run() -> void:
 	for value in [-0.6, -0.45, -0.7]:
 		await stick(value)
 	check(root.gui_get_focus_owner() == buttons[1], "pushing up moves one step up")
+	await stick(0.0)
+	await _check_volume_stick(menu)
+	menu.free()
 	print("Menu stick: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _check_volume_stick(menu: Control) -> void:
+	var globals := root.get_node("global")
+	var saved: Dictionary = globals.saveData.config.duplicate()
+	globals.set_volume("music", 50)
+	menu.set_mode(1)
+	await process_frame
+	await process_frame
+	var music: Button = menu.get_node("Center/Panel/Margin/Content/buttonGroup/music")
+	music.grab_focus()
+	for value in [0.52, 0.48, 0.53, 0.9]:
+		await stick(value, JOY_AXIS_LEFT_X)
+	check(globals.volume_percent("music") == 60, "pushing the stick right raises the focused volume one step")
+	await stick(0.1, JOY_AXIS_LEFT_X)
+	for value in [-0.6, -0.45, -0.7, -0.55]:
+		await stick(value, JOY_AXIS_LEFT_X)
+	check(globals.volume_percent("music") == 50, "a stick wobbling left lowers the volume one step only")
+	check(root.gui_get_focus_owner() == music, "horizontal pushes keep the focus on the slider")
+	await stick(0.0, JOY_AXIS_LEFT_X)
+	globals.saveData.config.merge(saved, true)
+	globals.apply_audio_config()
