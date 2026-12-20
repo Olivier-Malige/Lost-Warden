@@ -38,15 +38,17 @@ func run() -> void:
 	check(audio.session_count == 1, "a second player or queued level must not restart the musical session")
 	check(audio._voices.Sting.bus == &"Music" and audio._voices.Navigate.bus == &"Sounds", "musical and UI streams must use independent buses")
 	var globals := root.get_node("global")
-	globals.setMusic(false)
-	globals.setSound(true)
+	globals.saveData.config.music = false
+	globals.saveData.config.sound = true
+	globals.apply_audio_config()
 	check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")) and not AudioServer.is_bus_mute(AudioServer.get_bus_index("Sounds")), "independent mute settings must remain honored")
 	audio.finish()
 	check(music.process_mode == Node.PROCESS_MODE_ALWAYS and not music.stream_paused and music.playing, "music must stay active through the selection closing animation")
 	paused = false
 	await create_timer(0.02, true, true, true).timeout
 	check(music.process_mode == original_process_mode and not music.stream_paused and music.playing and music.get_playback_position() > before, "closing choices must restore the music player mode without rewinding")
-	globals.setMusic(true)
+	globals.saveData.config.music = true
+	globals.apply_audio_config()
 	audio.begin(music)
 	audio.finish(false)
 	check(music.process_mode == original_process_mode and not music.stream_paused and music.playing, "navigation cancellation must restore the gameplay music mode")

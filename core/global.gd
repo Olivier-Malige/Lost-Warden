@@ -26,6 +26,8 @@ var saveData := {
 	config = {
 		music = true,
 		sound = true,
+		music_volume = 100,
+		sound_volume = 100,
 		fullscreen = true,
 		reduced_effects = false,
 		player1 = "gamepad1",
@@ -33,6 +35,9 @@ var saveData := {
 	}
 }
 var coop := false
+## Options menu volume steps, in percent; 0 shows as OFF.
+const VOLUME_STEPS: Array[int] = [100, 80, 60, 40, 20, 0]
+var _base_bus_db: Dictionary[StringName, float] = {}
 var sav_path := "user://data.json"
 
 func _process(delta: float) -> void:
@@ -45,15 +50,32 @@ func _process(delta: float) -> void:
 
 func _ready() -> void:
 	saveData = _Save.load_data(saveData)
-	setSound(saveData.config.sound)
-	setMusic(saveData.config.music)
+	for bus_name in [&"Sounds", &"Music"]:
+		_base_bus_db[bus_name] = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus_name))
+	apply_audio_config()
 	EffectsQuality.reduced = saveData.config.reduced_effects
 
-func setSound(state: bool) -> void:
-	AudioServer.set_bus_mute(AudioServer.get_bus_index("Sounds"), not state)
+## kind is "sound" or "music". The on/off flag stays in the save so older saves keep their mute.
+func volume_percent(kind: String) -> int:
+	return int(saveData.config[kind + "_volume"]) if saveData.config[kind] else 0
 
-func setMusic(state: bool) -> void:
-	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), not state)
+## Steps a volume down one notch, wrapping from OFF back to full, and returns the new percent.
+func cycle_volume(kind: String) -> int:
+	var next := VOLUME_STEPS[(VOLUME_STEPS.find(volume_percent(kind)) + 1) % VOLUME_STEPS.size()]
+	saveData.config[kind] = next > 0
+	if next > 0:
+		saveData.config[kind + "_volume"] = next
+	apply_audio_config()
+	return next
+
+func apply_audio_config() -> void:
+	_apply_bus_volume(&"Sounds", volume_percent("sound"))
+	_apply_bus_volume(&"Music", volume_percent("music"))
+
+func _apply_bus_volume(bus_name: StringName, percent: int) -> void:
+	var bus := AudioServer.get_bus_index(bus_name)
+	AudioServer.set_bus_mute(bus, percent <= 0)
+	AudioServer.set_bus_volume_db(bus, _base_bus_db[bus_name] + linear_to_db(maxf(percent, 1) / 100.0))
 
 func setReducedEffects(state: bool) -> void:
 	EffectsQuality.reduced = state
