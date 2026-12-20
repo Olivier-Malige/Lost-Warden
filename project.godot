@@ -24,6 +24,7 @@ boot_splash/use_filter=false
 
 global="*res://core/global.gd"
 Events="*res://core/events.gd"
+Sfx="*res://core/sfx.gd"
 Telemetry="*res://core/telemetry.gd"
 PostHog="*res://addons/posthog/posthog.gd"
 

@@ -10,7 +10,7 @@ func _ready() -> void:
 
 
 func _on_ShootTimer_timeout() -> void:
-	$sound_Shooting.playing = true
+	Sfx.play_from($sound_Shooting, &"enemy_shot")
 	var origin: Vector2 = $shootFrom.global_position
 	var shots := [
 		_spawn_shot(preload("res://scenes/combat/interceptor_side_shot.tscn"), origin, -75.0),
