@@ -105,7 +105,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           label=${{ steps.info.outputs.label }}
-          notes="docs/releases/${label//-/_}.md"
+          notes="docs/releases/${label//[-.]/_}.md"
           [[ -f "$notes" ]] || notes=/dev/null
           if gh release view "$label" > /dev/null 2>&1; then
             gh release upload "$label" build/*.zip --clobber
