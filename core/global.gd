@@ -35,8 +35,6 @@ var saveData := {
 	}
 }
 var coop := false
-## Options menu volume steps, in percent; 0 shows as OFF.
-const VOLUME_STEPS: Array[int] = [100, 80, 60, 40, 20, 0]
 var _base_bus_db: Dictionary[StringName, float] = {}
 var sav_path := "user://data.json"
 
@@ -59,14 +57,20 @@ func _ready() -> void:
 func volume_percent(kind: String) -> int:
 	return int(saveData.config[kind + "_volume"]) if saveData.config[kind] else 0
 
-## Steps a volume down one notch, wrapping from OFF back to full, and returns the new percent.
-func cycle_volume(kind: String) -> int:
-	var next := VOLUME_STEPS[(VOLUME_STEPS.find(volume_percent(kind)) + 1) % VOLUME_STEPS.size()]
-	saveData.config[kind] = next > 0
-	if next > 0:
-		saveData.config[kind + "_volume"] = next
+func set_volume(kind: String, percent: int) -> void:
+	saveData.config[kind + "_volume"] = clampi(percent, 0, 100)
+	saveData.config[kind] = percent > 0
 	apply_audio_config()
-	return next
+
+## Mutes, or restores the last audible level (full volume if the slider was left at 0).
+func toggle_mute(kind: String) -> void:
+	if volume_percent(kind) > 0:
+		saveData.config[kind] = false
+	else:
+		saveData.config[kind] = true
+		if int(saveData.config[kind + "_volume"]) <= 0:
+			saveData.config[kind + "_volume"] = 100
+	apply_audio_config()
 
 func apply_audio_config() -> void:
 	_apply_bus_volume(&"Sounds", volume_percent("sound"))

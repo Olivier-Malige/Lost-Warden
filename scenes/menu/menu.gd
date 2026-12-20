@@ -37,6 +37,9 @@ var _entrance: Tween
 const STICK_PRESS := 0.5
 const STICK_REARM := 0.3
 var _stick_steps: Dictionary = {}
+const VOLUME_STEP := 5
+const VOLUME_KINDS := ["music", "sound"]
+var _volume_sliders: Dictionary[String, HSlider] = {}
 
 
 func _input(event: InputEvent) -> void:
@@ -46,6 +49,14 @@ func _input(event: InputEvent) -> void:
 		return
 	if (event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")) and not event.is_echo():
 		$sound_switch.playing = true
+	var horizontal := int(event.is_action_pressed("ui_right", true)) - int(event.is_action_pressed("ui_left", true))
+	if visible and horizontal != 0:
+		var focused := get_viewport().gui_get_focus_owner()
+		for kind in _volume_sliders:
+			if focused == get_node(BUTTON_GROUP + "/" + kind):
+				get_viewport().set_input_as_handled()
+				_volume_sliders[kind].value += horizontal * VOLUME_STEP
+				global.save_Data()
 
 
 func _stick_step(event: InputEventJoypadMotion) -> void:
@@ -65,6 +76,52 @@ func _stick_step(event: InputEventJoypadMotion) -> void:
 
 func _ready() -> void:
 	hide()
+	for kind in VOLUME_KINDS:
+		_add_volume_slider(kind)
+
+
+# The slider sits inside its option button so focus, navigation and the entrance fade stay unchanged:
+# left/right on the focused button moves it, and the mouse can drag it directly.
+func _add_volume_slider(kind: String) -> void:
+	var button: Button = get_node(BUTTON_GROUP + "/" + kind)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
+		var style := button.get_theme_stylebox(state).duplicate() as StyleBox
+		style.content_margin_left = 8.0
+		button.add_theme_stylebox_override(state, style)
+	var slider := HSlider.new()
+	slider.name = "Slider"
+	slider.max_value = 100
+	slider.step = VOLUME_STEP
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	slider.anchor_left = 0.55
+	slider.offset_right = -8.0
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.9)
+	track.content_margin_top = 2.0
+	track.content_margin_bottom = 2.0
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.882353, 0.352941, 0.262745, 1)
+	fill.content_margin_top = 2.0
+	fill.content_margin_bottom = 2.0
+	slider.add_theme_stylebox_override(&"slider", track)
+	slider.add_theme_stylebox_override(&"grabber_area", fill)
+	slider.add_theme_stylebox_override(&"grabber_area_highlight", fill)
+	var grabber_image := Image.create(4, 10, false, Image.FORMAT_RGBA8)
+	grabber_image.fill(Color(0.839216, 0.839216, 0.32549, 1))
+	var grabber := ImageTexture.create_from_image(grabber_image)
+	for icon in [&"grabber", &"grabber_highlight", &"grabber_disabled"]:
+		slider.add_theme_icon_override(icon, grabber)
+	slider.value_changed.connect(_on_volume_changed.bind(kind))
+	slider.drag_ended.connect(func(_changed: bool) -> void: global.save_Data())
+	button.add_child(slider)
+	_volume_sliders[kind] = slider
+
+
+func _on_volume_changed(value: float, kind: String) -> void:
+	global.set_volume(kind, int(value))
+	_set_volume_label(kind)
 
 
 func set_mode(menu_mode: int) -> void:
@@ -231,13 +288,13 @@ func _on_return_button_down() -> void:
 
 
 func _on_sound_button_down() -> void:
-	global.cycle_volume("sound")
+	global.toggle_mute("sound")
 	_set_volume_label("sound")
 	global.save_Data()
 
 
 func _on_music_button_down() -> void:
-	global.cycle_volume("music")
+	global.toggle_mute("music")
 	_set_volume_label("music")
 	global.save_Data()
 
@@ -291,6 +348,7 @@ func _set_toggle(path: String, prefix: String, on: bool) -> void:
 
 func _set_volume_label(kind: String) -> void:
 	var percent := global.volume_percent(kind)
+	_volume_sliders[kind].set_value_no_signal(percent)
 	get_node(BUTTON_GROUP + "/" + kind).set_text("%s : %s" % [kind.to_upper(), "%d%%" % percent if percent > 0 else "OFF"])
 
 

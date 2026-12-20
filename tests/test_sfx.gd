@@ -72,19 +72,30 @@ func _check_volume_cycle() -> void:
 	var config: Dictionary = _global.saveData.config
 	var saved := config.duplicate()
 	var bus := AudioServer.get_bus_index(&"Music")
-	config.music = true
-	config.music_volume = 100
-	_global.apply_audio_config()
+	_global.set_volume("music", 100)
 	var full_db := AudioServer.get_bus_volume_db(bus)
-	_check(_global.cycle_volume("music") == 80, "the first press must lower music to 80%")
-	_check(AudioServer.get_bus_volume_db(bus) < full_db and not AudioServer.is_bus_mute(bus), "80% must lower the music bus without muting it")
-	for step in 4:
-		_global.cycle_volume("music")
-	_check(_global.volume_percent("music") == 0 and not config.music and AudioServer.is_bus_mute(bus), "the last step must mute music and keep the legacy flag in sync")
-	_check(config.music_volume == 20, "muting must keep the last audible level")
-	_check(_global.cycle_volume("music") == 100 and config.music, "OFF must wrap back to full volume")
-	_check(is_equal_approx(AudioServer.get_bus_volume_db(bus), full_db), "full volume must restore the layout level")
+	_global.set_volume("music", 40)
+	_check(AudioServer.get_bus_volume_db(bus) < full_db and not AudioServer.is_bus_mute(bus), "40% must lower the music bus without muting it")
+	_global.toggle_mute("music")
+	_check(_global.volume_percent("music") == 0 and not config.music and AudioServer.is_bus_mute(bus), "muting must silence music and keep the legacy flag in sync")
+	_global.toggle_mute("music")
+	_check(_global.volume_percent("music") == 40, "unmuting must restore the last level")
+	_global.set_volume("music", 0)
+	_check(AudioServer.is_bus_mute(bus) and not config.music, "a slider at 0 must mute")
+	_global.toggle_mute("music")
+	_check(_global.volume_percent("music") == 100 and is_equal_approx(AudioServer.get_bus_volume_db(bus), full_db), "unmuting from 0 must restore full volume")
 	config.music = false
 	_check(_global.volume_percent("music") == 0, "a legacy save with music off must read as OFF")
+	config.music = true
+
+	var menu: Control = load("res://scenes/menu/menu.tscn").instantiate()
+	root.add_child(menu)
+	menu.set_mode(menu.MENU_OPTIONS)
+	var button: Button = menu.get_node(menu.BUTTON_GROUP + "/music")
+	var slider: HSlider = button.get_node("Slider")
+	_check(slider.value == 100 and button.text == "MUSIC : 100%", "the music slider must show the saved level")
+	slider.value = 60
+	_check(_global.volume_percent("music") == 60 and button.text == "MUSIC : 60%", "moving the slider must set the music volume")
+	menu.free()
 	config.merge(saved, true)
 	_global.apply_audio_config()
