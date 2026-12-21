@@ -17,6 +17,14 @@ const FAMILIES := {
 	&"enemy_shot": {voices = 3, pitch = 0.03, cooldown_ms = 40, steal = false},
 }
 
+## Audio rework only: new sound to the one it replaces, so the O debug key can compare them
+## in game; null when nothing played there before. Goes away with the old files at the end of the rework.
+const OLD_SOUNDS := {
+	"res://assets/audio/sfx/player/player_shot_eb4.wav": preload("res://assets/audio/sfx/player/shot.wav"),
+	"res://assets/audio/sfx/player/player2_shot_cs4.wav": preload("res://assets/audio/sfx/player/shot.wav"),
+}
+
+var use_old_sounds := false
 var _voices: Dictionary[StringName, Array] = {}
 var _last_played: Dictionary[AudioStream, int] = {}
 var _rng := RandomNumberGenerator.new()
@@ -44,6 +52,10 @@ func play_from(source: AudioStreamPlayer2D, family: StringName) -> bool:
 
 func play(stream: AudioStream, family: StringName, at: Vector2, volume_db := 0.0) -> bool:
 	if stream == null or not _voices.has(family):
+		return false
+	if use_old_sounds:
+		stream = OLD_SOUNDS.get(stream.resource_path, stream)
+	if stream == null:
 		return false
 	var settings: Dictionary = FAMILIES[family]
 	var now := Time.get_ticks_msec()
