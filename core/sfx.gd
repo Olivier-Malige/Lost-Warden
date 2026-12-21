@@ -14,7 +14,7 @@ const FAMILIES := {
 	&"player_shot": {voices = 3, pitch = 0.03, cooldown_ms = 0, steal = true},
 	&"impact": {voices = 4, pitch = 0.05, cooldown_ms = 40, steal = false},
 	&"explosion": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
-	&"enemy_shot": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
+	&"enemy_shot": {voices = 3, pitch = 0.03, cooldown_ms = 40, steal = false},
 }
 
 var _voices: Dictionary[StringName, Array] = {}
