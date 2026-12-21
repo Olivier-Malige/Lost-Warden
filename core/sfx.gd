@@ -12,7 +12,8 @@ const BUS := &"Sounds"
 ## The player's own shots steal so the firing rhythm never has holes.
 const FAMILIES := {
 	&"player_shot": {voices = 3, pitch = 0.03, cooldown_ms = 0, steal = true},
-	&"impact": {voices = 4, pitch = 0.05, cooldown_ms = 40, steal = false},
+	&"impact": {voices = 4, pitch = 0.03, cooldown_ms = 40, steal = false},
+	&"critical": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
 	&"explosion": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
 	&"enemy_shot": {voices = 3, pitch = 0.03, cooldown_ms = 40, steal = false},
 }
@@ -22,6 +23,26 @@ const FAMILIES := {
 const OLD_SOUNDS := {
 	"res://assets/audio/sfx/player/player_shot_eb4.wav": preload("res://assets/audio/sfx/player/shot.wav"),
 	"res://assets/audio/sfx/player/player2_shot_cs4.wav": preload("res://assets/audio/sfx/player/shot.wav"),
+	"res://assets/audio/sfx/enemies/impact_critical.wav": null,
+	"res://assets/audio/sfx/enemies/impact_absorbed.wav": null,
+}
+
+## Audio rework only: sounds under trial. Scenes keep the old stream until the new one is
+## approved, so each enemy still compares against its own old hit.
+const NEW_SOUNDS := {
+	"res://assets/audio/sfx/enemies/enemy_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
+	"res://assets/audio/sfx/enemies/enemy_hit_2.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
+	"res://assets/audio/sfx/enemies/interceptor_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
+	"res://assets/audio/sfx/enemies/mother_ship_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
+}
+
+## Takes of the same sound, picked at random on each play so repeated hits do not sound mechanical.
+const VARIATIONS := {
+	"res://assets/audio/sfx/enemies/impact_01.wav": [
+		preload("res://assets/audio/sfx/enemies/impact_01.wav"),
+		preload("res://assets/audio/sfx/enemies/impact_02.wav"),
+		preload("res://assets/audio/sfx/enemies/impact_03.wav"),
+	],
 }
 
 var use_old_sounds := false
@@ -53,8 +74,8 @@ func play_from(source: AudioStreamPlayer2D, family: StringName) -> bool:
 func play(stream: AudioStream, family: StringName, at: Vector2, volume_db := 0.0) -> bool:
 	if stream == null or not _voices.has(family):
 		return false
-	if use_old_sounds:
-		stream = OLD_SOUNDS.get(stream.resource_path, stream)
+	var swaps := OLD_SOUNDS if use_old_sounds else NEW_SOUNDS
+	stream = swaps.get(stream.resource_path, stream)
 	if stream == null:
 		return false
 	var settings: Dictionary = FAMILIES[family]
@@ -67,7 +88,8 @@ func play(stream: AudioStream, family: StringName, at: Vector2, volume_db := 0.0
 		return false
 	_last_played[stream] = now
 	var spread: float = settings.pitch
-	voice.stream = stream
+	var takes: Array = VARIATIONS.get(stream.resource_path, [stream])
+	voice.stream = takes[_rng.randi() % takes.size()]
 	voice.volume_db = volume_db
 	voice.pitch_scale = 1.0 + _rng.randf_range(-spread, spread)
 	voice.global_position = at

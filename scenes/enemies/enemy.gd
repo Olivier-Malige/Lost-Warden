@@ -6,6 +6,7 @@ const EliteIndicatorScene := preload("res://scenes/enemies/elite_indicator.gd")
 # Every enemy and boss shot flies a little slower than authored, so dense act 2 volleys stay readable.
 const PROJECTILE_SPEED_MULTIPLIER := 0.9
 const HIT_FLASH_MATERIAL := preload("res://scenes/effects/enemy_hit_flash.tres")
+const ELITE_HIT_SOUND := preload("res://assets/audio/sfx/enemies/impact_elite.wav")
 const ELITE_EXPLOSION_SCALE := 1.25
 const ELITE_CAMERA_BOOST := 1.4
 const LARGE_XP_ORB := 4
@@ -417,7 +418,10 @@ func _hit_something(dmg: float = 0.0, impact_feedback := true) -> void:
 	if _elite_indicator:
 		_elite_indicator.set_health(life)
 	if impact_feedback:
-		Sfx.play_from($sound_Hit, &"impact")
+		if elite and not Sfx.use_old_sounds:
+			Sfx.play(ELITE_HIT_SOUND, &"impact", global_position)
+		else:
+			Sfx.play_from($sound_Hit, &"impact")
 		position.y -= 5.0
 	if life <= 0:
 		_destroy()
