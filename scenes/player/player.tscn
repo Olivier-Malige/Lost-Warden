@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://csueshfvpowmr" path="res://assets/audio/sfx/player/explode.wav" id="5"]
 [ext_resource type="AudioStream" uid="uid://bjigy5hr2o7g2" path="res://assets/audio/sfx/player/hit.wav" id="6"]
 [ext_resource type="AudioStream" uid="uid://bn3y2eil5kh8j" path="res://assets/audio/sfx/player/shot.wav" id="7"]
+[ext_resource type="AudioStream" uid="uid://bwyirmtxotwvx" path="res://assets/audio/sfx/player/player_shot_eb4.wav" id="shot_eb4"]
 [ext_resource type="Script" uid="uid://bu76fsgdvyy4k" path="res://scenes/player/player_effects.gd" id="8"]
 [ext_resource type="Resource" uid="uid://b4fq5kf6ir56t" path="res://data/player/player_effects_config.tres" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/player/beam/continuous_beam.tscn" id="10"]
@@ -204,7 +205,7 @@ bus = &"Sounds"
 area_mask = 1
 
 [node name="sound_Shooting" type="AudioStreamPlayer2D" parent="Audio" unique_id=400035419]
-stream = ExtResource("7")
+stream = ExtResource("shot_eb4")
 volume_db = -7.0
 bus = &"Sounds"
 area_mask = 1

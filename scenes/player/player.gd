@@ -13,6 +13,7 @@ const PROGRESSION_CONFIG: ProgressionConfig = preload("res://data/progression/pr
 const Layers := preload("res://core/collision_layers.gd")
 const PLAYER_ONE_TEXTURE: Texture2D = preload("res://assets/sprites/player/nomad-red.png")
 const PLAYER_TWO_TEXTURE: Texture2D = preload("res://assets/sprites/player/nomad-blue.png")
+const PLAYER_TWO_SHOT_SOUND := preload("res://assets/audio/sfx/player/player2_shot_cs4.wav")
 const IDLE_ANIMATION := &"idle"
 const LEFT_ANIMATION := &"left"
 const RIGHT_ANIMATION := &"right"
@@ -83,6 +84,8 @@ func _setup_components() -> void:
 func _setup_player() -> void:
 	id_Player = "player2" if set_Player_2 else "player1"
 	ship_sprite.texture = PLAYER_TWO_TEXTURE if set_Player_2 else PLAYER_ONE_TEXTURE
+	if set_Player_2:
+		shooting_audio.stream = PLAYER_TWO_SHOT_SOUND
 	_movement_animation = IDLE_ANIMATION
 	animation_player.play(_movement_animation)
 	effects.setup(set_Player_2)
