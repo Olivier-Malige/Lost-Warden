@@ -178,7 +178,7 @@ This is the key to the hierarchy: two sounds playing together must not share the
 
 #### Other rules
 
-- **Music key.** Tonal sounds (XP, level-up, power-ups) must be in the key of Retro-Futurist Drive. Find it once in FL with the reference track and note it in the template.
+- **Music key: E-flat minor** (Eb, F, Gb, Ab, Bb, Cb, Db). Tonal sounds must stay in this key. Reference notes, in FL naming (one octave above scientific pitch): player shot D#6 (about 622 Hz), player 2 C#6, enemy shots A#4 to F#5, XP chime D#7 (about 1.2 kHz), level-up as a Gb major arpeggio (the relative major), power-ups rising Eb, Gb, Bb, Eb, damage falling Bb, Gb, Eb. Godot's random pitch stays within ±3% on tonal sounds, as ±5% nears a semitone and clashes with the music.
 - **No silence at the start of a file.** Even 10 ms of delay is felt on a shot. Trim to the start of the waveform in Edison.
 
 ### Batch 1 — Player, impacts, weapons
@@ -348,8 +348,8 @@ All these sounds are tonal: they must be in the key of the music (see shared pri
 
 - **Instrument:** soft Sytrus bell (ratio 1:2, low index falling in 100 ms), or 3x Osc with triangle + sine an octave up.
 - **ADSR:** 0 / 150 / 0% / 50.
-- **Note:** the music's tonic, around 1 kHz (near C6).
-- **One file:** Godot raises the pitch on each chained orb, along a pentatonic scale (0, 2, 4, 7, 9, 12 semitones) to stay musical, then resets after a short pause.
+- **Note:** D#7 in FL (about 1.2 kHz), the music's tonic.
+- **One file:** Godot raises the pitch on each chained orb, along the E-flat minor pentatonic (0, 3, 5, 7, 10, 12 semitones) to stay musical, then resets after a short pause.
 - **Pitfall:** no reverb, or a shower of orbs turns to mush.
 
 #### Level-up (`level_up`, 1 s)
