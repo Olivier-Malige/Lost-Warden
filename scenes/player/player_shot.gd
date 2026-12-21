@@ -2,6 +2,7 @@ extends Shot
 
 const _Feedback := preload("res://scenes/effects/combat_feedback.gd")
 const _ProjectileGlow := preload("res://scenes/combat/projectile_glow.gd")
+const ABSORBED_SOUND := preload("res://assets/audio/sfx/enemies/impact_absorbed.wav")
 const PIERCING_DECAY := 0.8
 
 @export var damage: float
@@ -205,6 +206,7 @@ func _on_area_entered(area: Area2D) -> void:
 				_Feedback.spawn(get_parent(), global_position, Color("96a5b5") if armored else _Feedback.GOLD)
 			_spawn_impact_sparks(area, armored)
 		if armored:
+			get_node("/root/Sfx").play(ABSORBED_SOUND, &"impact", global_position)
 			ProjectilePool.despawn(self)
 		elif accepted and remaining_penetrations > 0:
 			remaining_penetrations -= 1

@@ -4,6 +4,7 @@ extends Node
 signal hit_accepted(hit: PlayerHitSnapshot, target_id: StringName, position: Vector2, first_impact: bool)
 
 const _CriticalImpact := preload("res://scenes/effects/critical_impact.gd")
+const CRITICAL_SOUND := preload("res://assets/audio/sfx/enemies/impact_critical.wav")
 const _EnergyChain := preload("res://scenes/combat/energy_chain.tscn")
 const _ChainDefinition: UpgradeDefinition = preload("res://data/upgrades/energy_chains.tres")
 const _ImpactExplosion := preload("res://scenes/combat/impact_explosion.tscn")
@@ -133,6 +134,7 @@ func resolve_hit(hit: PlayerHitSnapshot, target: Area2D, feedback := true, impac
 	hit_accepted.emit(hit.copy(), CombatTargeting.identity(target), position, first)
 	if hit.is_critical() and hit.is_direct():
 		_CriticalImpact.spawn(get_parent(), position, hit.owner_id())
+		get_node("/root/Sfx").play(CRITICAL_SOUND, &"critical", position)
 		if is_instance_valid(target) and target.has_method("play_critical_feedback"):
 			target.play_critical_feedback()
 	return true
