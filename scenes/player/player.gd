@@ -11,6 +11,7 @@ const UPGRADE_FIRE_RATE: UpgradeDefinition = preload("res://data/upgrades/founda
 const FOUNDATION: UpgradeTable = preload("res://data/upgrades/foundation_catalog.tres")
 const PROGRESSION_CONFIG: ProgressionConfig = preload("res://data/progression/progression_config.tres")
 const Layers := preload("res://core/collision_layers.gd")
+const PLAYER_TWO_SHOT_SOUND := preload("res://assets/audio/sfx/player/player2_shot_cs4.wav")
 const IDLE_ANIMATION := &"idle"
 const LEFT_ANIMATION := &"left"
 const RIGHT_ANIMATION := &"right"
@@ -84,6 +85,8 @@ func _setup_player() -> void:
 	id_Player = "player2" if set_Player_2 else "player1"
 	var ship_color := TeamTint.ship_color(id_Player)
 	ship_sprite.texture = ship_color.hull
+	if set_Player_2:
+		shooting_audio.stream = PLAYER_TWO_SHOT_SOUND
 	_movement_animation = IDLE_ANIMATION
 	animation_player.play(_movement_animation)
 	effects.setup(ship_color)
