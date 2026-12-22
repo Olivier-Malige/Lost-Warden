@@ -8,6 +8,7 @@
 [ext_resource type="FontFile" uid="uid://cndq06brheuki" path="res://assets/fonts/slkscr.ttf" id="6"]
 [ext_resource type="Script" uid="uid://bhluujrkasv84" path="res://scenes/main/star_field.gd" id="7"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/title.mp3" id="8_title_music"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/studio_logo.png" id="9_studio_logo"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxLoader"]
 bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.96)
@@ -43,11 +44,11 @@ length = 9.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Center/Panel/Margin/Content/Studio:modulate:a")
+tracks/0/path = NodePath("Center/Panel/Margin/Content/Reveal/StudioIntro:modulate:a")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.5, 3, 4),
+"times": PackedFloat32Array(0, 0.5, 3.5, 4),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
 "values": [0.0, 1.0, 1.0, 0.0]
@@ -55,11 +56,11 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("Center/Panel/Margin/Content/LostWarden:modulate:a")
+tracks/1/path = NodePath("Center/Panel/Margin/Content/Reveal/GameIntro/LostWarden:modulate:a")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 2.5, 3.5, 8.5, 9),
+"times": PackedFloat32Array(0, 4, 4.8, 8.5, 9),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
 "values": [0.0, 0.0, 1.0, 1.0, 0.0]
@@ -67,26 +68,14 @@ tracks/1/keys = {
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("Center/Panel/Margin/Content/Tagline:modulate:a")
+tracks/2/path = NodePath("Center/Panel/Margin/Content/Reveal/GameIntro/Tagline:modulate:a")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 3.5, 4.5, 8.5, 9),
+"times": PackedFloat32Array(0, 4.6, 5.4, 8.5, 9),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
 "values": [0.0, 0.0, 0.8, 0.8, 0.0]
-}
-tracks/3/type = "value"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("Center/Panel/Margin/Content/Presents:modulate:a")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.5, 3, 4),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 0,
-"values": [0.0, 1.0, 1.0, 0.0]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibraryLoader"]
@@ -171,22 +160,25 @@ theme_override_constants/margin_bottom = 14
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Studio" type="Label" parent="loader/Center/Panel/Margin/Content" unique_id=765475378]
-modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(0, 38)
+[node name="CyanLine" type="ColorRect" parent="loader/Center/Panel/Margin/Content" unique_id=1975578350]
+custom_minimum_size = Vector2(0, 2.5)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.721569, 0.713725, 0.682353, 1)
-theme_override_colors/font_shadow_color = Color(0.611765, 0.12549, 0.12549, 1)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 32
-text = "ARKNOID"
-horizontal_alignment = 1
-vertical_alignment = 1
+color = Color(0.611765, 0.12549, 0.12549, 1)
 
-[node name="Presents" type="Label" parent="loader/Center/Panel/Margin/Content" unique_id=388003588]
+[node name="Reveal" type="MarginContainer" parent="loader/Center/Panel/Margin/Content"]
+layout_mode = 2
+
+[node name="StudioIntro" type="VBoxContainer" parent="loader/Center/Panel/Margin/Content/Reveal"]
 modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Studio" type="TextureRect" parent="loader/Center/Panel/Margin/Content/Reveal/StudioIntro"]
+layout_mode = 2
+texture = ExtResource("9_studio_logo")
+stretch_mode = 3
+
+[node name="Presents" type="Label" parent="loader/Center/Panel/Margin/Content/Reveal/StudioIntro" unique_id=388003588]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
@@ -196,12 +188,12 @@ text = "PRESENTS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CyanLine" type="ColorRect" parent="loader/Center/Panel/Margin/Content" unique_id=1975578350]
-custom_minimum_size = Vector2(0, 2.5)
+[node name="GameIntro" type="VBoxContainer" parent="loader/Center/Panel/Margin/Content/Reveal"]
 layout_mode = 2
-color = Color(0.611765, 0.12549, 0.12549, 1)
+theme_override_constants/separation = 6
+alignment = 1
 
-[node name="LostWarden" type="Label" parent="loader/Center/Panel/Margin/Content" unique_id=217316107]
+[node name="LostWarden" type="Label" parent="loader/Center/Panel/Margin/Content/Reveal/GameIntro" unique_id=217316107]
 modulate = Color(1, 1, 1, 0)
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -215,12 +207,7 @@ text = "LOST WARDEN"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MagentaLine" type="ColorRect" parent="loader/Center/Panel/Margin/Content" unique_id=1193427897]
-custom_minimum_size = Vector2(0, 2.5)
-layout_mode = 2
-color = Color(0.611765, 0.12549, 0.12549, 1)
-
-[node name="Tagline" type="Label" parent="loader/Center/Panel/Margin/Content" unique_id=1261490876]
+[node name="Tagline" type="Label" parent="loader/Center/Panel/Margin/Content/Reveal/GameIntro" unique_id=1261490876]
 modulate = Color(1, 1, 1, 0)
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
@@ -230,6 +217,11 @@ theme_override_font_sizes/font_size = 14
 text = "ARCADE STARFIGHTER"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="MagentaLine" type="ColorRect" parent="loader/Center/Panel/Margin/Content" unique_id=1193427897]
+custom_minimum_size = Vector2(0, 2.5)
+layout_mode = 2
+color = Color(0.611765, 0.12549, 0.12549, 1)
 
 [node name="BootStatus" type="Label" parent="loader/Center/Panel/Margin/Content" unique_id=2020540038]
 custom_minimum_size = Vector2(0, 12)
