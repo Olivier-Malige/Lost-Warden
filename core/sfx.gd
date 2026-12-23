@@ -12,6 +12,8 @@ const BUS := &"Sounds"
 ## The player's own shots steal so the firing rhythm never has holes.
 const FAMILIES := {
 	&"player_shot": {voices = 3, pitch = 0.03, cooldown_ms = 0, steal = true},
+	&"player_hit": {voices = 2, pitch = 0.02, cooldown_ms = 0, steal = true},
+	&"player_death": {voices = 2, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"impact": {voices = 4, pitch = 0.03, cooldown_ms = 40, steal = false},
 	&"critical": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
 	&"explosion": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
@@ -30,6 +32,8 @@ const OLD_SOUNDS := {
 ## Audio rework only: sounds under trial. Scenes keep the old stream until the new one is
 ## approved, so each enemy still compares against its own old hit.
 const NEW_SOUNDS := {
+	"res://assets/audio/sfx/player/hit.wav": preload("res://assets/audio/sfx/player/player_hit.wav"),
+	"res://assets/audio/sfx/player/explode.wav": preload("res://assets/audio/sfx/player/player_death.wav"),
 	"res://assets/audio/sfx/enemies/enemy_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
 	"res://assets/audio/sfx/enemies/enemy_hit_2.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
 	"res://assets/audio/sfx/enemies/interceptor_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
