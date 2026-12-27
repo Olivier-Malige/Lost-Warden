@@ -93,7 +93,7 @@ scenes/waves/       encounter spawner
 scenes/debug/       debug inspector
 data/               player, weapons, upgrades, progression, enemies, bosses, waves, telemetry
 core/               autoloads, save, collision layers, seeded random
-assets/             sprites, audio, fonts, ui, art, sources
+assets/             sprites, audio, fonts, ui, palettes
 tests/              headless test scripts
 docs/               roadmap, plans, validation, release notes
 ```

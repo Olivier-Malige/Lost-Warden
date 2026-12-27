@@ -6,7 +6,7 @@ The maintainer accepted the generated v2 wreckage and enemy sheets on 2026-09-08
 
 ## Reproduction Inputs
 
-Use the built-in image_gen tool with these repository-local image references:
+Use the built-in image_gen tool with these image references (in the `lost-warden/` folder of the private `analog-sorcery-sources` repository, like every `assets/art/` and `assets/sources/` path below):
 
 - `assets/art/sprite_references/style_revision/itch_style_reference.png`: original visual reference supplied by the maintainer.
 - `assets/art/sprite_references/style_revision/industrial_wreckage_v2.png`: accepted wreckage direction.
@@ -53,4 +53,4 @@ Treat a generated sheet as a design input. It does not automatically preserve an
 
 ## Current Files and Limits
 
-The two v2 sheets are RGB images with a baked checkerboard. A transparency retry failed. Aseprite working copies are available under `assets/sources/art/style_revision/`, with the original hidden and locked and a visible editable copy. Importing a flattened PNG does not reconstruct armor, lighting or animation layers. These working files preserve the accepted visuals and need native production preparation before gameplay use.
+The two v2 sheets are RGB images with a baked checkerboard. A transparency retry failed. Aseprite working copies remain in this repository's history (`assets/sources/art/style_revision/` at `88866f8`), with the original hidden and locked and a visible editable copy. Importing a flattened PNG does not reconstruct armor, lighting or animation layers. These working files preserve the accepted visuals and need native production preparation before gameplay use.

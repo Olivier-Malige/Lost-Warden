@@ -24,6 +24,8 @@ Do **not** bring back `src/`, `Scripts/`, `Scenes/`, `Prefabs/`, `Fonts/`, `Soun
 | `core/` | Autoloads with no scene (`global`, `Events`, `save_service`) |
 | `assets/` | Media, grouped like scenes (`sprites/player`, `audio/sfx/…`) |
 
+Editable sources (Aseprite, GIMP, FL Studio, art references, Lua generators) live in the private `analog-sorcery-sources` repository, cloned next to this one. Paths under `assets/sources/`, `assets/art/` or `scripts/art/*.lua` found in docs and JSON files are relative to its `lost-warden/` folder; superseded ones only remain in this repository's history, at `88866f8`. Commit only exported files here.
+
 Main scene: `res://scenes/main/main.tscn`.  
 Committed autoloads: `global` → `core/global.gd`, `Events` → `core/events.gd`, `PostHog` → `addons/posthog/posthog.gd` (third-party SDK), `Telemetry` → `core/telemetry.gd` (only caller of `PostHog`; see [`docs/telemetry_plan.md`](docs/telemetry_plan.md)).
 

@@ -23,7 +23,7 @@ The official project's hosting and online services (such as cloud saves and lead
 The current `assets/` tree contains legacy game-jam content, references, fonts and potentially third-party material. **Do not assume that every existing file is owned by the project or covered by this all-rights-reserved policy.** Before assigning a specific license to existing resources, establish authorship, source, historical license grants and permission to redistribute.
 
 - `assets/fonts/`: respect each font's own license; document it before redistribution.
-- `assets/audio/`, `assets/sprites/`, `assets/art/`, `assets/ui/`, `assets/sources/`, `assets/palettes/`: provenance and licensing must be checked on an asset-by-asset basis.
+- `assets/audio/`, `assets/sprites/`, `assets/ui/`, `assets/palettes/`: provenance and licensing must be checked on an asset-by-asset basis.
 - Referenced trademarks and third-party artwork are not transferred or relicensed by this document.
 
 ## AI-assisted or AI-generated material
