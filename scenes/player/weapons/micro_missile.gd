@@ -1,6 +1,7 @@
 extends Shot
 
 const Impact := preload("res://scenes/player/weapons/micro_missile_impact.gd")
+const IMPACT_SOUND := preload("res://assets/audio/sfx/player/missile_impact.wav")
 const RETARGET_INTERVAL := 0.1
 
 var hit_snapshot: PlayerHitSnapshot
@@ -125,6 +126,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if not accepted and not armored:
 		return
 	Impact.spawn(get_parent(), global_position, hit_snapshot.owner_id())
+	get_node("/root/Sfx").play(IMPACT_SOUND, &"missile_impact", global_position)
 	ProjectilePool.despawn(self)
 
 func _exit_tree() -> void:
