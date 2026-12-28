@@ -5,6 +5,7 @@ const SIDE_SPREAD_SPEED := 51.0
 const EXTRA_SIDE_SPREAD_SPEED := 110.5
 const SIDE_UPGRADE: UpgradeDefinition = preload("res://data/upgrades/foundation/side_shot.tres")
 const MISSILES: UpgradeDefinition = preload("res://data/upgrades/micro_missiles.tres")
+const MISSILE_SOUND := preload("res://assets/audio/sfx/player/missile_launch.wav")
 const DRONE := preload("res://scenes/player/weapons/escort_drone.tscn")
 const DRONE_UPGRADE: UpgradeDefinition = preload("res://data/upgrades/escort_drone.tres")
 # Path length between the ship and the first drone, then between the drones.
@@ -66,6 +67,7 @@ func _launch_missile(rank: int) -> void:
 		return
 	volley_left = remaining - 1
 	volley_wait = MISSILES.weapon.volley_delay
+	player.get_node("/root/Sfx").play(MISSILE_SOUND, &"missile", origin)
 
 # The beam has no shots to follow, so escorts keep the manual cadence while it is held.
 func _update_beam_escorts(delta: float) -> void:

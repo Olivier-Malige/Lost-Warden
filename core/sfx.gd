@@ -15,6 +15,7 @@ const FAMILIES := {
 	&"player_hit": {voices = 2, pitch = 0.02, cooldown_ms = 0, steal = true},
 	&"player_death": {voices = 2, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"beam": {voices = 4, pitch = 0.0, cooldown_ms = 0, steal = true},
+	&"missile": {voices = 3, pitch = 0.04, cooldown_ms = 40, steal = true},
 	&"impact": {voices = 4, pitch = 0.03, cooldown_ms = 40, steal = false},
 	&"critical": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
 	&"explosion": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
@@ -31,6 +32,7 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/player/player2_beam_start.wav": preload("res://assets/audio/sfx/player/shot.wav"),
 	"res://assets/audio/sfx/player/player2_beam_loop.wav": preload("res://assets/audio/sfx/beam.mp3"),
 	"res://assets/audio/sfx/player/player2_beam_stop.wav": null,
+	"res://assets/audio/sfx/player/missile_launch.wav": null,
 	"res://assets/audio/sfx/enemies/impact_critical.wav": null,
 	"res://assets/audio/sfx/enemies/impact_absorbed.wav": null,
 }
