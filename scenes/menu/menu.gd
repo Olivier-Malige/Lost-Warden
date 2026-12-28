@@ -3,11 +3,12 @@ extends Control
 enum {
 	OPTION_RETURN, OPTION_CONTROLLER, OPTION_PLAYER1, OPTION_PLAYER2, OPTION_MUSIC, OPTION_SOUND,
 	OPTION_RESUME, OPTION_RESTART, OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE,
-	OPTION_EXIT, OPTION_FULLSCREEN, OPTION_EFFECTS
+	OPTION_EXIT, OPTION_FULLSCREEN, OPTION_EFFECTS, OPTION_DISCORD
 }
 enum {MODE_SOLO, MODE_COOP}
 enum {MENU_START, MENU_OPTIONS, MENU_PAUSE, MENU_CONTROLLER}
 
+const DISCORD_URL := "https://discord.gg/Yy7BF3DDwq"
 const CONTROLLERS := ["gamepad1", "gamepad2", "keyboard"]
 const BUTTON_GROUP := "Center/Panel/Margin/Content/buttonGroup"
 const OPTION_NODES := {
@@ -26,6 +27,7 @@ const OPTION_NODES := {
 	OPTION_EXIT: BUTTON_GROUP + "/exit",
 	OPTION_FULLSCREEN: BUTTON_GROUP + "/fullscreen",
 	OPTION_EFFECTS: BUTTON_GROUP + "/effects",
+	OPTION_DISCORD: BUTTON_GROUP + "/discord",
 }
 
 var config = global.saveData.config
@@ -72,7 +74,7 @@ func set_mode(menu_mode: int) -> void:
 	var enabled: Array[int] = []
 	match menu_mode:
 		MENU_START:
-			enabled = [OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE, OPTION_EXIT]
+			enabled = [OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE, OPTION_DISCORD, OPTION_EXIT]
 		MENU_OPTIONS:
 			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_FULLSCREEN, OPTION_EFFECTS]
 			_set_toggle(BUTTON_GROUP + "/music", "MUSIC : ", config.music)
@@ -214,6 +216,13 @@ func _on_Hiscore_button_down() -> void:
 	await _play_select()
 	Events.hiscore_requested.emit()
 	queue_free()
+
+
+# Browsers only allow a new tab right after a user action, so the link opens without waiting for the sound.
+func _on_discord_button_down() -> void:
+	$sound_select.playing = true
+	_release_gameplay_input()
+	OS.shell_open(DISCORD_URL)
 
 
 func _on_options_button_down() -> void:
