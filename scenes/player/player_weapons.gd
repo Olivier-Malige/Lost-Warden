@@ -14,6 +14,9 @@ const GUARD_BLADES := preload("res://scenes/player/weapons/guard_blades.tscn")
 
 var player: Player
 var missile_wait := 0.0
+var volley_size := 0
+var volley_left := 0
+var volley_wait := 0.0
 var escorts: Array[Node2D] = []
 var _escort_beam_wait := 0.0
 var _trail: PackedVector2Array = [] # newest first, in the coordinates of the player's parent
@@ -33,23 +36,36 @@ func update_autonomous(delta: float) -> void:
 	var rank := player.loadout.rank_for(UpgradeDefinition.Effect.MICRO_MISSILES)
 	if rank == 0:
 		missile_wait = 0.0
+		volley_left = 0
 		return
 	missile_wait = maxf(missile_wait - delta, 0.0)
-	if missile_wait > 0.0:
+	volley_wait = maxf(volley_wait - delta, 0.0)
+	if (volley_wait if volley_left > 0 else missile_wait) > 0.0:
 		return
+	_launch_missile(rank)
+
+# Missiles of a volley leave one after the other so each launch is seen and heard. A volley
+# that loses its target or its capacity is dropped rather than resumed later.
+func _launch_missile(rank: int) -> void:
+	var remaining := volley_left
+	volley_left = 0
 	var service := PlayerHitEffects.find_service(player)
 	if service == null or not service.owner_alive(StringName(player.id_Player)):
 		return
 	var targets := CombatTargeting.targets(player.get_parent(), player.primary_origin.global_position, MISSILES.weapon.target_range, {}, true, [], MISSILES.weapon.forward_angle_degrees)
 	if targets.is_empty():
 		return
-	missile_wait = MISSILES.interval_value(rank) * maxf(player.loadout.fire_delay / 0.20, 0.6)
-	var count := MISSILES.projectile_count(rank)
-	for index in count:
-		var origin := player.primary_origin.global_position + Vector2((index * 2 - count + 1) * 5, 0)
-		if not service.queue_missile(StringName(player.id_Player), MISSILES, rank, origin,
-			targets[0], player.loadout.direct_damage_multiplier, player.loadout.acquired_ranks, player.loadout.critical_chance):
-			break
+	if remaining == 0:
+		missile_wait = MISSILES.interval_value(rank) * maxf(player.loadout.fire_delay / 0.20, 0.6)
+		volley_size = MISSILES.projectile_count(rank)
+		remaining = volley_size
+	var index := volley_size - remaining
+	var origin := player.primary_origin.global_position + Vector2((index * 2 - volley_size + 1) * 5, 0)
+	if not service.queue_missile(StringName(player.id_Player), MISSILES, rank, origin,
+		targets[0], player.loadout.direct_damage_multiplier, player.loadout.acquired_ranks, player.loadout.critical_chance):
+		return
+	volley_left = remaining - 1
+	volley_wait = MISSILES.weapon.volley_delay
 
 # The beam has no shots to follow, so escorts keep the manual cadence while it is held.
 func _update_beam_escorts(delta: float) -> void:
@@ -117,6 +133,7 @@ func sync_support() -> void:
 		player.move_child(support, 0)
 
 func stop_support() -> void:
+	volley_left = 0
 	_stop_escorts()
 	if is_instance_valid(satellites):
 		satellites.shutdown()
