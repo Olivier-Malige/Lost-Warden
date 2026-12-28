@@ -14,6 +14,7 @@ const FAMILIES := {
 	&"player_shot": {voices = 3, pitch = 0.03, cooldown_ms = 0, steal = true},
 	&"player_hit": {voices = 2, pitch = 0.02, cooldown_ms = 0, steal = true},
 	&"player_death": {voices = 2, pitch = 0.0, cooldown_ms = 0, steal = true},
+	&"beam": {voices = 4, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"impact": {voices = 4, pitch = 0.03, cooldown_ms = 40, steal = false},
 	&"critical": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
 	&"explosion": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
@@ -25,6 +26,11 @@ const FAMILIES := {
 const OLD_SOUNDS := {
 	"res://assets/audio/sfx/player/player_shot_eb4.wav": preload("res://assets/audio/sfx/player/shot.wav"),
 	"res://assets/audio/sfx/player/player2_shot_cs4.wav": preload("res://assets/audio/sfx/player/shot.wav"),
+	"res://assets/audio/sfx/player/beam_loop.wav": preload("res://assets/audio/sfx/beam.mp3"),
+	"res://assets/audio/sfx/player/beam_stop.wav": null,
+	"res://assets/audio/sfx/player/player2_beam_start.wav": preload("res://assets/audio/sfx/player/shot.wav"),
+	"res://assets/audio/sfx/player/player2_beam_loop.wav": preload("res://assets/audio/sfx/beam.mp3"),
+	"res://assets/audio/sfx/player/player2_beam_stop.wav": null,
 	"res://assets/audio/sfx/enemies/impact_critical.wav": null,
 	"res://assets/audio/sfx/enemies/impact_absorbed.wav": null,
 }
@@ -34,6 +40,7 @@ const OLD_SOUNDS := {
 const NEW_SOUNDS := {
 	"res://assets/audio/sfx/player/hit.wav": preload("res://assets/audio/sfx/player/player_hit.wav"),
 	"res://assets/audio/sfx/player/explode.wav": preload("res://assets/audio/sfx/player/player_death.wav"),
+	"res://assets/audio/sfx/player/shot.wav": preload("res://assets/audio/sfx/player/beam_start.wav"),
 	"res://assets/audio/sfx/enemies/enemy_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
 	"res://assets/audio/sfx/enemies/enemy_hit_2.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
 	"res://assets/audio/sfx/enemies/interceptor_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
@@ -78,8 +85,7 @@ func play_from(source: AudioStreamPlayer2D, family: StringName) -> bool:
 func play(stream: AudioStream, family: StringName, at: Vector2, volume_db := 0.0) -> bool:
 	if stream == null or not _voices.has(family):
 		return false
-	var swaps := OLD_SOUNDS if use_old_sounds else NEW_SOUNDS
-	stream = swaps.get(stream.resource_path, stream)
+	stream = resolve(stream)
 	if stream == null:
 		return false
 	var settings: Dictionary = FAMILIES[family]
@@ -99,6 +105,13 @@ func play(stream: AudioStream, family: StringName, at: Vector2, volume_db := 0.0
 	voice.global_position = at
 	voice.play()
 	return true
+
+## Applies the O key choice. Looping sounds keep their own player, so they call this directly.
+func resolve(stream: AudioStream) -> AudioStream:
+	if stream == null:
+		return null
+	var swaps := OLD_SOUNDS if use_old_sounds else NEW_SOUNDS
+	return swaps.get(stream.resource_path, stream)
 
 func _free_voice(family: StringName, steal: bool) -> AudioStreamPlayer2D:
 	var oldest: AudioStreamPlayer2D = null

@@ -25,8 +25,11 @@ const IMPACT_LIGHT_RADII := [32.0, 48.0]
 @onready var impact_glow: Sprite2D = $ImpactGlow
 @onready var flow_material: ShaderMaterial = $OuterLine.material
 @onready var beam_audio: AudioStreamPlayer2D = $BeamAudio
+@onready var _old_beam_volume := beam_audio.volume_db
 @onready var impact_cast: ShapeCast2D = $ImpactCast
 
+## Each player has their own note, so two beams held together stay distinct.
+var loop_sound: AudioStream = preload("res://assets/audio/sfx/player/beam_loop.wav")
 var active := false
 ## Hotter look of the red zone; damage and width come from the player.
 var overdrive := false
@@ -149,7 +152,11 @@ func activate(p_player_id: String, p_damage: float, p_overdrive: bool) -> void:
 	_update_width()
 	_update_geometry()
 	visible = true
-	if not beam_audio.playing:
+	if beam_audio.stream != null and not beam_audio.playing:
+		var sfx := get_node("/root/Sfx")
+		beam_audio.stream = sfx.resolve(loop_sound)
+		# The new loop is already mixed at its game level; the old one relied on the scene volume.
+		beam_audio.volume_db = _old_beam_volume if sfx.use_old_sounds else 0.0
 		beam_audio.play()
 	set_physics_process(true)
 	collision_shape.set_deferred("disabled", false)

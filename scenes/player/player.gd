@@ -12,6 +12,10 @@ const FOUNDATION: UpgradeTable = preload("res://data/upgrades/foundation_catalog
 const PROGRESSION_CONFIG: ProgressionConfig = preload("res://data/progression/progression_config.tres")
 const Layers := preload("res://core/collision_layers.gd")
 const PLAYER_TWO_SHOT_SOUND := preload("res://assets/audio/sfx/player/player2_shot_cs4.wav")
+const BEAM_STOP_SOUND := preload("res://assets/audio/sfx/player/beam_stop.wav")
+const PLAYER_TWO_BEAM_START_SOUND := preload("res://assets/audio/sfx/player/player2_beam_start.wav")
+const PLAYER_TWO_BEAM_LOOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_loop.wav")
+const PLAYER_TWO_BEAM_STOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_stop.wav")
 const IDLE_ANIMATION := &"idle"
 const LEFT_ANIMATION := &"left"
 const RIGHT_ANIMATION := &"right"
@@ -87,6 +91,8 @@ func _setup_player() -> void:
 	ship_sprite.texture = ship_color.hull
 	if set_Player_2:
 		shooting_audio.stream = PLAYER_TWO_SHOT_SOUND
+		normal_beam_audio.stream = PLAYER_TWO_BEAM_START_SOUND
+		continuous_beam.loop_sound = PLAYER_TWO_BEAM_LOOP_SOUND
 	_movement_animation = IDLE_ANIMATION
 	animation_player.play(_movement_animation)
 	effects.setup(ship_color)
@@ -254,7 +260,7 @@ func _start_beam() -> void:
 	continuous_beam.extra_targets = loadout.beam_extra_targets
 	continuous_beam.modifiers = loadout.acquired_ranks
 	continuous_beam.activate(id_Player, continuous_beam.damage, beam_heat.in_red_zone())
-	normal_beam_audio.play()
+	Sfx.play_from(normal_beam_audio, &"beam")
 	play_shot_recoil(2.0, 0.1)
 	Events.screen_shake_requested.emit(2.0, 0.1)
 
@@ -264,6 +270,7 @@ func _stop_beam() -> void:
 	beam_active = false
 	Events.beam_toggled.emit(StringName(id_Player), false)
 	continuous_beam.deactivate()
+	Sfx.play(PLAYER_TWO_BEAM_STOP_SOUND if set_Player_2 else BEAM_STOP_SOUND, &"beam", global_position)
 
 func reset_weapon_input() -> void:
 	shooting = false
