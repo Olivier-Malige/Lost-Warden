@@ -30,6 +30,7 @@ const THEME_TEXTURES := [
 @export var speed_X: float = 0.0
 @export var lock_scroll_speed := false
 @export var wave_theme_enabled := false
+@export var star_brightness := 1.0
 
 var _player_intents := {}
 var _target_speed_y := BASE_SPEED_Y
@@ -40,6 +41,8 @@ var _act_two := false
 func _ready() -> void:
 	get_viewport().size_changed.connect(_update_horizontal_repeat)
 	_update_horizontal_repeat()
+	# Background instances share this material, so each one sets its own value when it enters.
+	($"b3/stars".material as ShaderMaterial).set_shader_parameter("star_brightness", star_brightness)
 	Events.player_motion_changed.connect(_on_player_motion_changed)
 	if wave_theme_enabled:
 		Events.wave_changed.connect(_on_wave_changed)

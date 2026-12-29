@@ -4,10 +4,11 @@ enum {
 	OPTION_RETURN, OPTION_CONTROLLER, OPTION_PLAYER1, OPTION_PLAYER2, OPTION_MUSIC, OPTION_SOUND,
 	OPTION_RESUME, OPTION_RESTART, OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE,
 	OPTION_EXIT, OPTION_FULLSCREEN, OPTION_EFFECTS, OPTION_DISCORD,
+	OPTION_DISPLAY, OPTION_BRIGHTNESS, OPTION_CONTRAST,
 	OPTION_LAUNCH, OPTION_SHIP1, OPTION_SHIP2
 }
 enum {MODE_SOLO, MODE_COOP}
-enum {MENU_START, MENU_OPTIONS, MENU_PAUSE, MENU_CONTROLLER, MENU_SHIPS}
+enum {MENU_START, MENU_OPTIONS, MENU_PAUSE, MENU_CONTROLLER, MENU_DISPLAY, MENU_SHIPS}
 
 const DISCORD_URL := "https://discord.gg/Yy7BF3DDwq"
 const CONTROLLERS := ["gamepad1", "gamepad2", "keyboard"]
@@ -31,6 +32,9 @@ const OPTION_NODES := {
 	OPTION_FULLSCREEN: BUTTON_GROUP + "/fullscreen",
 	OPTION_EFFECTS: BUTTON_GROUP + "/effects",
 	OPTION_DISCORD: BUTTON_GROUP + "/discord",
+	OPTION_DISPLAY: BUTTON_GROUP + "/display",
+	OPTION_BRIGHTNESS: BUTTON_GROUP + "/brightness",
+	OPTION_CONTRAST: BUTTON_GROUP + "/contrast",
 	OPTION_SHIP1: BUTTON_GROUP + "/ship1",
 	OPTION_SHIP2: BUTTON_GROUP + "/ship2",
 }
@@ -82,10 +86,9 @@ func set_mode(menu_mode: int) -> void:
 		MENU_START:
 			enabled = [OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE, OPTION_DISCORD, OPTION_EXIT]
 		MENU_OPTIONS:
-			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_FULLSCREEN, OPTION_EFFECTS]
+			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_EFFECTS, OPTION_DISPLAY]
 			_set_toggle(BUTTON_GROUP + "/music", "MUSIC : ", config.music)
 			_set_toggle(BUTTON_GROUP + "/sound", "SOUND : ", config.sound)
-			_set_toggle(BUTTON_GROUP + "/fullscreen", _fullscreen_label().to_upper(), config.fullscreen)
 			_set_effects_label()
 		MENU_PAUSE:
 			enabled = [OPTION_RESUME, OPTION_OPTIONS, OPTION_RESTART, OPTION_EXIT]
@@ -93,11 +96,17 @@ func set_mode(menu_mode: int) -> void:
 			enabled = [OPTION_RETURN, OPTION_PLAYER1, OPTION_PLAYER2]
 			get_node(BUTTON_GROUP + "/player1").set_text("PLAYER 1 : " + config.player1.to_upper())
 			get_node(BUTTON_GROUP + "/player2").set_text("PLAYER 2 : " + config.player2.to_upper())
+		MENU_DISPLAY:
+			enabled = [OPTION_RETURN, OPTION_FULLSCREEN, OPTION_BRIGHTNESS, OPTION_CONTRAST]
+			_set_toggle(BUTTON_GROUP + "/fullscreen", _fullscreen_label().to_upper(), config.fullscreen)
+			for key in ["brightness", "contrast"]:
+				get_node(BUTTON_GROUP + "/" + key).percent = config[key]
 		MENU_SHIPS:
 			enabled = [OPTION_LAUNCH, OPTION_RETURN, OPTION_SHIP1]
 			if _run_mode == MODE_COOP:
 				enabled.append(OPTION_SHIP2)
 			_show_ship_colors()
+	get_node(BUTTON_GROUP + "/gauge").visible = menu_mode == MENU_DISPLAY
 	_set_presentation(menu_mode)
 	_show_options(enabled)
 
@@ -169,6 +178,10 @@ func _set_presentation(menu_mode: int) -> void:
 			top = 160.0
 			bottom = -15.0
 			title = "CONTROLS"
+		MENU_DISPLAY:
+			top = 160.0
+			bottom = -15.0
+			title = "DISPLAY"
 		MENU_SHIPS:
 			top = 160.0
 			bottom = -15.0
@@ -313,6 +326,21 @@ func _on_effects_button_down() -> void:
 	config.reduced_effects = not config.reduced_effects
 	_set_effects_label()
 	global.setReducedEffects(config.reduced_effects)
+	global.save_Data()
+
+
+func _on_display_button_down() -> void:
+	await _play_select()
+	set_mode(MENU_DISPLAY)
+
+
+func _on_picture_changed(percent: int, key: String) -> void:
+	config[key] = percent
+	global.apply_display_config()
+
+
+func _on_picture_committed() -> void:
+	$sound_switch.playing = true
 	global.save_Data()
 
 

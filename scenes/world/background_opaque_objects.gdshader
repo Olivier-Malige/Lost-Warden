@@ -3,6 +3,8 @@ shader_type canvas_item;
 uniform int draw_mode = 0;
 uniform float horizontal_blend_width = 0.0;
 uniform bool keep_stars = true;
+// Lets stars shine through a scene that darkens the rest of the background.
+uniform float star_brightness = 1.0;
 const float NEBULA_OPACITY = 0.68;
 const float DEBRIS_OPACITY = 0.78;
 
@@ -61,6 +63,7 @@ void fragment() {
 			COLOR.rgb = max(source.rgb * 1.2, vec3(0.07, 0.08, 0.11)) * vertex_color.rgb;
 			COLOR.a = vertex_color.a;
 		} else if (draw_mode == 1 || draw_mode == 5) {
+			COLOR.rgb *= star ? star_brightness : 1.0;
 			COLOR.a = vertex_color.a * (star ? 1.0 : source.a * NEBULA_OPACITY);
 		} else if (draw_mode == 4) {
 			COLOR.a = vertex_color.a * source.a * DEBRIS_OPACITY;

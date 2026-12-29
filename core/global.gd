@@ -28,6 +28,8 @@ var saveData := {
 		sound = true,
 		fullscreen = true,
 		reduced_effects = false,
+		brightness = 100,
+		contrast = 100,
 		player1 = "gamepad1",
 		player2 = "keyboard",
 		player1_color = "red",
@@ -60,6 +62,9 @@ func setMusic(state: bool) -> void:
 func setReducedEffects(state: bool) -> void:
 	EffectsQuality.reduced = state
 	get_tree().call_group(EffectsQuality.GROUP, &"apply_effects_quality", state)
+
+func apply_display_config() -> void:
+	get_tree().call_group(ScreenAdjust.GROUP, &"apply_display_config")
 
 func apply_ship_colors() -> void:
 	TeamTint.player_one_blue = saveData.config.player1_color == "blue"

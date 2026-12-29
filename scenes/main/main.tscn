@@ -9,6 +9,8 @@
 [ext_resource type="Script" uid="uid://bhluujrkasv84" path="res://scenes/main/star_field.gd" id="7"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/title.mp3" id="8_title_music"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/studio_logo.png" id="9_studio_logo"]
+[ext_resource type="Script" path="res://scenes/effects/screen_adjust.gd" id="10_screen_adjust"]
+[ext_resource type="Shader" path="res://scenes/effects/screen_adjust.gdshader" id="11_screen_adjust"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxLoader"]
 bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.96)
@@ -82,6 +84,9 @@ tracks/2/keys = {
 _data = {
 &"start": SubResource("AnimationLoader")
 }
+
+[sub_resource type="ShaderMaterial" id="ScreenAdjustMaterial"]
+shader = ExtResource("11_screen_adjust")
 
 [node name="main" type="Node" unique_id=613514248]
 process_mode = 1
@@ -266,5 +271,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0)
+
+[node name="ScreenAdjust" type="CanvasLayer" parent="."]
+layer = 128
+script = ExtResource("10_screen_adjust")
+
+[node name="Filter" type="ColorRect" parent="ScreenAdjust"]
+material = SubResource("ScreenAdjustMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [connection signal="timeout" from="loader/Timer" to="." method="_on_Timer_timeout"]

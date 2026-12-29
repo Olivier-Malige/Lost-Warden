@@ -1,10 +1,12 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/menu/menu.gd" id="1"]
 [ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu.wav" id="3"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_select.wav" id="4"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_start.wav" id="5"]
+[ext_resource type="Script" path="res://scenes/menu/option_slider.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/menu/brightness_gauge.tscn" id="7"]
 
 [sub_resource type="StyleBoxFlat" id="StylePanel"]
 bg_color = Color( 0.0627451, 0.0823529, 0.133333, 0.3 )
@@ -46,6 +48,25 @@ shadow_size = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleButtonDisabled"]
 bg_color = Color( 0.0627451, 0.0823529, 0.133333, 0.4 )
+
+[sub_resource type="StyleBoxFlat" id="StyleSliderTrack"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleSliderFill"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.882353, 0.352941, 0.262745, 1)
+
+[sub_resource type="Gradient" id="GrabberColor"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.839216, 0.839216, 0.32549, 1)
+
+[sub_resource type="GradientTexture2D" id="Grabber"]
+gradient = SubResource("GrabberColor")
+width = 4
+height = 10
 
 [node name="menu" type="Control"]
 z_index = 101
@@ -351,6 +372,104 @@ theme_override_styles/focus = SubResource( "StyleButtonHover" )
 theme_override_styles/disabled = SubResource( "StyleButtonDisabled" )
 text = "EFFECTS : FULL"
 
+[node name="display" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
+
+custom_minimum_size = Vector2(0, 23)
+layout_mode = 2
+theme_override_colors/font_color = Color( 0.839216, 0.839216, 0.32549, 1 )
+theme_override_colors/font_hover_color = Color( 0.952941, 0.921569, 0.866667, 1 )
+theme_override_fonts/font = ExtResource( 2 )
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource( "StyleButtonNormal" )
+theme_override_styles/hover = SubResource( "StyleButtonHover" )
+theme_override_styles/pressed = SubResource( "StyleButtonPressed" )
+theme_override_styles/focus = SubResource( "StyleButtonHover" )
+theme_override_styles/disabled = SubResource( "StyleButtonDisabled" )
+text = "DISPLAY"
+
+[node name="brightness" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
+
+custom_minimum_size = Vector2(0, 23)
+layout_mode = 2
+theme_override_colors/font_color = Color( 0.839216, 0.839216, 0.32549, 1 )
+theme_override_colors/font_hover_color = Color( 0.952941, 0.921569, 0.866667, 1 )
+theme_override_fonts/font = ExtResource( 2 )
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource( "StyleButtonNormal" )
+theme_override_styles/hover = SubResource( "StyleButtonHover" )
+theme_override_styles/pressed = SubResource( "StyleButtonPressed" )
+theme_override_styles/focus = SubResource( "StyleButtonHover" )
+theme_override_styles/disabled = SubResource( "StyleButtonDisabled" )
+text = "BRIGHTNESS"
+alignment = 0
+script = ExtResource( 6 )
+label = "BRIGHTNESS"
+
+[node name="Slider" type="HSlider" parent="Center/Panel/Margin/Content/buttonGroup/brightness"]
+
+focus_mode = 0
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -70.0
+offset_right = -8.0
+theme_override_styles/slider = SubResource( "StyleSliderTrack" )
+theme_override_styles/grabber_area = SubResource( "StyleSliderFill" )
+theme_override_styles/grabber_area_highlight = SubResource( "StyleSliderFill" )
+theme_override_icons/grabber = SubResource( "Grabber" )
+theme_override_icons/grabber_highlight = SubResource( "Grabber" )
+theme_override_icons/grabber_disabled = SubResource( "Grabber" )
+min_value = 50.0
+max_value = 150.0
+step = 5.0
+value = 100.0
+
+[node name="contrast" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
+
+custom_minimum_size = Vector2(0, 23)
+layout_mode = 2
+theme_override_colors/font_color = Color( 0.839216, 0.839216, 0.32549, 1 )
+theme_override_colors/font_hover_color = Color( 0.952941, 0.921569, 0.866667, 1 )
+theme_override_fonts/font = ExtResource( 2 )
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource( "StyleButtonNormal" )
+theme_override_styles/hover = SubResource( "StyleButtonHover" )
+theme_override_styles/pressed = SubResource( "StyleButtonPressed" )
+theme_override_styles/focus = SubResource( "StyleButtonHover" )
+theme_override_styles/disabled = SubResource( "StyleButtonDisabled" )
+text = "CONTRAST"
+alignment = 0
+script = ExtResource( 6 )
+label = "CONTRAST"
+
+[node name="Slider" type="HSlider" parent="Center/Panel/Margin/Content/buttonGroup/contrast"]
+
+focus_mode = 0
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -70.0
+offset_right = -8.0
+theme_override_styles/slider = SubResource( "StyleSliderTrack" )
+theme_override_styles/grabber_area = SubResource( "StyleSliderFill" )
+theme_override_styles/grabber_area_highlight = SubResource( "StyleSliderFill" )
+theme_override_icons/grabber = SubResource( "Grabber" )
+theme_override_icons/grabber_highlight = SubResource( "Grabber" )
+theme_override_icons/grabber_disabled = SubResource( "Grabber" )
+min_value = 50.0
+max_value = 150.0
+step = 5.0
+value = 100.0
+
+[node name="gauge" parent="Center/Panel/Margin/Content/buttonGroup" instance=ExtResource( 7 )]
+
+visible = false
+layout_mode = 2
+
 [node name="hiscore" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
 custom_minimum_size = Vector2(0, 23)
@@ -433,6 +552,11 @@ bus = &"Sounds"
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/options" to="." method="_on_options_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/fullscreen" to="." method="_on_fullscreen_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/effects" to="." method="_on_effects_button_down"]
+[connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/display" to="." method="_on_display_button_down"]
+[connection signal="percent_changed" from="Center/Panel/Margin/Content/buttonGroup/brightness" to="." method="_on_picture_changed" binds= ["brightness"]]
+[connection signal="percent_committed" from="Center/Panel/Margin/Content/buttonGroup/brightness" to="." method="_on_picture_committed"]
+[connection signal="percent_changed" from="Center/Panel/Margin/Content/buttonGroup/contrast" to="." method="_on_picture_changed" binds= ["contrast"]]
+[connection signal="percent_committed" from="Center/Panel/Margin/Content/buttonGroup/contrast" to="." method="_on_picture_committed"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/hiscore" to="." method="_on_Hiscore_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/discord" to="." method="_on_discord_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/exit" to="." method="_on_Exit_button_down"]

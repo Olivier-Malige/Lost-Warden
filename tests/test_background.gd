@@ -84,6 +84,12 @@ func run() -> void:
 	themed_background._process(8.0)
 	check(themed_background.get_node("b3/stars").texture.resource_path.ends_with("gameplay_background/red_rift/far.png"), "act 2 keeps the red rift")
 	themed_background.queue_free()
+	for expected in [2.0, 1.0]:
+		var starry = load("res://scenes/world/background.tscn").instantiate()
+		starry.star_brightness = expected
+		root.add_child(starry)
+		check(is_equal_approx(starry.get_node("b3/stars").material.get_shader_parameter("star_brightness"), expected), "each background must apply its own star brightness")
+		starry.queue_free()
 	await process_frame
 	var wide_viewport := SubViewport.new()
 	wide_viewport.size = Vector2i(960, 400)

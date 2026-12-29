@@ -1,0 +1,99 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/asteroid_sheet.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world/gameplay_background/mid.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/tie_sheet.png" id="4"]
+
+[sub_resource type="StyleBoxFlat" id="StyleGauge"]
+bg_color = Color(0.0235294, 0.027451, 0.0470588, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.611765, 0.12549, 0.12549, 0.65)
+
+[sub_resource type="AtlasTexture" id="Asteroid"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Nebula"]
+atlas = ExtResource("3")
+region = Rect2(120, 24, 66, 34)
+
+[sub_resource type="AtlasTexture" id="Ship"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 32, 32)
+
+[node name="BrightnessGauge" type="Panel"]
+custom_minimum_size = Vector2(0, 54)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleGauge")
+
+[node name="Cells" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 3.0
+offset_bottom = -2.0
+theme_override_constants/separation = 0
+
+[node name="Faint" type="VBoxContainer" parent="Cells"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Picture" type="TextureRect" parent="Cells/Faint"]
+modulate = Color(0.2, 0.2, 0.2, 1)
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+texture = SubResource("Asteroid")
+stretch_mode = 3
+
+[node name="Caption" type="Label" parent="Cells/Faint"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 8
+text = "BARELY SEEN"
+horizontal_alignment = 1
+
+[node name="Backdrop" type="VBoxContainer" parent="Cells"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Picture" type="TextureRect" parent="Cells/Backdrop"]
+modulate = Color(0.65, 0.65, 0.7, 0.8)
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+texture = SubResource("Nebula")
+stretch_mode = 3
+
+[node name="Caption" type="Label" parent="Cells/Backdrop"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 8
+text = "VISIBLE"
+horizontal_alignment = 1
+
+[node name="Clear" type="VBoxContainer" parent="Cells"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Picture" type="TextureRect" parent="Cells/Clear"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+texture = SubResource("Ship")
+stretch_mode = 3
+
+[node name="Caption" type="Label" parent="Cells/Clear"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 8
+text = "CLEAR"
+horizontal_alignment = 1
