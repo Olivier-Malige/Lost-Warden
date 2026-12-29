@@ -251,11 +251,9 @@ func foundation_errors() -> PackedStringArray:
 			previous_supports = count
 		if weapon == null or weapon.kind != WeaponDefinition.Kind.DRONE_BOLT or weapon.projectile == null:
 			errors.append("Escort drones require their authored bolt weapon and projectile.")
-		elif weapon.active_limit <= 0 or weapon.active_limit > 6 or not is_finite(weapon.target_range) or weapon.target_range <= 0.0 or not is_finite(weapon.projectile_speed) or weapon.projectile_speed <= 0.0 or not is_finite(weapon.projectile_lifetime) or weapon.projectile_lifetime <= 0.0:
-			errors.append("Drone bolt range, speed, lifetime and capacity must be positive and bounded.")
-		if weapon != null and (not is_finite(weapon.forward_angle_degrees) or weapon.forward_angle_degrees <= 0.0 or weapon.forward_angle_degrees > 180.0):
-			errors.append("Drone targeting requires a finite forward cone no wider than 180 degrees.")
-	if effect == Effect.MICRO_MISSILES or effect == Effect.ESCORT_DRONE:
+		elif weapon.active_limit <= 0 or weapon.active_limit > 20 or not is_finite(weapon.projectile_speed) or weapon.projectile_speed <= 0.0 or not is_finite(weapon.projectile_lifetime) or weapon.projectile_lifetime <= 0.0:
+			errors.append("Drone bolt speed, lifetime and capacity must be positive and bounded.")
+	if effect == Effect.MICRO_MISSILES:
 		if interval_values.size() != max_rank:
 			errors.append("Autonomous weapons require an authored interval for every rank.")
 		var previous_interval := INF

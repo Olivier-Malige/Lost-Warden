@@ -138,6 +138,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_weapons(delta)
 	_motion = _update_movement(delta)
+	weapons.follow_escorts()
 
 func _update_movement(delta: float) -> Vector2:
 	var motion := _movement_input()

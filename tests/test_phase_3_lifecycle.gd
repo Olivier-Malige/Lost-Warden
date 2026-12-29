@@ -69,7 +69,7 @@ func inspect(elapsed: float) -> void:
 			var kind := "shards" if "ricochet" in String(key) else "missiles" if "missile" in String(key) else "bolts"
 			counts[kind] += int(world.hit_effects._reservations[key])
 		for kind in counts: peaks[kind] = maxi(peaks[kind], counts[kind])
-		require(counts.missiles <= 3 and counts.bolts <= 6 and counts.shards <= 4, "personal projectile reservation caps")
+		require(counts.missiles <= 3 and counts.bolts <= 20 and counts.shards <= 4, "personal projectile reservation caps")
 		require(player.weapons.escorts.size() <= 2, "personal escort cap")
 		if is_instance_valid(player.weapons.satellites):
 			require(player.weapons.satellites._orbiters.size() <= 3, "personal satellite cap")

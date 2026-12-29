@@ -7,12 +7,16 @@ const SIDE_UPGRADE: UpgradeDefinition = preload("res://data/upgrades/foundation/
 const MISSILES: UpgradeDefinition = preload("res://data/upgrades/micro_missiles.tres")
 const DRONE := preload("res://scenes/player/weapons/escort_drone.tscn")
 const DRONE_UPGRADE: UpgradeDefinition = preload("res://data/upgrades/escort_drone.tres")
+# Path length between the ship and the first drone, then between the drones.
+const ESCORT_SPACING := 48.0
 const SATELLITES := preload("res://scenes/player/weapons/orbiting_satellites.tscn")
 const GUARD_BLADES := preload("res://scenes/player/weapons/guard_blades.tscn")
 
 var player: Player
 var missile_wait := 0.0
 var escorts: Array[Node2D] = []
+var _escort_beam_wait := 0.0
+var _trail: PackedVector2Array = [] # newest first, in the coordinates of the player's parent
 var satellites: Node2D
 var guard_blades: Node2D
 var escort: Node2D:
@@ -25,8 +29,7 @@ func update_autonomous(delta: float) -> void:
 	if not is_instance_valid(player) or player.state >= Player.State.DYING:
 		return
 	sync_support()
-	for support in escorts:
-		support.tick(delta)
+	_update_beam_escorts(delta)
 	var rank := player.loadout.rank_for(UpgradeDefinition.Effect.MICRO_MISSILES)
 	if rank == 0:
 		missile_wait = 0.0
@@ -48,6 +51,47 @@ func update_autonomous(delta: float) -> void:
 			targets[0], player.loadout.direct_damage_multiplier, player.loadout.acquired_ranks, player.loadout.critical_chance):
 			break
 
+# The beam has no shots to follow, so escorts keep the manual cadence while it is held.
+func _update_beam_escorts(delta: float) -> void:
+	_escort_beam_wait = maxf(_escort_beam_wait - delta, 0.0)
+	if player.beam_active and _escort_beam_wait <= 0.0 and not escorts.is_empty():
+		_escort_beam_wait = player.loadout.fire_delay
+		_fire_escorts()
+
+func _fire_escorts() -> void:
+	for support in escorts:
+		support.fire()
+
+# Called after the ship moved. Distance, not time, drives the escorts: when the ship stops they hold
+# their ground, so the pilot can park them over another lane.
+func follow_escorts() -> void:
+	if escorts.is_empty():
+		return
+	if player.position != _trail[0]:
+		_trail.insert(0, player.position)
+	for index in escorts.size():
+		escorts[index].position = _trail_point((index + 1) * ESCORT_SPACING) - player.position
+	var length := 0.0
+	for index in range(1, _trail.size()):
+		length += _trail[index - 1].distance_to(_trail[index])
+		if length >= ESCORT_SPACING * DRONE_UPGRADE.support_count(DRONE_UPGRADE.max_rank):
+			_trail.resize(index + 1)
+			break
+
+func _trail_point(distance: float) -> Vector2:
+	for index in range(1, _trail.size()):
+		var step := _trail[index - 1].distance_to(_trail[index])
+		if step > 0.0 and distance <= step:
+			return _trail[index - 1].lerp(_trail[index], distance / step)
+		distance -= step
+	return _trail[-1]
+
+# A ship that has not moved yet has no path, so its first escorts line up on the side with the most room.
+func _start_trail() -> void:
+	var side := 1.0 if player.position.x <= player.get_viewport_rect().size.x * 0.5 else -1.0
+	var length := ESCORT_SPACING * DRONE_UPGRADE.support_count(DRONE_UPGRADE.max_rank)
+	_trail = [player.position, player.position + Vector2(side * length, 0)]
+
 func sync_support() -> void:
 	_sync_satellites()
 	_sync_guard_blades()
@@ -63,9 +107,14 @@ func sync_support() -> void:
 		support.queue_free()
 	while escorts.size() < desired:
 		var support := DRONE.instantiate() as Node2D
-		support.position = Vector2((-24 if player.set_Player_2 else 24) * (1 if escorts.is_empty() else -1), -12)
+		if escorts.is_empty():
+			_start_trail()
+		support.slot = escorts.size()
 		escorts.append(support)
+		support.position = _trail_point(escorts.size() * ESCORT_SPACING) - player.position
 		player.add_child(support)
+		# Drawn under the ship, which often flies back over its own path.
+		player.move_child(support, 0)
 
 func stop_support() -> void:
 	_stop_escorts()
@@ -117,6 +166,7 @@ func fire_primary() -> void:
 	player.shooting_delay_timer.start()
 	if player.loadout.side_shot:
 		_fire_side_shots()
+	_fire_escorts()
 
 # FIRE_RATE ranks show as a muzzle flash that grows with the rank, riding on the ship.
 func _muzzle_flash() -> void:

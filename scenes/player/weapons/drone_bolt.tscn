@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player/weapons/drone_bolt_sheet.png" id="2"]
 
 [sub_resource type="RectangleShape2D" id="Bolt"]
-size = Vector2(3, 8)
+size = Vector2(3, 7)
 
 [node name="DroneBolt" type="Area2D"]
 script = ExtResource("1")

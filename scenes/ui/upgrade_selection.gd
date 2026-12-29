@@ -462,7 +462,7 @@ func _effect_lines(offer: Dictionary) -> String:
 		&"energy_chains": return "MAIN: %d JUMPS / %d PX\n%d%% DAMAGE / %.1f SEC" % [roundi(offer.next_value), roundi(offer.next_range), roundi(offer.secondary_damage_scale * 100.0), offer.proc_cooldown]
 		&"ricochet": return "%d SHARDS / %d BOUNCES\n%d%% DMG / %d%% RETAINED" % [offer.next_projectile_count, roundi(offer.next_value), roundi(offer.secondary_damage_scale * 100), roundi(offer.secondary_damage_retention * 100)]
 		&"micro_missiles": return "%d MISSILES / VOLLEY\n%.1f DMG / %.2f SEC" % [offer.next_projectile_count, offer.next_value, offer.next_interval]
-		&"escort_drone": return "%d FORWARD ESCORT%s\n%.2f DMG / %.2f SEC" % [offer.next_support_count, "S" if offer.next_support_count > 1 else "", offer.next_value, offer.next_interval]
+		&"escort_drone": return "%d ESCORT%s ON YOUR TRAIL\n%.1f DMG / FIRES WITH YOU" % [offer.next_support_count, "S" if offer.next_support_count > 1 else "", offer.next_value]
 		&"guard_blades": return "%d DMG / %.1f SEC\nREACH +%d%% / CLEAR SHOTS" % [roundi(offer.next_value), offer.next_interval, roundi(offer.next_range_bonus * 100)]
 		&"orbiting_satellites": return "%d SATELLITES / %s\n%.2f DMG / %.2f SEC" % [offer.next_support_count, "BASE SIZE" if is_equal_approx(offer.next_size_scale, 1.0) else "SIZE +%d%%" % roundi((offer.next_size_scale - 1.0) * 100), offer.next_value, offer.contact_cooldown]
 		&"impact_explosions":

@@ -4,10 +4,11 @@ const UPGRADE: UpgradeDefinition = preload("res://data/upgrades/escort_drone.tre
 const MAX_LAG := 8.0
 const HOVER_AMPLITUDE := Vector2(0.65, 1.5)
 const DEPLOY_TIME := 0.3
+const BANK_LAG := 1.0
 const TEAM_COLORS := [Color("ff5a4d"), Color("7ad9ff")]
 const Pop := preload("res://scenes/player/weapons/micro_missile_impact.gd")
 
-var wait := 0.0
+var slot := 0 # set before add_child, counted from the ship
 var age := 0.0
 var flash := 0.0
 var team := 0
@@ -28,8 +29,8 @@ func _ready() -> void:
 	var player := get_parent() as Player
 	team = TeamTint.row(player.id_Player)
 	_last_anchor = global_position
-	_hover_phase = team * 1.4 + (2.1 if position.x < 0 else 0.0)
-	_follow_response = 11.0 if position.x < 0 else 9.0
+	_hover_phase = team * 1.4 + slot * 2.1
+	_follow_response = 9.0 + slot * 2.0
 	hull.frame = team * 18
 	for side in [-1, 1]:
 		var mount := Node2D.new()
@@ -43,26 +44,16 @@ func _ready() -> void:
 			mount.add_child(reactor)
 			_reactors.append(reactor)
 			_reactor_mounts.append(mount)
-	_sync_edge_offset()
+	_sync_hull()
 
-func tick(delta: float) -> void:
+# Shares the ship's trigger, so the bolt always leaves straight up, wherever the drone was left.
+func fire() -> void:
 	var player := get_parent() as Player
-	if player == null or player.state >= Player.State.DYING or get_tree().paused:
-		return
-	_sync_edge_offset()
-	wait = maxf(0.0, wait - delta)
-	if wait > 0.0:
-		return
 	var service := PlayerHitEffects.find_service(player)
-	if service == null or not service.owner_alive(StringName(player.id_Player)):
-		return
-	var targets := CombatTargeting.targets(player.get_parent(), muzzle.global_position, UPGRADE.weapon.target_range, {}, true, [], UPGRADE.weapon.forward_angle_degrees)
-	if targets.is_empty():
+	if service == null:
 		return
 	var rank := player.loadout.rank_for(UpgradeDefinition.Effect.ESCORT_DRONE)
-	wait = UPGRADE.interval_value(rank) * maxf(player.loadout.fire_delay / 0.20, 0.6)
-	var direction := targets[0].global_position - muzzle.global_position
-	if service.queue_drone_bolt(StringName(player.id_Player), UPGRADE, rank, muzzle.global_position, direction,
+	if service.queue_drone_bolt(StringName(player.id_Player), UPGRADE, rank, muzzle.global_position, Vector2.UP,
 		player.loadout.direct_damage_multiplier, player.loadout.acquired_ranks, player.loadout.critical_chance):
 		flash = 0.1
 
@@ -76,32 +67,21 @@ func _process(delta: float) -> void:
 		_lag = (_lag + _last_anchor - global_position).limit_length(MAX_LAG)
 		_last_anchor = global_position
 		_lag *= exp(-_follow_response * delta)
-		var phase := age * (2.4 if position.x < 0 else 2.1) + _hover_phase
+		var phase := age * (2.1 + slot * 0.3) + _hover_phase
 		_glide = _lag + Vector2(sin(phase * 0.7), sin(phase)) * HOVER_AMPLITUDE
-	_sync_edge_offset()
+	_sync_hull()
 	flash = maxf(0.0, flash - delta)
 	var player := get_parent() as Player
-	bank = 1 if player._motion.x < 0 else (2 if player._motion.x > 0 else 0)
+	# The hull lags opposite to its own course, which can differ from where the ship is heading.
+	bank = 1 if _lag.x > BANK_LAG else (2 if _lag.x < -BANK_LAG else 0)
 	hull.frame = (team * 3 + bank) * 6 + (4 + mini(int((0.1 - flash) / 0.05), 1) if flash > 0.0 else int(age / 0.08) % 4)
 	for reactor in _reactors:
 		player.effects.sync_reactor_copy(reactor)
 
-# Keep shoulder anchors fixed, tucking outer companions away from the HUD at the edges.
-func _sync_edge_offset() -> void:
-	var player := get_parent() as Player
-	var screen := get_global_transform_with_canvas().origin
-	var side_width := maxf((get_viewport_rect().size.x - 640.0) * 0.5, 0.0)
-	var left := player.STATS.bound_min.x + side_width
-	var right := player.STATS.bound_max.x + side_width
-	var offset := _glide.round()
-	offset.x = clampf(screen.x + offset.x, left, right) - screen.x
-	var desired_y := screen.y + offset.y
-	if screen.x < left or screen.x > right:
-		desired_y += -20.0 if screen.y >= 44.0 else 36.0
-	offset.y = clampf(desired_y, 12.0, get_viewport_rect().size.y - 12.0) - screen.y
-	# A new drone launches from the ship and grows into its shoulder slot.
+func _sync_hull() -> void:
+	# A new drone launches from the ship and grows into its place on the trail.
 	var launch := ease(deploy / DEPLOY_TIME, 0.4)
-	hull.position = (-position).lerp(offset, launch).round()
+	hull.position = (-position).lerp(_glide, launch).round()
 	hull.scale = Vector2.ONE * lerpf(0.5, 1.0, launch)
 	muzzle.position = hull.position + Vector2(0, -7)
 	for mount in _reactor_mounts:

@@ -83,6 +83,8 @@ Latest missile targeting revision (2026-10-26): launches retain their 90-degree 
 
 ### Step 9 escort checkpoint — 2026-10-21
 
+Reworked on 2026-12-29: escorts now follow the path of the ship, 48 px of travel apart, and hold their ground when it stops. They no longer aim: each main-cannon shot (or the same cadence during the beam) sends one bolt straight up per escort. Damage per bolt is 0.4 / 0.6 / 0.7 with one / one / two companions, and the owner cap is 20 bolts. The rest of this checkpoint describes the first version.
+
 Escort drones fire straight aimed bolts independently of manual cannons/plasma. Ranks provide one / one / two companions (second drone at rank three), damage 0.6 / 0.75 / 0.9 and intervals 0.65 / 0.55 / 0.45 s before the common stat factors. Six active/reserved bolts are shared per owner; range is 180 px within a 90-degree screen-up cone (+/-45 degrees), speed 360 px/s and lifetime one second. Hulls bank with Nomad movement; reduced copies of its twin reactor effect share the current smoothed movement response and team palette. Visual emitters tuck inside the arena at the edges while player movement bounds remain unchanged. Drone impacts cannot trigger electric chains or consume the cannon chain cooldown; direct criticals remain available. Pause freezes support/flight; DYING removes both companions and cancels new owned emissions/procs. See escort evidence. Balancing remains deferred.
 
 ### Step 10 satellite checkpoint — 2026-10-21
