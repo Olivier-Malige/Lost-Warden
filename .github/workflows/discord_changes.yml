@@ -1,0 +1,34 @@
+# Posts every commit pushed to master in the Discord changes channel. A plain GitHub webhook to Discord
+# cannot filter branches, so work branches would flood the channel.
+name: Discord changes
+
+on:
+  push:
+    branches: [master]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post commits
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_CHANGES_WEBHOOK_URL }}
+        run: |
+          if [[ -z "$DISCORD_WEBHOOK_URL" ]]; then
+            echo "::warning::DISCORD_CHANGES_WEBHOOK_URL is not set, nothing was posted"
+            exit 0
+          fi
+          # Commit titles go through jq, never through the shell, and cannot ping anyone.
+          jq '{
+            username: "Lost Warden",
+            allowed_mentions: {parse: []},
+            embeds: [{
+              title: "Lost Warden: \(.commits | length) change(s)",
+              url: .compare,
+              color: 10231840,
+              description: ([.commits[] | "[`\(.id[0:7])`](\(.url)) \(.message | split("\n")[0])"] | join("\n") | .[0:4000])
+            }]
+          }' "$GITHUB_EVENT_PATH" |
+            curl --fail --silent --show-error -H "Content-Type: application/json" --data @- "$DISCORD_WEBHOOK_URL"
