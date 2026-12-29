@@ -1,0 +1,219 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/main/studio_intro.gd" id="script"]
+[ext_resource type="FontFile" uid="uid://cndq06brheuki" path="res://assets/fonts/slkscr.ttf" id="font"]
+[ext_resource type="Shader" path="res://scenes/main/studio_intro_sky.gdshader" id="sky"]
+[ext_resource type="Shader" path="res://scenes/main/studio_intro_floor.gdshader" id="floor"]
+[ext_resource type="Shader" path="res://scenes/effects/logo_shine.gdshader" id="shine"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/sun.png" id="sun"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/skyline.png" id="skyline"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/hover_shadow.png" id="hover_shadow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/hem.png" id="hem"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/robe.png" id="robe"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/eyes.png" id="eyes"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/hat.png" id="hat"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/pendant.png" id="pendant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/arms.png" id="arms"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/hover_glow.png" id="hover_glow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/synth.png" id="synth"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/synth_wave.png" id="synth_wave"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/hand_melody.png" id="hand_melody"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/hand_chord.png" id="hand_chord"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/wordmark.png" id="wordmark"]
+[ext_resource type="Texture2D" path="res://assets/sprites/intro/wordmark_shine.png" id="wordmark_shine"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("sky")
+
+[sub_resource type="ShaderMaterial" id="floor_material"]
+shader = ExtResource("floor")
+
+[sub_resource type="ShaderMaterial" id="shine_material"]
+shader = ExtResource("shine")
+
+[node name="StudioIntro" type="Control"]
+custom_minimum_size = Vector2(480, 274)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Screen" type="Control" parent="."]
+clip_contents = true
+custom_minimum_size = Vector2(480, 256)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 256.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Backdrop" type="ColorRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0235294, 0.027451, 0.0470588, 1)
+
+[node name="Stage" type="Node2D" parent="Screen"]
+position = Vector2(240, 100)
+
+[node name="Sky" type="ColorRect" parent="Screen/Stage"]
+material = SubResource("sky_material")
+offset_left = -250.0
+offset_top = -160.0
+offset_right = 250.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="Sun" type="Sprite2D" parent="Screen/Stage"]
+position = Vector2(-30, -88)
+texture = ExtResource("sun")
+centered = false
+
+[node name="Skyline" type="Sprite2D" parent="Screen/Stage"]
+position = Vector2(-250, -110)
+texture = ExtResource("skyline")
+centered = false
+region_enabled = true
+region_rect = Rect2(27, 0, 500, 110)
+
+[node name="Floor" type="ColorRect" parent="Screen/Stage"]
+material = SubResource("floor_material")
+offset_left = -250.0
+offset_top = 0.0
+offset_right = 250.0
+offset_bottom = 160.0
+mouse_filter = 2
+
+[node name="Mage" type="Node2D" parent="Screen/Stage"]
+position = Vector2(-62, -100)
+
+[node name="Shadow" type="Sprite2D" parent="Screen/Stage/Mage"]
+position = Vector2(22, 100)
+texture = ExtResource("hover_shadow")
+centered = false
+
+[node name="Hem" type="Sprite2D" parent="Screen/Stage/Mage"]
+position = Vector2(22, 96)
+texture = ExtResource("hem")
+centered = false
+
+[node name="Body" type="Node2D" parent="Screen/Stage/Mage"]
+
+[node name="Robe" type="Sprite2D" parent="Screen/Stage/Mage/Body"]
+position = Vector2(22, 14)
+texture = ExtResource("robe")
+centered = false
+
+[node name="Eyes" type="Sprite2D" parent="Screen/Stage/Mage/Body"]
+position = Vector2(48, 44)
+texture = ExtResource("eyes")
+centered = false
+hframes = 4
+
+[node name="Hat" type="Sprite2D" parent="Screen/Stage/Mage/Body"]
+position = Vector2(36, 14)
+texture = ExtResource("hat")
+centered = false
+hframes = 3
+
+[node name="Arms" type="Sprite2D" parent="Screen/Stage/Mage"]
+position = Vector2(22, 54)
+texture = ExtResource("arms")
+centered = false
+
+[node name="Pendant" type="Sprite2D" parent="Screen/Stage/Mage/Body"]
+position = Vector2(46, 57)
+texture = ExtResource("pendant")
+centered = false
+hframes = 8
+
+[node name="Glow" type="Sprite2D" parent="Screen/Stage/Mage"]
+position = Vector2(22, 100)
+texture = ExtResource("hover_glow")
+centered = false
+
+[node name="Keyboard" type="Node2D" parent="Screen/Stage/Mage"]
+
+[node name="Synth" type="Sprite2D" parent="Screen/Stage/Mage/Keyboard"]
+position = Vector2(14, 72)
+texture = ExtResource("synth")
+centered = false
+
+[node name="Wave" type="Sprite2D" parent="Screen/Stage/Mage/Keyboard"]
+position = Vector2(48, 79)
+texture = ExtResource("synth_wave")
+centered = false
+hframes = 27
+frame = 9
+
+[node name="Melody" type="Sprite2D" parent="Screen/Stage/Mage/Keyboard"]
+position = Vector2(20, 68)
+texture = ExtResource("hand_melody")
+centered = false
+hframes = 8
+
+[node name="Chord" type="Sprite2D" parent="Screen/Stage/Mage/Keyboard"]
+position = Vector2(60, 68)
+texture = ExtResource("hand_chord")
+centered = false
+hframes = 5
+
+[node name="Sparks" type="Node2D" parent="Screen/Stage/Mage"]
+
+[node name="Wordmark" type="Node2D" parent="Screen/Stage"]
+position = Vector2(0, 49)
+
+[node name="Letters" type="Sprite2D" parent="Screen/Stage/Wordmark"]
+position = Vector2(-106, -41)
+texture = ExtResource("wordmark")
+centered = false
+
+[node name="Shine" type="Sprite2D" parent="Screen/Stage/Wordmark"]
+position = Vector2(-106, -41)
+texture = ExtResource("wordmark_shine")
+centered = false
+material = SubResource("shine_material")
+
+[node name="Frame" type="ReferenceRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(0.227451, 0.0509804, 0.0784314, 1)
+border_width = 2.0
+editor_only = false
+
+[node name="Cover" type="ColorRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0235294, 0.027451, 0.0470588, 0)
+
+[node name="Presents" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 8
+text = "PRESENTS"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,7 +1,7 @@
 extends Control
 
 func _ready() -> void:
-	$TitleArea/TitleFrame/Margin/Content/Version.text = String(ProjectSettings.get_setting("application/config/release_label", "dev")).to_upper()
+	$TitleArea/Title/Version.text = String(ProjectSettings.get_setting("application/config/release_label", "dev")).to_upper()
 
 	var m = load("res://scenes/menu/menu.tscn").instantiate()
 	add_child(m)
@@ -12,19 +12,17 @@ func _ready() -> void:
 
 
 func _animate_title() -> void:
-	var frame := $TitleArea/TitleFrame
-	var title := $TitleArea/TitleFrame/Margin/Content/LostWarden
-	var tagline := $TitleArea/TitleFrame/Margin/Content/Tagline
-	var line := $TitleArea/TitleFrame/Margin/Content/TitleLine
-	frame.modulate.a = 0.0
-	title.modulate.a = 0.0
+	var logo: TextureRect = $TitleArea/Title/Logo
+	var tagline: Label = $TitleArea/Title/Tagline
+	var version: Label = $TitleArea/Title/Version
+	var shine: ShaderMaterial = $TitleArea/Title/Logo/Shine.material
+	logo.modulate.a = 0.0
 	tagline.modulate.a = 0.0
-	line.scale.x = 0.0
-	await get_tree().process_frame
-	line.pivot_offset = line.size * 0.5
+	version.modulate.a = 0.0
+	shine.set_shader_parameter("sweep", 0.0)
 
 	var entrance := create_tween().set_parallel(true)
-	entrance.tween_property(frame, "modulate:a", 1.0, 0.25)
-	entrance.tween_property(title, "modulate:a", 1.0, 0.35).set_delay(0.1)
-	entrance.tween_property(line, "scale:x", 1.0, 0.5).set_delay(0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	entrance.tween_property(logo, "modulate:a", 1.0, 0.3)
+	entrance.tween_property(shine, "shader_parameter/sweep", 1.0, 0.7).set_delay(0.35)
 	entrance.tween_property(tagline, "modulate:a", 1.0, 0.4).set_delay(0.45)
+	entrance.tween_property(version, "modulate:a", 1.0, 0.4).set_delay(0.45)
