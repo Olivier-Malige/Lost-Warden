@@ -61,10 +61,6 @@ Godot forbids removing or freeing a `CollisionObject2D` during a physics callbac
 
 Godot may rewrite `.tres` and drop export values equal to script defaults. If that happens, restore the explicit values from git — do not commit stripped data by accident.
 
-Dynamic asset paths (keep filenames in sync):
-
-- `scenes/ui/hud.gd`: `res://scenes/player/player1_energy.tscn` (red) and `player2_energy.tscn` (blue), by `TeamTint` row
-
 Leave `default_bus_layout.tres` at the repo root.
 
 ## Code style

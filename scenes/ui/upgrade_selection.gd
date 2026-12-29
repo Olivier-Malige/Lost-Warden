@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal closed()
 
+const HULL_BAR := preload("res://scenes/ui/hull_bar.tscn")
 const FONT := preload("res://assets/fonts/slkscr.ttf")
 const MENU_ICONS := preload("res://assets/sprites/ui/upgrade_icons_64.png")
 const MINI_ICONS := preload("res://assets/sprites/ui/upgrade_miniatures.png")
@@ -90,6 +91,7 @@ func _ready() -> void:
 	if ResourceLoader.exists("res://assets/sprites/ui/phase_3_upgrade_ui.png"):
 		_art = load("res://assets/sprites/ui/phase_3_upgrade_ui.png")
 	Events.upgrade_choice_applied.connect(mark_ready)
+	Events.energy_changed.connect(_on_energy_changed)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -306,7 +308,14 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 	_root.add_child(panel)
 	_panels[player_id] = panel
 	_label(panel, "PLAYER %d" % (slot_side + 1), Rect2(12, 8, 180, 16), 12, TEAM[team])
-	_label(panel, "NOMAD", Rect2(panel.size.x - 58, 10, 50, 12), 10)
+	_label(panel, "NOMAD", Rect2(panel.size.x - 50, 10, 44, 12), 10)
+	if participants[player_id].has("energy"):
+		var hull: HullBar = HULL_BAR.instantiate()
+		hull.position = Vector2(floorf((panel.size.x - hull.custom_minimum_size.x) * 0.5) if solo else 146.0, 10)
+		panel.add_child(hull)
+		hull.setup(team)
+		hull.set_energy(participants[player_id].energy)
+		hull.show()
 	var build: Dictionary = participants[player_id].get("build", {})
 	var family_ranks: Dictionary = build.get("ranks", {})
 	var slot_index := 0
@@ -386,6 +395,12 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 	var hint := _label(panel, _controls_hint(player_id), Rect2(12, 282, panel.size.x - 112, 36), 10)
 	hint.name = "ControlsHint"
 	_refresh_panel(player_id)
+
+# A repair picked here shows on the pilot's bar while the partner is still choosing.
+func _on_energy_changed(player_id: String, energy: int) -> void:
+	if _panels.has(StringName(player_id)):
+		var hull := _panels[StringName(player_id)].get_node_or_null("HullBar") as HullBar
+		if hull: hull.set_energy(energy)
 
 func _refresh_panel(player_id: StringName) -> void:
 	var team := TeamTint.row(player_id)

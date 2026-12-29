@@ -97,7 +97,7 @@ func _advance_selection() -> void:
 			Events.salvage_recovered.emit(id)
 		else:
 			offers[id] = hands[id].offers
-			display[id] = {"build": participants[id].build, "offers": hands[id].offers}
+			display[id] = {"build": participants[id].build, "energy": participants[id].vitals.energy, "offers": hands[id].offers}
 	_publish()
 	if display.is_empty():
 		_schedule_selection()

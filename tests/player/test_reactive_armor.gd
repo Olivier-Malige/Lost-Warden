@@ -174,8 +174,8 @@ func native_repair() -> void:
 		for pilot in players:
 			pilot.defenses._physics_process(pilot.defenses.repair_left + 0.01)
 			var holder = hud._defense_controls[StringName(pilot.id_Player)]
-			var pips: Array = hud._pips[String(pilot.id_Player)]
-			check(pilot.energy == 5 and holder.get_node("RepairState").text == "REPAIRED +1" and not holder.get_node("RepairProgress").visible and pips.filter(func(pip): return pip.visible).size() == 5, "native completion restores one visible hull pip and displays success")
+			var bar: HullBar = hud.find_child("energy_" + String(pilot.id_Player), true, false).get_node("HullBar")
+			check(pilot.energy == 5 and holder.get_node("RepairState").text == "REPAIRED +1" and not holder.get_node("RepairProgress").visible and bar.visible and bar.energy == 5, "native completion fills one hull cell and displays success")
 		await repair_capture("repair_%s_complete" % layout)
 		var menu = load("res://scenes/ui/upgrade_selection.tscn").instantiate()
 		root.add_child(menu)

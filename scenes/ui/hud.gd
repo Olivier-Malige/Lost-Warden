@@ -2,8 +2,6 @@ extends CanvasLayer
 
 const PROGRESSION: ProgressionConfig = preload("res://data/progression/progression_config.tres")
 
-var _pips := {}
-var _scenes := {}
 var _feedback_tweens := {}
 var _build_controls := {}
 var _defense_controls := {}
@@ -25,6 +23,9 @@ func _ready() -> void:
 	Events.build_changed.connect(_on_build_changed)
 	Events.progression_changed.connect(_on_progression_changed)
 	Events.upgrade_feedback_requested.connect(_on_upgrade_feedback_requested)
+	Events.upgrade_selection_requested.connect(func(_id, _participants, _progression): _show_hulls(false))
+	Events.upgrade_selection_finished.connect(func(_id): _show_hulls(true))
+	Events.upgrade_selection_cancelled.connect(func(_id): _show_hulls(true))
 	add_child(BossBanner.new())
 	_play_entrance()
 
@@ -106,20 +107,16 @@ func _on_run_time_changed(survival_seconds: float) -> void:
 
 func _on_energy_changed(player_id: String, energy: int) -> void:
 	var column := "LeftColumn" if player_id == "player1" else "RightColumn"
-	var holder := get_node_or_null(column + "/energy_" + player_id)
-	if holder == null:
-		return
-	if not _pips.has(player_id):
-		_pips[player_id] = []
-		_scenes[player_id] = load("res://scenes/player/player%d_energy.tscn" % (TeamTint.row(player_id) + 1))
-	var pips: Array = _pips[player_id]
-	while pips.size() < energy:
-		var pip = _scenes[player_id].instantiate()
-		holder.add_child(pip)
-		holder.move_child(pip, 0)
-		pips.append(pip)
-	for i in pips.size():
-		pips[i].visible = i < energy
+	var bar := get_node(column + "/energy_" + player_id + "/HullBar") as HullBar
+	if not bar.visible:
+		bar.setup(TeamTint.row(player_id))
+		bar.show()
+	bar.set_energy(energy)
+
+# The upgrade panels carry their own hull bars and would leave the tips of these ones sticking out.
+func _show_hulls(shown: bool) -> void:
+	$LeftColumn/energy_player1.visible = shown
+	$RightColumn/energy_player2.visible = shown
 
 func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 	var column := "LeftColumn" if player_id == "player1" else "RightColumn"

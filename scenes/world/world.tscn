@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/foreground_speed_particles.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/ui/boss_health.tscn" id="12"]
 [ext_resource type="Script" path="res://scenes/combat/player_hit_effects.gd" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hull_bar.tscn" id="hull_bar"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxRankPanel"]
 bg_color = Color(0.0470588, 0.0588235, 0.101961, 0.9)
@@ -174,6 +175,9 @@ layout_mode = 2
 size_flags_horizontal = 4
 alignment = 2
 
+[node name="HullBar" parent="hud/LeftColumn/energy_player1" instance=ExtResource("hull_bar")]
+layout_mode = 2
+
 [node name="LeftBottomMargin" type="Control" parent="hud/LeftColumn" unique_id=759714424]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
@@ -219,6 +223,9 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 4
 alignment = 2
+
+[node name="HullBar" parent="hud/RightColumn/energy_player2" instance=ExtResource("hull_bar")]
+layout_mode = 2
 
 [node name="RightBottomMargin" type="Control" parent="hud/RightColumn" unique_id=1502467093]
 custom_minimum_size = Vector2(0, 24)
