@@ -126,7 +126,7 @@ func _test_fight(coop: bool) -> void:
 	boss._physics_process(2.0)
 	_check(boss._visual == "open_bays", "entry opens the hangars before the first combat cycle")
 	boss._physics_process(0.78)
-	_check(boss.attack == boss.Attack.IDLE and is_equal_approx(boss.position.y, 82.0), "the boss enters the upper combat area before attacking")
+	_check(boss.attack == boss.Attack.IDLE and is_equal_approx(boss.position.y, 98.0), "the boss enters the upper combat area before attacking")
 	var target := Node2D.new()
 	target.add_to_group("player")
 	target.position = Vector2(300, 370)

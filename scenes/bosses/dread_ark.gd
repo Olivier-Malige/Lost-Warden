@@ -14,6 +14,8 @@ const DAMAGED_HULLS := [
 const PART_FEEDBACK := preload("res://scenes/effects/combat_feedback.gd")
 const PART_HIT_SHADER := preload("res://scenes/bosses/dread_ark_hit_flash.gdshader")
 const DEATH_EFFECT := preload("res://scenes/bosses/dread_ark_death_effect.gd")
+# Low enough that the hull never slides under the name plate of the boss health bar.
+const COMBAT_HEIGHT := 98.0
 const MOVEMENT_POINTS := [Vector2(0.85, 0.2), Vector2(-0.45, -0.5), Vector2(0.25, 0.8), Vector2(-0.95, -0.8), Vector2(0.55, 0.5), Vector2(-0.15, 0.0)]
 const VISUALS := {
 	"phase_1": [0, 3, 0.72], "volley_charge": [4, 9, 0.6],
@@ -106,8 +108,8 @@ func _physics_process(delta: float) -> void:
 		return
 	hitByPlayerShot = false
 	if attack == Attack.ENTERING:
-		position.y = move_toward(position.y, 82.0, delta * 72.0)
-		if is_equal_approx(position.y, 82.0):
+		position.y = move_toward(position.y, COMBAT_HEIGHT, delta * 80.0)
+		if is_equal_approx(position.y, COMBAT_HEIGHT):
 			attack = Attack.TRANSITION
 			_transition_tags.assign(["open_bays"])
 			_next_transition()
@@ -225,7 +227,7 @@ func _move_between_positions(delta: float) -> void:
 		_movement_pause = maxf(_movement_pause - delta, 0.0)
 		return
 	var point: Vector2 = MOVEMENT_POINTS[_movement_leg % MOVEMENT_POINTS.size()]
-	var goal := Vector2(get_viewport_rect().size.x * 0.5 + point.x * boss_data.movement_ranges[phase], 82.0 + point.y * boss_data.vertical_movement_range)
+	var goal := Vector2(get_viewport_rect().size.x * 0.5 + point.x * boss_data.movement_ranges[phase], COMBAT_HEIGHT + point.y * boss_data.vertical_movement_range)
 	var offset := goal - global_position
 	var distance := offset.length()
 	var maximum: float = boss_data.movement_speeds[phase] * (0.55 if attack == Attack.FIRE else 1.0)

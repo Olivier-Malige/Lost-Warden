@@ -19,7 +19,7 @@ func _boss(seed_value: int, phase_index := 0) -> Variant:
 	var context := EnemySpawnContext.new()
 	context.movement_seed = seed_value
 	boss.configure_spawn(context)
-	boss.position = Vector2(320, 82)
+	boss.position = Vector2(320, 98)
 	root.add_child(boss)
 	boss.set_physics_process(false)
 	boss.attack = boss.Attack.IDLE
@@ -64,7 +64,7 @@ func _run() -> void:
 			if direction != previous_direction:
 				direction_changes += 1
 			previous_direction = direction
-		_check(absf(boss.position.x - 320.0) <= data.movement_ranges[0] + 0.01 and absf(boss.position.y - 82.0) <= data.vertical_movement_range + 0.01, "dynamic movement remains inside its phase's combat area")
+		_check(absf(boss.position.x - 320.0) <= data.movement_ranges[0] + 0.01 and absf(boss.position.y - 98.0) <= data.vertical_movement_range + 0.01, "dynamic movement remains inside its phase's combat area")
 	_check(speed_values.size() > 10 and paused_frames > 0, "the motion includes acceleration, braking and brief arrival rests")
 	_check(max_y - min_y > 10.0 and direction_changes >= 3, "the boss changes height and lateral destination throughout combat")
 	boss.free()
