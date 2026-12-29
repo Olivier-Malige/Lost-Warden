@@ -11,8 +11,6 @@ const UPGRADE_FIRE_RATE: UpgradeDefinition = preload("res://data/upgrades/founda
 const FOUNDATION: UpgradeTable = preload("res://data/upgrades/foundation_catalog.tres")
 const PROGRESSION_CONFIG: ProgressionConfig = preload("res://data/progression/progression_config.tres")
 const Layers := preload("res://core/collision_layers.gd")
-const PLAYER_ONE_TEXTURE: Texture2D = preload("res://assets/sprites/player/nomad-red.png")
-const PLAYER_TWO_TEXTURE: Texture2D = preload("res://assets/sprites/player/nomad-blue.png")
 const IDLE_ANIMATION := &"idle"
 const LEFT_ANIMATION := &"left"
 const RIGHT_ANIMATION := &"right"
@@ -82,14 +80,15 @@ func _setup_components() -> void:
 
 func _setup_player() -> void:
 	id_Player = "player2" if set_Player_2 else "player1"
-	ship_sprite.texture = PLAYER_TWO_TEXTURE if set_Player_2 else PLAYER_ONE_TEXTURE
+	var ship_color := TeamTint.ship_color(id_Player)
+	ship_sprite.texture = ship_color.hull
 	_movement_animation = IDLE_ANIMATION
 	animation_player.play(_movement_animation)
-	effects.setup(set_Player_2)
+	effects.setup(ship_color)
 	_ship_rest_position = ship_sprite.position
 	ship_sprite.material = HIT_FLASH_MATERIAL
 	PixelLight.light_up(ship_sprite)
-	_reactor_light = PixelLight.create(team_color(), REACTOR_LIGHT_RADIUS, REACTOR_LIGHT_ENERGY)
+	_reactor_light = PixelLight.create(ship_color.light, REACTOR_LIGHT_RADIUS, REACTOR_LIGHT_ENERGY)
 	_reactor_light.position = $Visuals/Reactor.position
 	$Visuals.add_child(_reactor_light)
 	update_controller()
@@ -228,10 +227,10 @@ func _update_effects(motion: Vector2, delta: float) -> void:
 	effects.update_reactor(motion.y, delta, loadout.rank_for(UpgradeDefinition.Effect.SPEED))
 
 func death_explosion() -> ExplosionStyle:
-	return DEATH_EXPLOSIONS[1 if set_Player_2 else 0]
+	return DEATH_EXPLOSIONS[TeamTint.row(id_Player)]
 
 func team_color() -> Color:
-	return TEAM_COLORS[1 if set_Player_2 else 0]
+	return TEAM_COLORS[TeamTint.row(id_Player)]
 
 # Gold sparks rise from the ship that took the upgrade, so each co-op player sees whose build changed.
 func _on_upgrade_choice_applied(_selection_id: int, player_id: StringName) -> void:

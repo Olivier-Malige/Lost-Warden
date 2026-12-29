@@ -102,7 +102,7 @@ func set_damage_bonus(extra_damage: float) -> void:
 func set_foundation_damage(authored_base: float, multiplier: float, visual_tier: int) -> void:
 	damage = minf(authored_base, damage_Max) * multiplier
 	_visual_tier = clampi(visual_tier, 0, 4)
-	$anim.play(player_Id + ["_small", "_normal", "_big", "_large", "_full"][clampi(visual_tier, 0, 4)])
+	$anim.play(_animation_prefix() + ["_small", "_normal", "_big", "_large", "_full"][clampi(visual_tier, 0, 4)])
 	$anim.advance(0.0)
 
 func _physics_process(delta: float) -> void:
@@ -160,20 +160,23 @@ func follow_player(target: Node2D, offset: Vector2, duration: float) -> void:
 	speedY = 0
 
 
+func _animation_prefix() -> String:
+	return "player%d" % (TeamTint.row(player_Id) + 1)
+
 # Call after setting damage and player_Id, before the shot is visible.
 func setPowerAnim() -> void:
 	for tier in [[power_Full, "_full"], [power_Large, "_large"], [power_Big, "_big"], [power_Normal, "_normal"], [power_Small, "_small"]]:
 		if damage >= tier[0]:
-			$anim.play(player_Id + tier[1])
+			$anim.play(_animation_prefix() + tier[1])
 			$anim.advance(0.0)
 			return
-	$anim.play(player_Id + "_small")
+	$anim.play(_animation_prefix() + "_small")
 	$anim.advance(0.0)
 
 
 # Sparks blend the shooter's team color into the target's palette so both sides of the hit stay readable.
 func _spawn_impact_sparks(area: Area2D, armored: bool) -> void:
-	var team := Color("ff5a4d") if player_Id == "player1" else Color("7ad9ff")
+	var team := Color("ff5a4d") if TeamTint.row(player_Id) == 0 else Color("7ad9ff")
 	var colors := PackedColorArray([PixelBurst.IVORY, team])
 	if armored:
 		colors.append(Color("96a5b5"))

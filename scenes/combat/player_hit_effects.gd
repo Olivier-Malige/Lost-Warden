@@ -228,7 +228,7 @@ func _advance_explosion(id: int, delta: float) -> void:
 				return
 			if CombatTargeting.eligible(get_parent(), target) and resolve_hit(hit, target, false, Vector2.INF, &"impact_explosions"):
 				if _active_explosions.has(id) and is_instance_valid(target) and not get_parent().is_queued_for_deletion():
-					_Feedback.spawn(get_parent(), target.global_position, Color("ff5a4d") if blast.owner == &"player1" else Color("7ad9ff"))
+					_Feedback.spawn(get_parent(), target.global_position, Color("ff5a4d") if TeamTint.row(blast.owner) == 0 else Color("7ad9ff"))
 		if blast.age >= _ExplosionDefinition.blast_active_duration and _active_explosions.has(id):
 			release_root(hit)
 			blast.hit = null

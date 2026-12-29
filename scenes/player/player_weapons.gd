@@ -122,7 +122,7 @@ func fire_primary() -> void:
 func _muzzle_flash() -> void:
 	var rank := player.loadout.rank_for(UpgradeDefinition.Effect.FIRE_RATE)
 	if rank > 0:
-		FlashDisc.spawn(player, player.primary_origin.global_position, Color("7ad9ff") if player.set_Player_2 else Color("ff5a4d"), 2.0 + rank, 0.06)
+		FlashDisc.spawn(player, player.primary_origin.global_position, Color("7ad9ff") if TeamTint.row(player.id_Player) == 1 else Color("ff5a4d"), 2.0 + rank, 0.06)
 
 func _fire_side_shots() -> void:
 	var projectile := Player.WEAPON_SIDE.projectile

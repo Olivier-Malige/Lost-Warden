@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ShipColor" format=3]
+
+[ext_resource type="Script" path="res://data/player/ship_color.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/nomad-red.png" id="2"]
+
+[sub_resource type="Gradient" id="Gradient_core"]
+offsets = PackedFloat32Array(0, 0.18, 0.55, 0.82, 1)
+colors = PackedColorArray(1, 0.96, 0.78, 1, 1, 0.78, 0.18, 1, 1, 0.35, 0.08, 0.95, 0.62, 0.08, 0.04, 0.72, 0.3, 0.02, 0.02, 0)
+
+[sub_resource type="Gradient" id="Gradient_embers"]
+offsets = PackedFloat32Array(0, 0.45, 0.8, 1)
+colors = PackedColorArray(1, 0.58, 0.08, 0.85, 1, 0.2, 0.04, 0.72, 0.55, 0.04, 0.02, 0.45, 0.25, 0.01, 0.01, 0)
+
+[resource]
+script = ExtResource("1")
+id = "red"
+hull = ExtResource("2")
+core_ramp = SubResource("Gradient_core")
+ember_ramp = SubResource("Gradient_embers")
+light = Color(1, 0.353, 0.302, 1)

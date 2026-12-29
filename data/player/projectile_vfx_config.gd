@@ -20,14 +20,14 @@ extends Resource
 @export var player_two_trail_color := Color(1.0, 0.32, 0.66, 0.45)
 
 func player_color(player_id: String) -> Color:
-	return player_one_color if player_id == "player1" else player_two_color
+	return player_one_color if TeamTint.row(player_id) == 0 else player_two_color
 
 func glow_color(player_id: String) -> Color:
 	var color := player_color(player_id)
 	return Color(color.r, color.g, color.b, glow_alpha)
 
 func trail_color(player_id: String) -> Color:
-	return player_one_trail_color if player_id == "player1" else player_two_trail_color
+	return player_one_trail_color if TeamTint.row(player_id) == 0 else player_two_trail_color
 
 func is_valid() -> bool:
 	return glow_material != null and glow_scale >= 1.0 and trail_width >= 0.0 and trail_length >= 0.0

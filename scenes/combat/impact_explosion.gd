@@ -41,10 +41,10 @@ func _ready() -> void:
 	z_index = 6
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite = Sprite2D.new()
-	_sprite.texture = SHEETS[1 if owner_id == &"player2" else 0][rank - 1]
+	_sprite.texture = SHEETS[TeamTint.row(owner_id)][rank - 1]
 	_sprite.hframes = FRAME_COUNT
 	add_child(_sprite)
-	var blue := owner_id == &"player2"
+	var blue := TeamTint.row(owner_id) == 1
 	var team := Color("7ad9ff") if blue else Color("ff5a4d")
 	_ring = ShockRing.create(self, Color(team, 0.6))
 	ShockRing.set_soft_fill(_ring, 0.8)

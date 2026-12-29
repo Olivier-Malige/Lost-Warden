@@ -30,6 +30,7 @@ var saveData := {
 		reduced_effects = false,
 		player1 = "gamepad1",
 		player2 = "keyboard",
+		player1_color = "red",
 	}
 }
 var coop := false
@@ -48,6 +49,7 @@ func _ready() -> void:
 	setSound(saveData.config.sound)
 	setMusic(saveData.config.music)
 	EffectsQuality.reduced = saveData.config.reduced_effects
+	apply_ship_colors()
 
 func setSound(state: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Sounds"), not state)
@@ -58,6 +60,9 @@ func setMusic(state: bool) -> void:
 func setReducedEffects(state: bool) -> void:
 	EffectsQuality.reduced = state
 	get_tree().call_group(EffectsQuality.GROUP, &"apply_effects_quality", state)
+
+func apply_ship_colors() -> void:
+	TeamTint.player_one_blue = saveData.config.player1_color == "blue"
 
 func save_Data() -> void:
 	_Save.save_data(saveData)

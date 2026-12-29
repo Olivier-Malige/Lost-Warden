@@ -3,15 +3,18 @@ extends Control
 enum {
 	OPTION_RETURN, OPTION_CONTROLLER, OPTION_PLAYER1, OPTION_PLAYER2, OPTION_MUSIC, OPTION_SOUND,
 	OPTION_RESUME, OPTION_RESTART, OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE,
-	OPTION_EXIT, OPTION_FULLSCREEN, OPTION_EFFECTS, OPTION_DISCORD
+	OPTION_EXIT, OPTION_FULLSCREEN, OPTION_EFFECTS, OPTION_DISCORD,
+	OPTION_LAUNCH, OPTION_SHIP1, OPTION_SHIP2
 }
 enum {MODE_SOLO, MODE_COOP}
-enum {MENU_START, MENU_OPTIONS, MENU_PAUSE, MENU_CONTROLLER}
+enum {MENU_START, MENU_OPTIONS, MENU_PAUSE, MENU_CONTROLLER, MENU_SHIPS}
 
 const DISCORD_URL := "https://discord.gg/Yy7BF3DDwq"
 const CONTROLLERS := ["gamepad1", "gamepad2", "keyboard"]
 const BUTTON_GROUP := "Center/Panel/Margin/Content/buttonGroup"
+# Each page focuses its first enabled option in this order.
 const OPTION_NODES := {
+	OPTION_LAUNCH: BUTTON_GROUP + "/launch",
 	OPTION_RETURN: BUTTON_GROUP + "/return",
 	OPTION_CONTROLLER: BUTTON_GROUP + "/Controller",
 	OPTION_PLAYER1: BUTTON_GROUP + "/player1",
@@ -28,11 +31,14 @@ const OPTION_NODES := {
 	OPTION_FULLSCREEN: BUTTON_GROUP + "/fullscreen",
 	OPTION_EFFECTS: BUTTON_GROUP + "/effects",
 	OPTION_DISCORD: BUTTON_GROUP + "/discord",
+	OPTION_SHIP1: BUTTON_GROUP + "/ship1",
+	OPTION_SHIP2: BUTTON_GROUP + "/ship2",
 }
 
 var config = global.saveData.config
 var _first_option: Button
 var _menu_mode: int = MENU_START
+var _run_mode: int = MODE_SOLO
 var _entrance: Tween
 # A stick drifting around the action deadzone presses ui_up/ui_down again and again, skipping options.
 # The menu reads the vertical stick itself: one step per push, re-armed only once the stick is back near rest.
@@ -87,6 +93,11 @@ func set_mode(menu_mode: int) -> void:
 			enabled = [OPTION_RETURN, OPTION_PLAYER1, OPTION_PLAYER2]
 			get_node(BUTTON_GROUP + "/player1").set_text("PLAYER 1 : " + config.player1.to_upper())
 			get_node(BUTTON_GROUP + "/player2").set_text("PLAYER 2 : " + config.player2.to_upper())
+		MENU_SHIPS:
+			enabled = [OPTION_LAUNCH, OPTION_RETURN, OPTION_SHIP1]
+			if _run_mode == MODE_COOP:
+				enabled.append(OPTION_SHIP2)
+			_show_ship_colors()
 	_set_presentation(menu_mode)
 	_show_options(enabled)
 
@@ -158,6 +169,10 @@ func _set_presentation(menu_mode: int) -> void:
 			top = 160.0
 			bottom = -15.0
 			title = "CONTROLS"
+		MENU_SHIPS:
+			top = 160.0
+			bottom = -15.0
+			title = "SOLO RUN" if _run_mode == MODE_SOLO else "CO-OP RUN"
 	$Center.offset_top = top
 	$Center.offset_bottom = bottom
 	$Center/Panel/Margin/Content/MenuTitle.visible = not title.is_empty()
@@ -171,13 +186,22 @@ func start_game(game_mode: int) -> void:
 
 
 func _on_Solo_button_down() -> void:
-	if await _play_start():
-		start_game(MODE_SOLO)
+	_choose_ships(MODE_SOLO)
 
 
 func _on_Coop_button_down() -> void:
+	_choose_ships(MODE_COOP)
+
+
+func _choose_ships(run_mode: int) -> void:
+	await _play_select()
+	_run_mode = run_mode
+	set_mode(MENU_SHIPS)
+
+
+func _on_launch_button_down() -> void:
 	if await _play_start():
-		start_game(MODE_COOP)
+		start_game(_run_mode)
 
 
 func _on_Exit_button_down() -> void:
@@ -256,6 +280,24 @@ func _on_music_button_down() -> void:
 func _on_Controller_button_down() -> void:
 	await _play_select()
 	set_mode(MENU_CONTROLLER)
+
+
+# Two colors for two pilots: changing either ship swaps them, so co-op pilots never match.
+func _swap_ship_colors() -> void:
+	config.player1_color = TeamTint.ship_color(&"player2").id
+	global.apply_ship_colors()
+	_show_ship_colors()
+	$sound_switch.playing = true
+	global.save_Data()
+
+
+func _show_ship_colors() -> void:
+	for player in [1, 2]:
+		var ship_color := TeamTint.ship_color("player%d" % player)
+		var button: Button = get_node(BUTTON_GROUP + "/ship%d" % player)
+		var label := "SHIP" if _run_mode == MODE_SOLO else "PLAYER %d" % player
+		button.text = "%s : %s" % [label, ship_color.id.to_upper()]
+		button.icon = ship_color.preview()
 
 
 func _on_fullscreen_button_down() -> void:

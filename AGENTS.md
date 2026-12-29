@@ -63,7 +63,7 @@ Godot may rewrite `.tres` and drop export values equal to script defaults. If th
 
 Dynamic asset paths (keep filenames in sync):
 
-- `scenes/ui/hud.gd`: `res://scenes/player/` + `player_id` + `_energy.tscn`
+- `scenes/ui/hud.gd`: `res://scenes/player/player1_energy.tscn` (red) and `player2_energy.tscn` (blue), by `TeamTint` row
 
 Leave `default_bus_layout.tres` at the repo root.
 

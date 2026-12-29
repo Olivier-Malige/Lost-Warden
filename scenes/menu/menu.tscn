@@ -109,6 +109,53 @@ color = Color( 0.611765, 0.12549, 0.12549, 0.95 )
 layout_mode = 2
 theme_override_constants/separation = 3
 
+[node name="ship1" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
+
+custom_minimum_size = Vector2(0, 46)
+expand_icon = true
+layout_mode = 2
+theme_override_colors/font_color = Color( 0.839216, 0.839216, 0.32549, 1 )
+theme_override_colors/font_hover_color = Color( 0.952941, 0.921569, 0.866667, 1 )
+theme_override_fonts/font = ExtResource( 2 )
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource( "StyleButtonNormal" )
+theme_override_styles/hover = SubResource( "StyleButtonHover" )
+theme_override_styles/pressed = SubResource( "StyleButtonPressed" )
+theme_override_styles/focus = SubResource( "StyleButtonHover" )
+theme_override_styles/disabled = SubResource( "StyleButtonDisabled" )
+text = "PLAYER 1"
+
+[node name="ship2" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
+
+custom_minimum_size = Vector2(0, 46)
+expand_icon = true
+layout_mode = 2
+theme_override_colors/font_color = Color( 0.839216, 0.839216, 0.32549, 1 )
+theme_override_colors/font_hover_color = Color( 0.952941, 0.921569, 0.866667, 1 )
+theme_override_fonts/font = ExtResource( 2 )
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource( "StyleButtonNormal" )
+theme_override_styles/hover = SubResource( "StyleButtonHover" )
+theme_override_styles/pressed = SubResource( "StyleButtonPressed" )
+theme_override_styles/focus = SubResource( "StyleButtonHover" )
+theme_override_styles/disabled = SubResource( "StyleButtonDisabled" )
+text = "PLAYER 2"
+
+[node name="launch" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
+
+custom_minimum_size = Vector2(0, 23)
+layout_mode = 2
+theme_override_colors/font_color = Color( 0.839216, 0.839216, 0.32549, 1 )
+theme_override_colors/font_hover_color = Color( 0.952941, 0.921569, 0.866667, 1 )
+theme_override_fonts/font = ExtResource( 2 )
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource( "StyleButtonNormal" )
+theme_override_styles/hover = SubResource( "StyleButtonHover" )
+theme_override_styles/pressed = SubResource( "StyleButtonPressed" )
+theme_override_styles/focus = SubResource( "StyleButtonHover" )
+theme_override_styles/disabled = SubResource( "StyleButtonDisabled" )
+text = "START RUN"
+
 [node name="return" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
 custom_minimum_size = Vector2(0, 23)
@@ -374,6 +421,9 @@ bus = &"Sounds"
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/player1" to="." method="_on_player1_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/player2" to="." method="_on_player2_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/Controller" to="." method="_on_Controller_button_down"]
+[connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/launch" to="." method="_on_launch_button_down"]
+[connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/ship1" to="." method="_swap_ship_colors"]
+[connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/ship2" to="." method="_swap_ship_colors"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/music" to="." method="_on_music_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/sound" to="." method="_on_sound_button_down"]
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/resume" to="." method="_on_Resume_button_down"]

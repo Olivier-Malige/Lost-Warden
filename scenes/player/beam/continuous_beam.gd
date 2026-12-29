@@ -165,7 +165,7 @@ func _damage_overlaps() -> void:
 		var target: Area2D = contact.target.get_ref()
 		if not is_instance_valid(target) or target.get("destroyed") == true:
 			continue
-		var color := Color("96a5b5") if target.get("armored") == true else (PLAYER_ONE_COLOR if player_id == "player1" else PLAYER_TWO_COLOR)
+		var color := Color("96a5b5") if target.get("armored") == true else (PLAYER_ONE_COLOR if TeamTint.row(player_id) == 0 else PLAYER_TWO_COLOR)
 		IMPACT_FEEDBACK.spawn(target.get_parent(), to_global(contact.point), color)
 		PixelBurst.spawn(target.get_parent(), to_global(contact.point), PackedColorArray([PixelBurst.IVORY, color]), 12 if overdrive else 7, 140.0 if overdrive else 95.0, 0.24, PixelBurst.SPARK_LIMIT)
 		if index < _segments.size() - 1:
@@ -277,7 +277,7 @@ func _update_width() -> void:
 func _update_pulse(delta: float) -> void:
 	_pulse_time += delta
 	var wave := 0.5 + 0.5 * sin(_pulse_time * OVERDRIVE_PULSE_SPEED)
-	var color := PLAYER_ONE_COLOR if player_id == "player1" else PLAYER_TWO_COLOR
+	var color := PLAYER_ONE_COLOR if TeamTint.row(player_id) == 0 else PLAYER_TWO_COLOR
 	var halo_alpha := HALO_ALPHA * (lerpf(2.0, 3.2, wave) if overdrive else 1.0)
 	for halo in _halo_segments: halo.modulate = Color(color, halo_alpha)
 	var energy := lerpf(0.75, 1.0, wave) if overdrive else 0.0
@@ -296,8 +296,8 @@ func _update_pulse(delta: float) -> void:
 		_impact_light.energy = lerpf(2.0, 2.6, wave) if overdrive else 1.5
 
 func _apply_player_color() -> void:
-	var color := PLAYER_ONE_COLOR if player_id == "player1" else PLAYER_TWO_COLOR
-	var team := 0 if player_id == "player1" else 1
+	var color := PLAYER_ONE_COLOR if TeamTint.row(player_id) == 0 else PLAYER_TWO_COLOR
+	var team := TeamTint.row(player_id)
 	_pulse_time = 0.0
 	for halo in _halo_segments: halo.modulate = Color(color.r, color.g, color.b, HALO_ALPHA)
 	for line in _energy_segments:
@@ -308,4 +308,4 @@ func _apply_player_color() -> void:
 	_muzzle_light.color = CORE_COLORS[team]
 	_impact_light.color = CORE_COLORS[team]
 	for line in _outer_segments:
-		(line.material as ShaderMaterial).set_shader_parameter("team_row", 0.0 if player_id == "player1" else 1.0)
+		(line.material as ShaderMaterial).set_shader_parameter("team_row", float(team))

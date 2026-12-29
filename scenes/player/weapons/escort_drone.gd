@@ -26,7 +26,7 @@ var _reactor_mounts: Array[Node2D] = []
 func _ready() -> void:
 	add_to_group(&"escort_drone")
 	var player := get_parent() as Player
-	team = 1 if player.set_Player_2 else 0
+	team = TeamTint.row(player.id_Player)
 	_last_anchor = global_position
 	_hover_phase = team * 1.4 + (2.1 if position.x < 0 else 0.0)
 	_follow_response = 11.0 if position.x < 0 else 9.0
@@ -110,4 +110,4 @@ func _sync_edge_offset() -> void:
 # Leaves a small team blast where the hull was, so a drone never just blinks out.
 func burst_out() -> void:
 	if is_visible_in_tree() and get_parent() and get_parent().get_parent():
-		Pop.spawn(get_parent().get_parent(), hull.global_position, &"player2" if team == 1 else &"player1")
+		Pop.spawn(get_parent().get_parent(), hull.global_position, StringName(get_parent().id_Player))

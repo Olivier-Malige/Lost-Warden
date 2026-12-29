@@ -165,7 +165,7 @@ func _resolve_sweep(from_age: float, to_age: float, from_origin: Vector2, to_ori
 		if target is Shot:
 			if not target.trowbackByShield and not target.get_meta("pooled", false): ProjectilePool.despawn(target)
 		elif effects.resolve_hit(_hit, target, false, candidate.point) and not _stopped and is_instance_valid(target) and not world.is_queued_for_deletion():
-			Feedback.spawn(world, candidate.point, Color("ff5a4d") if player.id_Player == "player1" else Color("7ad9ff"))
+			Feedback.spawn(world, candidate.point, Color("ff5a4d") if TeamTint.row(player.id_Player) == 0 else Color("7ad9ff"))
 
 # Use contact points from the actual transformed shape, including offset boss/asteroid surfaces.
 func _surface_point(target: Area2D, query: Shape2D, query_transform: Transform2D, origin: Vector2, world: Node2D) -> Vector2:
@@ -188,7 +188,7 @@ func _angle(index: int, elapsed: float) -> float:
 	return lerpf(DATA.sweep_start_angles[index], DATA.sweep_end_angles[index], clampf(elapsed / DATA.sweep_motion_duration, 0.0, 1.0))
 
 func _update_visuals() -> void:
-	var team := 1 if get_parent().set_Player_2 else 0
+	var team := TeamTint.row(get_parent().id_Player)
 	var cooling := DATA.sweep_visual_duration - DATA.sweep_duration
 	var fade := 1.0 - clampf((age - DATA.sweep_duration) / cooling, 0.0, 1.0) if cooling > 0.0 else 1.0
 	for index in _sprites.size():
@@ -209,7 +209,7 @@ func _update_visuals() -> void:
 func _clash() -> void:
 	var world := get_parent().get_parent()
 	var tip := global_position + Vector2.UP * DATA.range_value(maxi(1, _salvo_rank))
-	var team: Color = TEAM_TINTS[1 if get_parent().set_Player_2 else 0]
+	var team: Color = TEAM_TINTS[TeamTint.row(get_parent().id_Player)]
 	FlashDisc.spawn(world, tip, team, 9.0, 0.14)
 	PixelBurst.spawn(world, tip, PackedColorArray([IVORY, team]), 10, 110.0, 0.25)
 	PixelLight.flash(world, tip, team, 32.0, 1.2, 0.2)
@@ -218,7 +218,7 @@ func _clash() -> void:
 func _dissolve() -> void:
 	var world := get_parent().get_parent()
 	var reach := DATA.range_value(maxi(1, _salvo_rank))
-	var team: Color = TEAM_TINTS[1 if get_parent().set_Player_2 else 0]
+	var team: Color = TEAM_TINTS[TeamTint.row(get_parent().id_Player)]
 	for angle in [-90.0 - DATA.sweep_width_degrees * 0.4, -90.0, -90.0 + DATA.sweep_width_degrees * 0.4]:
 		PixelBurst.spawn(world, global_position + Vector2.from_angle(deg_to_rad(angle)) * reach, PackedColorArray([IVORY, team]), 4, 40.0, 0.3)
 
@@ -229,9 +229,9 @@ func _update_warning() -> void:
 func _draw() -> void:
 	if not _warning_visible: return
 	var progress := 1.0 - cooldown_left / DATA.sweep_warning_duration
-	var tint := Color("ff5a4d") if not get_parent().set_Player_2 else Color("7ad9ff")
+	var tint := Color("ff5a4d") if TeamTint.row(get_parent().id_Player) == 0 else Color("7ad9ff")
 	draw_rect(Rect2(-11, -24, 22, 4), Color("101522"))
-	draw_rect(Rect2(-10, -23, 20, 2), Color("621521") if not get_parent().set_Player_2 else Color("113a75"))
+	draw_rect(Rect2(-10, -23, 20, 2), Color("621521") if TeamTint.row(get_parent().id_Player) == 0 else Color("113a75"))
 	draw_rect(Rect2(-10, -23, roundf(20 * progress), 2), tint)
 
 func snapshot() -> Dictionary:

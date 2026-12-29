@@ -11,7 +11,7 @@ var _rupture := 0.0
 var _return := 0.0
 
 func setup() -> void:
-	_team = 1 if get_parent().set_Player_2 else 0
+	_team = TeamTint.row(get_parent().id_Player)
 	present(0)
 
 func present(charges: int) -> void:

@@ -15,7 +15,7 @@ static func spawn(parent: Node, at: Vector2, player_id: StringName) -> void:
 	if _active >= MAX_ACTIVE:
 		return
 	var effect := new()
-	effect.team = 1 if player_id == &"player2" else 0
+	effect.team = TeamTint.row(player_id)
 	parent.add_child(effect)
 	effect.global_position = at.round()
 

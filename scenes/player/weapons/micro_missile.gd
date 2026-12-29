@@ -64,7 +64,7 @@ func configure_missile(hit: PlayerHitSnapshot, service: Node, reservation: Strin
 	upgrade_rank = rank
 	$CollisionShape2D.shape.size = weapon.collision_sizes[rank - 1]
 	$CollisionShape2D.position = weapon.collision_offsets[rank - 1]
-	$Sprite2D.frame = (16 if player_Id == "player2" else 0) + (rank - 1) * 4
+	$Sprite2D.frame = TeamTint.row(player_Id) * 16 + (rank - 1) * 4
 	if _trail: _trail.reset()
 
 func reset_hit_state() -> void:
@@ -114,7 +114,7 @@ func _physics_process(delta: float) -> void:
 	speedY = velocity.y
 	global_position += velocity * delta
 	age += delta
-	$Sprite2D.frame = (16 if player_Id == "player2" else 0) + (upgrade_rank - 1) * 4 + int(age / 0.06) % 4
+	$Sprite2D.frame = TeamTint.row(player_Id) * 16 + (upgrade_rank - 1) * 4 + int(age / 0.06) % 4
 
 func _on_area_entered(area: Area2D) -> void:
 	if get_meta("pooled", false) or hit_snapshot == null:

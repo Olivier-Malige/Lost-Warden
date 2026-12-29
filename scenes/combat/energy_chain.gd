@@ -42,7 +42,7 @@ func _ready() -> void:
 	add_to_group(&"energy_chain")
 	z_index = 7
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var row := 16 if owner_id == &"player2" else 0
+	var row := TeamTint.row(owner_id) * 16
 	_team_color = Color("ff5a4d") if row == 0 else Color("7ad9ff")
 	for link in links:
 		var start := to_local(link[0]).round()

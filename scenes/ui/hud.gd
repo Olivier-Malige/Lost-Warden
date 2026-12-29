@@ -62,7 +62,7 @@ func _on_defense_state_changed(player_id: StringName, snapshot: Dictionary) -> v
 		new_bar.show_percentage = false
 		for state in ["background", "fill"]:
 			var style := StyleBoxFlat.new()
-			style.bg_color = Color("222735") if state == "background" else (Color("ff5a4d") if player_id == &"player1" else Color("7ad9ff"))
+			style.bg_color = Color("222735") if state == "background" else (Color("ff5a4d") if TeamTint.row(player_id) == 0 else Color("7ad9ff"))
 			new_bar.add_theme_stylebox_override(state, style)
 		new_holder.add_child(new_bar)
 		var repair_label := _text("", 8)
@@ -111,7 +111,7 @@ func _on_energy_changed(player_id: String, energy: int) -> void:
 		return
 	if not _pips.has(player_id):
 		_pips[player_id] = []
-		_scenes[player_id] = load("res://scenes/player/" + player_id + "_energy.tscn")
+		_scenes[player_id] = load("res://scenes/player/player%d_energy.tscn" % (TeamTint.row(player_id) + 1))
 	var pips: Array = _pips[player_id]
 	while pips.size() < energy:
 		var pip = _scenes[player_id].instantiate()
@@ -160,7 +160,7 @@ func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 			if index < equipped.size():
 				var icon := TextureRect.new()
 				icon.texture = equipped[index].icon
-				if player_id == &"player2" and icon.texture is AtlasTexture and icon.texture.atlas == MINI_ICONS:
+				if TeamTint.row(player_id) == 1 and icon.texture is AtlasTexture and icon.texture.atlas == MINI_ICONS:
 					var team_icon := icon.texture.duplicate() as AtlasTexture
 					team_icon.region = Rect2(team_icon.region.position + Vector2(0, 16), team_icon.region.size)
 					icon.texture = team_icon

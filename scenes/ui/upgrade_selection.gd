@@ -294,17 +294,18 @@ func cancel() -> void:
 	_kill_tweens()
 	audio.finish(false)
 
-func _build_panel(player_id: StringName, team: int, solo: bool) -> void:
+func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
+	var team := TeamTint.row(player_id)
 	var panel_selection_id := selection_id
 	var panel := Panel.new()
-	panel.name = "Player%dPanel" % (team + 1)
-	panel.position = Vector2(16 if solo else 16 + team * 310, 60)
+	panel.name = "Player%dPanel" % (slot_side + 1)
+	panel.position = Vector2(16 if solo else 16 + slot_side * 310, 60)
 	panel.size = Vector2(608 if solo else 298, 328)
 	panel.pivot_offset = panel.size * 0.5
 	panel.add_theme_stylebox_override("panel", _style(team, 0))
 	_root.add_child(panel)
 	_panels[player_id] = panel
-	_label(panel, "PLAYER %d" % (team + 1), Rect2(12, 8, 180, 16), 12, TEAM[team])
+	_label(panel, "PLAYER %d" % (slot_side + 1), Rect2(12, 8, 180, 16), 12, TEAM[team])
 	_label(panel, "NOMAD", Rect2(panel.size.x - 58, 10, 50, 12), 10)
 	var build: Dictionary = participants[player_id].get("build", {})
 	var family_ranks: Dictionary = build.get("ranks", {})
@@ -387,7 +388,7 @@ func _build_panel(player_id: StringName, team: int, solo: bool) -> void:
 	_refresh_panel(player_id)
 
 func _refresh_panel(player_id: StringName) -> void:
-	var team := 0 if player_id == &"player1" else 1
+	var team := TeamTint.row(player_id)
 	var panel: Panel = _panels[player_id]
 	var cards: Array = panel.get_meta("cards")
 	for index in cards.size():

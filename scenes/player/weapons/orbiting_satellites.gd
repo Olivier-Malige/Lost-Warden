@@ -17,8 +17,8 @@ var _stopping := false
 
 func _ready() -> void:
 	add_to_group(&"orbiting_satellites")
-	_team = 1 if get_parent().set_Player_2 else 0
-	phase = PI if _team == 1 else 0.0
+	_team = TeamTint.row(get_parent().id_Player)
+	phase = PI if get_parent().set_Player_2 else 0.0
 	spin_phase = phase
 
 func sync_rank(value: int) -> void:

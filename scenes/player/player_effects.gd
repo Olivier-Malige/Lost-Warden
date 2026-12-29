@@ -7,8 +7,6 @@ const BOOST_DECAY := 2.5
 const MAGNET_GOLD := Color("ffd35a")
 
 @export var config: PlayerEffectsConfig
-@export var player_two_core_ramp: Gradient
-@export var player_two_ember_ramp: Gradient
 @export_node_path("Node2D") var reactor_path: NodePath
 
 var _reactor: Node2D
@@ -20,7 +18,7 @@ var _reactor_brightness := 1.0
 var _configured := false
 var _boost := 0.0
 
-func setup(use_player_two_palette: bool) -> void:
+func setup(ship_color: ShipColor) -> void:
 	if config == null or not config.is_valid():
 		push_error("PlayerEffects requires a valid PlayerEffectsConfig.")
 		return
@@ -33,8 +31,8 @@ func setup(use_player_two_palette: bool) -> void:
 	if _reactor_particles.is_empty():
 		push_error("PlayerEffects reactor path must hold CPUParticles2D nodes.")
 		return
-	if use_player_two_palette:
-		_apply_player_two_reactor_palette()
+	for particles in _reactor_particles:
+		particles.color_ramp = ship_color.core_ramp if particles.name == &"CoreParticles" else ship_color.ember_ramp
 	_configured = true
 	_reactor_amount_ratio = config.idle_amount_ratio
 	_reactor_speed_scale = config.idle_speed_scale
@@ -47,13 +45,6 @@ func setup(use_player_two_palette: bool) -> void:
 		particles.speed_scale = _reactor_speed_scale
 		particles.visible = true
 		particles.emitting = true
-
-func _apply_player_two_reactor_palette() -> void:
-	if player_two_core_ramp == null or player_two_ember_ramp == null:
-		push_error("PlayerEffects requires both player-two reactor gradients.")
-		return
-	for particles in _reactor_particles:
-		particles.color_ramp = player_two_core_ramp if particles.name == &"CoreParticles" else player_two_ember_ramp
 
 func update_reactor(vertical_motion: float, delta: float, speed_rank := 0) -> void:
 	if not _configured:

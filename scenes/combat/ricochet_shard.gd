@@ -30,7 +30,7 @@ func configure(packet: PlayerHitSnapshot, effects: PlayerHitEffects, key: String
 	age = 0.0
 	impact_age = -1.0
 	exclusions = exclude.duplicate()
-	team_row = 0 if hit.owner_id() == &"player1" else 1
+	team_row = TeamTint.row(hit.owner_id())
 	if _trail:
 		_trail.set_colors(PackedColorArray([Color("ff5a4d") if team_row == 0 else Color("7ad9ff"), PixelBurst.IVORY]))
 		_trail.reset()
