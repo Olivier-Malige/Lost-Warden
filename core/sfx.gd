@@ -18,6 +18,7 @@ const FAMILIES := {
 	&"missile": {voices = 3, pitch = 0.04, cooldown_ms = 40, steal = true},
 	&"missile_impact": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
 	&"drone_shot": {voices = 2, pitch = 0.05, cooldown_ms = 40, steal = true},
+	&"satellite": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
 	&"impact": {voices = 4, pitch = 0.03, cooldown_ms = 40, steal = false},
 	&"critical": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
 	&"explosion": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
@@ -37,6 +38,7 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/player/missile_launch.wav": null,
 	"res://assets/audio/sfx/player/missile_impact.wav": null,
 	"res://assets/audio/sfx/player/drone_shot.wav": null,
+	"res://assets/audio/sfx/player/satellite_hit.wav": null,
 	"res://assets/audio/sfx/enemies/impact_critical.wav": null,
 	"res://assets/audio/sfx/enemies/impact_absorbed.wav": null,
 }

@@ -2,6 +2,7 @@ extends Node2D
 
 const UPGRADE: UpgradeDefinition = preload("res://data/upgrades/orbiting_satellites.tres")
 const SHEET := preload("res://assets/sprites/player/weapons/orbiting_satellites_sheet.png")
+const HIT_SOUND := preload("res://assets/audio/sfx/player/satellite_hit.wav")
 const Layers := preload("res://core/collision_layers.gd")
 
 var rank := 0
@@ -124,6 +125,7 @@ func _resolve_contacts() -> void:
 			player.loadout.acquired_ranks, player.loadout.critical_chance, _orbiters[contact.index].global_position):
 			_cooldowns[contact.group] = {"target": weakref(CombatTargeting.damage_group(contact.target)), "left": UPGRADE.contact_cooldown * maxf(player.loadout.fire_delay / 0.20, 0.6)}
 			_flashes[contact.index] = 0.2
+			get_node("/root/Sfx").play(HIT_SOUND, &"satellite", _orbiters[contact.index].global_position)
 	_sync_positions()
 
 func _disable_orbiter(orb: Area2D) -> void:
