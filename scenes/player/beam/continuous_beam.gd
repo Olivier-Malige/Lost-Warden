@@ -53,6 +53,7 @@ var _pulse_time := 0.0
 var _collision_segments: Array[CollisionShape2D] = []
 var _muzzle_light := PixelLight.new()
 var _impact_light := PixelLight.new()
+var _spark_probe: MultiMesh
 
 func _ready() -> void:
 	collision_layer = 0
@@ -96,6 +97,44 @@ func _ready() -> void:
 		add_child(collision)
 		_collision_segments.append(collision)
 	set_physics_process(false)
+	_warm_up()
+
+# Shaders compile the first time they are drawn, which froze the first beam of a run. Drawing every
+# layer for one frame while the world is still behind the black fade moves that cost into loading.
+func _warm_up() -> void:
+	_apply_player_color()
+	_update_width()
+	_segments = [{"start": 0.0, "length": maxf(global_position.y - TOP_EDGE, 1.0), "width": beam_width}]
+	_apply_segments()
+	_segments.clear()
+	impact_glow.visible = true
+	_spark_probe = _create_spark_probe()
+	visible = true
+	queue_redraw()
+	RenderingServer.frame_post_draw.connect(_end_warm_up, CONNECT_ONE_SHOT)
+
+# Contact sparks are particles, which the engine draws as a multimesh. Real ones would stay blank here,
+# because the pause during the fade holds back their first step.
+func _create_spark_probe() -> MultiMesh:
+	var probe := MultiMesh.new()
+	probe.mesh = QuadMesh.new()
+	probe.use_colors = true
+	probe.use_custom_data = true
+	probe.instance_count = 1
+	probe.set_instance_transform_2d(0, Transform2D.IDENTITY)
+	return probe
+
+# Only draws during the warm-up: one contact spark and one line of the hit feedback.
+func _draw() -> void:
+	if _spark_probe:
+		draw_multimesh(_spark_probe, null)
+		draw_line(Vector2.ZERO, Vector2.UP, PLAYER_ONE_COLOR, 1.0)
+
+func _end_warm_up() -> void:
+	_spark_probe = null
+	queue_redraw()
+	impact_glow.visible = active and not _contacts.is_empty()
+	visible = active
 
 func activate(p_player_id: String, p_damage: float, p_overdrive: bool) -> void:
 	player_id = p_player_id
