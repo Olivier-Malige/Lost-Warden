@@ -50,6 +50,7 @@ func hit(_dmg := 1, continuous_damage := false, body_contact := false, source: S
 		Events.screen_shake_requested.emit(player.death_explosion().shake, player.death_explosion().shake_time)
 		Events.screen_flash_requested.emit(Color(1.0, 0.35, 0.3, 0.28), 0.25)
 		player.set_state(Player.State.DYING)
+		player.cool_beam()
 		player.set_process(false)
 		player.set_physics_process(false)
 		player.effects.stop()

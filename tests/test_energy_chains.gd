@@ -195,8 +195,8 @@ func cooldown_and_sources() -> void:
 	await settle()
 	strike(packet(1, PlayerHitSnapshot.Kind.PLASMA), origin)
 	await settle()
-	var beam_window: float = effects._ChainDefinition.proc_cooldown / effects._PlayerStats.beam_damage_interval
-	check(is_equal_approx(next.life, 20.0 - 2.0 * beam_window * 0.45), "a beam tick chains with the beam damage of a whole cooldown")
+	var beam_window: float = effects._ChainDefinition.proc_cooldown / effects._PlayerStats.beam_damage_interval * effects._PlayerStats.beam_proc_share
+	check(is_equal_approx(next.life, 20.0 - 2.0 * beam_window * 0.45), "a beam tick chains with its share of the beam damage of a whole cooldown")
 	await reset_case()
 	origin = enemy(&"origin", Vector2(240, 200))
 	next = enemy(&"kill", Vector2(290, 200), 1.0)

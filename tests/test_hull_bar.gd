@@ -40,6 +40,8 @@ func run() -> void:
 		var rails := [Rect2(0, 0, 103, 400), Rect2(537, 0, 103, 400)]
 		for index in (2 if coop else 1):
 			check(rails[index].encloses(bars[index].get_global_rect()), "the bar stays inside its side rail")
+			var beam_bar := world.get_node(["hud/LeftColumn/LeftSpacer/BeamBar", "hud/RightColumn/RightSpacer/BeamBar"][index]) as BeamBar
+			check(beam_bar.visible and rails[index].encloses(beam_bar.get_global_rect()) and beam_bar.get_global_rect().end.y <= bars[index].get_global_rect().position.y, "the beam bar sits above the hull bar without touching it")
 		var holders := [world.get_node("hud/LeftColumn/energy_player1"), world.get_node("hud/RightColumn/energy_player2")]
 		var ui: Node = load("res://scenes/ui/upgrade_selection.tscn").instantiate()
 		root.add_child(ui)

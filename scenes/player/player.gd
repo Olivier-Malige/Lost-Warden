@@ -55,6 +55,8 @@ var controller := ""
 var id_Player := ""
 var shooting := false
 var beam_active := false
+var beam_heat := BeamHeat.new(STATS)
+var _shown_beam_heat := Vector2(-1.0, -1.0)
 var state := State.ACTIVE
 var _recoil_tween: Tween
 var _ship_rest_position := Vector2.ZERO
@@ -93,6 +95,7 @@ func _setup_player() -> void:
 	$Visuals.add_child(_reactor_light)
 	update_controller()
 	update_energy()
+	_publish_beam_heat()
 	shooting_delay_timer.set_wait_time(loadout.fire_delay)
 	add_to_group("player")
 	_configure_collision()
@@ -116,8 +119,8 @@ func get_debug_snapshot() -> Dictionary:
 		"fire_delay": loadout.fire_delay, "can_fire": canShooting,
 		"primary_damage": WEAPON_PRIMARY.damage * loadout.direct_damage_multiplier,
 		"side_shot": loadout.side_shot, "side_damage": loadout.side_base_damage * loadout.direct_damage_multiplier,
-		"beam_damage": (STATS.beam_damage + loadout.damage_bonus) * loadout.beam_damage_multiplier,
-		"beam_active": beam_active,
+		"beam_damage": _beam_damage(),
+		"beam_active": beam_active, "beam_heat": beam_heat.heat, "beam_overheated": beam_heat.overheated,
 		"ranks": upgrade_ranks,
 	}
 
@@ -153,7 +156,7 @@ func _update_movement(delta: float) -> Vector2:
 func _current_move_speed() -> float:
 	var speed_multiplier := 1.0
 	if beam_active:
-		speed_multiplier = STATS.beam_speed_multiplier
+		speed_multiplier = beam_heat.speed_multiplier()
 	elif shooting:
 		speed_multiplier = STATS.weapon_speed_multiplier
 	return maxf(loadout.move_speed() * speed_multiplier - malusSpeed, 0.0)
@@ -186,29 +189,68 @@ func _update_weapons(delta: float) -> void:
 	var fire_action := controller + "_fire"
 	var beam_action := controller + "_beam"
 	_update_beam(Input.is_action_pressed(beam_action))
+	_update_beam_heat(delta)
 	shooting = Input.is_action_pressed(fire_action) and not beam_active
 	if shooting and canShooting:
 		weapons.fire_primary()
 
 func _update_beam(beam_held: bool) -> void:
-	if not beam_held:
+	if not beam_held or beam_heat.overheated:
 		_stop_beam()
 		return
 	if not beam_active:
 		_start_beam()
-	continuous_beam.set_damage((STATS.beam_damage + loadout.damage_bonus) * loadout.beam_damage_multiplier)
+	_sync_beam_power()
 	continuous_beam.extra_targets = loadout.beam_extra_targets
 	continuous_beam.modifiers = loadout.acquired_ranks
+
+func _update_beam_heat(delta: float) -> void:
+	beam_heat.extra_time = loadout.beam_red_zone_bonus
+	if beam_heat.tick(delta, beam_active):
+		_overheat_beam()
+	_publish_beam_heat()
+
+# A lost ship must not leave a hot bar behind on the HUD.
+func cool_beam() -> void:
+	beam_heat.heat = 0.0
+	beam_heat.overheated = false
+	_publish_beam_heat()
+
+func _publish_beam_heat() -> void:
+	var shown := Vector2(beam_heat.heat, beam_heat.full_power_heat())
+	if shown == _shown_beam_heat:
+		return
+	_shown_beam_heat = shown
+	Events.beam_heat_changed.emit(StringName(id_Player), beam_heat.heat, beam_heat.full_power_heat(), beam_heat.overheated)
+
+# The overheat costs the beam only: the cannon and full speed come back at once, so it never dooms the ship.
+func _overheat_beam() -> void:
+	_stop_beam()
+	play_shot_recoil(3.0, 0.2)
+	FlashDisc.spawn(self, primary_origin.global_position, Color("ff9d32"), 18.0, 0.25)
+	PixelBurst.spawn(self, primary_origin.global_position, PackedColorArray([PixelBurst.IVORY, Color("ff9d32"), Color("c82436")]), 16, 90.0, 0.45)
+	Events.screen_shake_requested.emit(3.0, 0.2)
+
+func _beam_damage() -> float:
+	return (STATS.beam_damage + loadout.damage_bonus) * loadout.beam_damage_multiplier
+
+# Width grows by whole pairs of pixels, so the beam stays centred and crisp on the pixel grid.
+func _sync_beam_power() -> void:
+	continuous_beam.set_power(
+		_beam_damage() * beam_heat.damage_scale(),
+		snappedf(STATS.beam_width * loadout.beam_width_multiplier * beam_heat.width_scale(), 2.0),
+		beam_heat.in_red_zone()
+	)
 
 func _start_beam() -> void:
 	beam_active = true
 	Events.beam_toggled.emit(StringName(id_Player), true)
 	continuous_beam.damage_interval = STATS.beam_damage_interval
-	continuous_beam.beam_width = STATS.beam_width * loadout.beam_width_multiplier
+	_sync_beam_power()
 	continuous_beam.collision_width_multiplier = STATS.beam_collision_width_multiplier
 	continuous_beam.extra_targets = loadout.beam_extra_targets
 	continuous_beam.modifiers = loadout.acquired_ranks
-	continuous_beam.activate(id_Player, (STATS.beam_damage + loadout.damage_bonus) * loadout.beam_damage_multiplier, false)
+	continuous_beam.activate(id_Player, continuous_beam.damage, beam_heat.in_red_zone())
 	normal_beam_audio.play()
 	play_shot_recoil(2.0, 0.1)
 	Events.screen_shake_requested.emit(2.0, 0.1)

@@ -180,7 +180,7 @@ func _players_text(data: Dictionary) -> String:
 		lines.append("Speed %.1f   Weapon movement x%.2f   Hit malus %d" % [player.move_speed, player.weapon_speed_multiplier, player.hit_slowdown])
 		lines.append("Primary damage %.2f   Interval %.3fs   Ready %s" % [player.primary_damage, player.fire_delay, player.can_fire])
 		lines.append("Side shots %s   Side damage %.2f   Hit protection %s" % [player.side_shot, player.side_damage, player.touched])
-		lines.append("Beam damage %.2f   Active %s" % [player.beam_damage, player.beam_active])
+		lines.append("Beam damage %.2f   Active %s   Heat %d%%" % [player.beam_damage, player.beam_active, roundi(player.beam_heat * 100.0)])
 		var blades: Dictionary = player.get("guard_blades", {})
 		if not blades.is_empty():
 			lines.append("Guard blades %d   Next %.2fs   Sweep %.2fs   Active %s" % [blades.rank, blades.cooldown_left, blades.age, blades.active])

@@ -19,6 +19,7 @@ var critical_chance := 0.0
 var beam_extra_targets := 0
 var beam_damage_multiplier := 1.0
 var beam_width_multiplier := 1.0
+var beam_red_zone_bonus := 0.0
 
 func _init(p_stats: PlayerStats) -> void:
 	stats = p_stats
@@ -40,6 +41,7 @@ func reset() -> void:
 	beam_extra_targets = 0
 	beam_damage_multiplier = 1.0
 	beam_width_multiplier = 1.0
+	beam_red_zone_bonus = 0.0
 	if _foundation_config != null:
 		_derive_foundation_stats()
 
@@ -180,10 +182,13 @@ func _derive_foundation_stats() -> void:
 	beam_extra_targets = int(_foundation_value(UpgradeDefinition.Effect.BEAM_PIERCING))
 	beam_damage_multiplier = 1.0 + _foundation_value(UpgradeDefinition.Effect.BEAM_POWER)
 	beam_width_multiplier = 1.0
+	beam_red_zone_bonus = 0.0
 	for id in _foundation_definitions:
 		var definition := _foundation_definitions[id]
 		if definition.effect == UpgradeDefinition.Effect.SIDE_SHOT:
 			outer_side_pair = definition.projectile_count(int(acquired_ranks.get(id, 0))) > 2
+		if definition.effect == UpgradeDefinition.Effect.BEAM_POWER:
+			beam_red_zone_bonus = definition.interval_value(int(acquired_ranks.get(id, 0)))
 		if definition.effect == UpgradeDefinition.Effect.BEAM_PIERCING:
 			beam_damage_multiplier += definition.damage_bonus(int(acquired_ranks.get(id, 0)))
 			beam_width_multiplier += definition.width_bonus(int(acquired_ranks.get(id, 0)))

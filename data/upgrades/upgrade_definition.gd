@@ -120,6 +120,8 @@ func foundation_errors() -> PackedStringArray:
 			expected = Category.FALLBACK
 	if category != expected or repeatable != (category == Category.REWARD):
 		errors.append("Foundation categories and repeatable rewards must match their effects.")
+	if effect == Effect.BEAM_POWER and interval_values.size() != max_rank:
+		errors.append("Beam power requires the extra full-power seconds of every rank.")
 	if effect == Effect.BEAM_PIERCING:
 		for bonuses in [damage_bonus_values, width_bonus_values]:
 			if bonuses.size() != max_rank:

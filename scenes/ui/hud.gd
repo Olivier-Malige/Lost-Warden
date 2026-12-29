@@ -19,6 +19,7 @@ func _ready() -> void:
 	_on_eliminations_changed(global.eliminations)
 	Events.run_time_changed.connect(_on_run_time_changed)
 	Events.energy_changed.connect(_on_energy_changed)
+	Events.beam_heat_changed.connect(_on_beam_heat_changed)
 	Events.defense_state_changed.connect(_on_defense_state_changed)
 	Events.build_changed.connect(_on_build_changed)
 	Events.progression_changed.connect(_on_progression_changed)
@@ -113,10 +114,20 @@ func _on_energy_changed(player_id: String, energy: int) -> void:
 		bar.show()
 	bar.set_energy(energy)
 
+func _on_beam_heat_changed(player_id: StringName, heat: float, full_power_heat: float, overheated: bool) -> void:
+	var second := player_id == &"player2"
+	var bar := get_node("RightColumn/RightSpacer/BeamBar" if second else "LeftColumn/LeftSpacer/BeamBar") as BeamBar
+	if not bar.visible:
+		bar.setup(TeamTint.row(player_id))
+		bar.show()
+	bar.set_heat(heat, full_power_heat, overheated)
+
 # The upgrade panels carry their own hull bars and would leave the tips of these ones sticking out.
 func _show_hulls(shown: bool) -> void:
 	$LeftColumn/energy_player1.visible = shown
 	$RightColumn/energy_player2.visible = shown
+	$LeftColumn/LeftSpacer.visible = shown
+	$RightColumn/RightSpacer.visible = shown
 
 func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 	var column := "LeftColumn" if player_id == "player1" else "RightColumn"

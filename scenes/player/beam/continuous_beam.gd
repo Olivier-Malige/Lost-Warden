@@ -28,6 +28,7 @@ const IMPACT_LIGHT_RADII := [32.0, 48.0]
 @onready var impact_cast: ShapeCast2D = $ImpactCast
 
 var active := false
+## Hotter look of the red zone; damage and width come from the player.
 var overdrive := false
 var damage := 3.0
 var damage_interval := 0.1
@@ -35,9 +36,7 @@ var damage_interval := 0.1
 var modifiers: Dictionary[StringName, int] = {}
 var player_id := "player1"
 var beam_width := 8.0
-var overdrive_width := 16.0
 var collision_width_multiplier := 1.2
-var overdrive_damage_multiplier := 1.5
 var _damage_accumulator := 0.0
 var _flow_time := 0.0
 var _shape := RectangleShape2D.new()
@@ -177,8 +176,13 @@ func set_overdrive(enabled: bool) -> void:
 	_update_width()
 	_update_geometry()
 
-func set_damage(p_damage: float) -> void:
+func set_power(p_damage: float, p_width: float, p_overdrive: bool) -> void:
 	damage = p_damage
+	if beam_width == p_width and overdrive == p_overdrive:
+		return
+	beam_width = p_width
+	overdrive = p_overdrive
+	_update_width()
 
 func _physics_process(delta: float) -> void:
 	if not active:
@@ -195,9 +199,8 @@ func _physics_process(delta: float) -> void:
 
 func _damage_overlaps() -> void:
 	_update_geometry()
-	var tick_damage := damage * (overdrive_damage_multiplier if overdrive else 1.0)
 	var effects := PlayerHitEffects.find_service(self)
-	var hit := effects.create_hit(StringName(player_id), damage, tick_damage, modifiers, PlayerHitSnapshot.Kind.PLASMA) if effects and not _contacts.is_empty() else null
+	var hit := effects.create_hit(StringName(player_id), damage, damage, modifiers, PlayerHitSnapshot.Kind.PLASMA) if effects and not _contacts.is_empty() else null
 	var changed := false
 	for index in _contacts.size():
 		var contact: Dictionary = _contacts[index]
@@ -212,7 +215,7 @@ func _damage_overlaps() -> void:
 		if effects:
 			if hit: effects.resolve_hit(hit.scaled_direct(contact.scale), target, false, to_global(contact.point))
 		elif target.has_method("receive_player_hit"):
-			target.receive_player_hit(tick_damage * contact.scale, StringName(player_id), false)
+			target.receive_player_hit(damage * contact.scale, StringName(player_id), false)
 		changed = changed or not is_instance_valid(target) or target.get("destroyed") == true
 	if effects: effects.release_root(hit)
 	if changed:
@@ -227,7 +230,7 @@ func _spawn_pierce_spray(parent: Node, at: Vector2, color: Color) -> void:
 
 func _update_geometry() -> void:
 	var length := maxf(global_position.y - TOP_EDGE, 1.0)
-	var width := overdrive_width if overdrive else beam_width
+	var width := beam_width
 	impact_cast.clear_exceptions()
 	_impact_target = null
 	_contacts.clear()
@@ -304,7 +307,7 @@ func _cast_first_obstacle(length: float) -> bool:
 	return false
 
 func _update_width() -> void:
-	var width := overdrive_width if overdrive else beam_width
+	var width := beam_width
 	halo_line.width = width * 1.35
 	outer_line.width = width
 	for line in _outer_segments:
@@ -312,7 +315,7 @@ func _update_width() -> void:
 	_muzzle_light.set_radius(MUZZLE_LIGHT_RADII[int(overdrive)])
 	_impact_light.set_radius(IMPACT_LIGHT_RADII[int(overdrive)])
 
-# Overdrive pulses the halo and whitens the core so a full-reserve beam never reads as an ordinary one.
+# Overdrive pulses the halo and whitens the core so a beam about to overheat never reads as an ordinary one.
 func _update_pulse(delta: float) -> void:
 	_pulse_time += delta
 	var wave := 0.5 + 0.5 * sin(_pulse_time * OVERDRIVE_PULSE_SPEED)
@@ -322,7 +325,7 @@ func _update_pulse(delta: float) -> void:
 	var energy := lerpf(0.75, 1.0, wave) if overdrive else 0.0
 	for line in _energy_segments:
 		(line.material as ShaderMaterial).set_shader_parameter("energy", energy)
-	var width := overdrive_width if overdrive else beam_width
+	var width := beam_width
 	var flicker := 1.0 + 0.15 * sin(_pulse_time * 40.0)
 	FlashDisc.set_glow_radius(muzzle_glow, width * 2.0 * flicker)
 	impact_glow.visible = not _contacts.is_empty()

@@ -455,7 +455,7 @@ func _effect_lines(offer: Dictionary) -> String:
 		&"shield": return "PROJECTILES ONLY / %d SHOTS\nBODY BREAKS / %.0fS RELOAD" % [roundi(offer.next_value), offer.next_recharge]
 		&"reactive_armor": return "HULL HIT: REPAIR 1 HP\nAFTER %.0fS WITHOUT DAMAGE" % offer.next_interval
 		&"retaliation_pulse": return "BODY CONTACT / %.1fS SAFE\n%.0f DMG / %.0fPX / %.0fS CD" % [offer.protection_duration, offer.next_value, offer.next_range, offer.next_recharge]
-		&"beam_power": return "+%d%% BEAM DAMAGE\nSLOWER WHILE FIRING" % roundi(offer.next_value * 100.0)
+		&"beam_power": return "+%d%% BEAM DAMAGE\n+%.1fS AT FULL POWER" % [roundi(offer.next_value * 100.0), offer.next_interval]
 		&"piercing": return "%d EXTRA TARGETS\n80%% DAMAGE RETAINED" % roundi(offer.next_value)
 		&"beam_piercing": return "%d EXTRA TARGETS\n+%d%% DAMAGE / +%s%% WIDTH" % [roundi(offer.next_value), roundi(offer.next_damage_bonus * 100.0), str(snappedf(offer.next_width_bonus * 100.0, 0.1)).trim_suffix(".0")]
 		&"critical_hits": return "%d%% CRITICAL CHANCE\nx2 DIRECT DAMAGE" % roundi(offer.next_value * 100.0)

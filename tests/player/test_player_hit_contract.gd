@@ -217,7 +217,7 @@ func check_plasma_and_reflection() -> void:
 	beam.set_physics_process(false)
 	await settle()
 	beam._damage_overlaps()
-	check(is_equal_approx(target.life, 95.5) and target.last_player_hit_owner == &"player1" and accepted.back().first and accepted.back().hit.authored_base() == 3.0, "plasma preserves its authored/overdrive damage; its first contact may start chains and explosions")
+	check(is_equal_approx(target.life, 97.0) and target.last_player_hit_owner == &"player1" and accepted.back().first and accepted.back().hit.authored_base() == 3.0, "plasma preserves its authored damage; its first contact may start chains and explosions")
 	beam.deactivate()
 	beam.free()
 	var reflected = ProjectilePool.spawn(load("res://scenes/combat/mother_ship_shot.tscn"), p2.shield.global_position, stage)
@@ -228,7 +228,7 @@ func check_plasma_and_reflection() -> void:
 	var reflected_damage: float = reflected.damage
 	reflected.position = target.position
 	await settle()
-	check(is_equal_approx(target.life, 95.5 - reflected_damage) and target.last_player_hit_owner == &"player2" and not accepted.back().first, "reflected collisions use original enemy damage and cannot trigger offensive modifiers")
+	check(is_equal_approx(target.life, 97.0 - reflected_damage) and target.last_player_hit_owner == &"player2" and not accepted.back().first, "reflected collisions use original enemy damage and cannot trigger offensive modifiers")
 	var reused = ProjectilePool.spawn(load("res://scenes/combat/mother_ship_shot.tscn"), Vector2(400, 30), stage)
 	check(reused == reflected and not reused.trowbackByShield and reused.hit_snapshot == null and reused.reflected_owner_id == &"" and reused.noDamageToGroup == reused._base_no_damage_group, "enemy-shot reuse restores exclusion and clears reflection ownership")
 	ProjectilePool.despawn(reused)

@@ -176,7 +176,7 @@ func run() -> void:
 	check(is_equal_approx(amounts[0], 1.35) and is_equal_approx(amounts[2], 2.25) and is_equal_approx(amounts[4], 2.25), "main, side and outer-pair damage must apply common and outer multipliers exactly once")
 	await capture("solo_maximum")
 	p1._update_beam(true)
-	check(p1.beam_active and is_equal_approx(p1.continuous_beam.damage, 2.25) and p1.loadout.foundation_snapshot().offensive_count == 3, "the beam adds the shared damage bonus and stays outside offensive slots")
+	check(p1.beam_active and is_equal_approx(p1.continuous_beam.damage, (p1.STATS.beam_damage + 0.75) * p1.STATS.beam_damage_scale.x) and p1.loadout.foundation_snapshot().offensive_count == 3, "the beam adds the shared damage bonus and stays outside offensive slots")
 	await capture("beam")
 	p1._stop_beam()
 	controller.pool.spawn(1, p1.global_position + Vector2(-32, -160))

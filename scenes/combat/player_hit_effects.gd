@@ -137,10 +137,10 @@ func resolve_hit(hit: PlayerHitSnapshot, target: Area2D, feedback := true, impac
 			target.play_critical_feedback()
 	return true
 
-# A beam tick is a sliver of damage; its procs carry the beam damage dealt over the whole cooldown instead.
+# A beam tick is a sliver of damage; its procs carry a share of the beam damage dealt over the whole cooldown instead.
 func _proc_damage(hit: PlayerHitSnapshot, cooldown: float) -> float:
 	if hit.kind() == PlayerHitSnapshot.Kind.PLASMA:
-		return hit.pre_critical_damage() * maxf(1.0, cooldown / _PlayerStats.beam_damage_interval)
+		return hit.pre_critical_damage() * maxf(1.0, cooldown / _PlayerStats.beam_damage_interval * _PlayerStats.beam_proc_share)
 	return hit.pre_critical_damage()
 
 # Copy the impact and retain its root before the source projectile can be recycled.

@@ -50,14 +50,14 @@ func run() -> void:
 	var p1: Variant = world.progression.players[0]
 	var p2: Variant = world.progression.players[1]
 	check(p1.apply_upgrade(definition(&"beam_power")).applied, "live player must accept the beam power upgrade")
-	check(is_equal_approx(p1.loadout.beam_damage_multiplier, 1.4), "beam power raises the beam damage")
+	check(is_equal_approx(p1.loadout.beam_damage_multiplier, 1.25), "beam power raises the beam damage")
 	check(world.get_node("hud/LeftColumn").find_child("plasma*", false, false) == null, "the HUD has no plasma gauge")
 	check(is_equal_approx(p2.loadout.beam_damage_multiplier, 1.0), "personal beam power must not alter the partner")
 	p1._update_beam(true)
-	check(p1.beam_active and not p1.continuous_beam.overdrive, "the beam is always ready and never opens an overdrive")
-	check(is_equal_approx(p1._current_move_speed(), maxf(p1.loadout.move_speed() * p1.STATS.beam_speed_multiplier - p1.malusSpeed, 0.0)), "the beam slows the ship")
+	check(p1.beam_active and not p1.continuous_beam.overdrive, "the beam starts cold, outside its red zone")
+	check(is_equal_approx(p1._current_move_speed(), maxf(p1.loadout.move_speed() * p1.STATS.beam_speed_multiplier.x - p1.malusSpeed, 0.0)), "the beam slows the ship")
 	p1._update_beam(true)
-	check(p1.beam_active, "the beam never runs dry")
+	check(p1.beam_active, "a held beam keeps firing")
 	p1._stop_beam()
 	for rank in [2, 3]:
 		check(p1.apply_upgrade(definition(&"beam_power")).rank == rank, "live beam power ranks must progress to their cap")
@@ -65,7 +65,7 @@ func run() -> void:
 	check(p1.apply_upgrade(definition(&"damage")).applied and p1.apply_upgrade(definition(&"fire_rate")).applied and not p1.apply_upgrade(definition(&"speed")).applied, "beam power must participate in the three-utility capacity rule")
 	check(p1.apply_upgrade(definition(&"side_shot")).applied and p2.apply_upgrade(definition(&"beam_power")).applied, "offensive and partner upgrades must retain independent slots")
 	p1._update_beam(true)
-	check(is_equal_approx(p1.continuous_beam.damage, (p1.STATS.beam_damage + p1.loadout.damage_bonus) * 2.2), "beam power multiplies the beam damage, damage bonus included")
+	check(is_equal_approx(p1.continuous_beam.damage, (p1.STATS.beam_damage + p1.loadout.damage_bonus) * 1.75 * p1.STATS.beam_damage_scale.x), "beam power multiplies the beam damage, damage bonus included")
 	p1._stop_beam()
 	for frame in 2: await process_frame
 	var hud := world.get_node("hud")
@@ -75,7 +75,7 @@ func run() -> void:
 		check(icon.texture.atlas == MINI and icon.texture.region.size == Vector2(16, 16) and icon.texture.region.position.y == (16 if id == &"player2" else 0), "HUD miniatures must match the Nomad effect atlas and their owner's team row")
 	await capture("hud")
 	var snapshot: Dictionary = p1.get_debug_snapshot()
-	check(is_equal_approx(snapshot.beam_damage, (p1.STATS.beam_damage + p1.loadout.damage_bonus) * 2.2), "inspector snapshots must report the actual beam damage")
+	check(is_equal_approx(snapshot.beam_damage, (p1.STATS.beam_damage + p1.loadout.damage_bonus) * 1.75), "inspector snapshots must report the reference beam damage")
 	world.queue_free()
 	for frame in 3: await process_frame
 	start_world()

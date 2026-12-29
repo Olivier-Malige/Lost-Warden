@@ -1,6 +1,8 @@
 extends "res://tests/player/test_beam_impact.gd"
 
 const UPGRADE: UpgradeDefinition = preload("res://data/upgrades/beam_piercing.tres")
+# Damage scale of a beam that has just been lit.
+const COLD := 0.6
 var _target_sequence := 0
 
 func target(stage: Node2D, at: Vector2, width := 24.0) -> Variant:
@@ -14,7 +16,7 @@ func target(stage: Node2D, at: Vector2, width := 24.0) -> Variant:
 
 func _run() -> void:
 	root.get_node("global").Debug = false
-	_check(PackedFloat32Array(UPGRADE.damage_bonus_values) == PackedFloat32Array([0.35, 0.5, 0.7]) and PackedFloat32Array(UPGRADE.width_bonus_values) == PackedFloat32Array([0.25, 0.375, 0.5]), "the prototype authors stronger damage and width separately at all three ranks")
+	_check(PackedFloat32Array(UPGRADE.damage_bonus_values) == PackedFloat32Array([0.1, 0.15, 0.2]) and PackedFloat32Array(UPGRADE.width_bonus_values) == PackedFloat32Array([0.25, 0.375, 0.5]), "the prototype authors stronger damage and width separately at all three ranks")
 	var invalid := UPGRADE.duplicate() as UpgradeDefinition
 	invalid.width_bonus_values = PackedFloat32Array([0.25])
 	_check(not invalid.foundation_errors().is_empty(), "incomplete authored width ranks must be rejected before catalog activation")
@@ -37,8 +39,7 @@ func rank_contacts(rank: int, overdrive: bool) -> void:
 	beam.beam_audio.stream = null
 	beam.extra_targets = int(UPGRADE.rank_value(rank))
 	beam.beam_width *= 1.0 + UPGRADE.width_bonus(rank)
-	beam.overdrive_width *= 1.0 + UPGRADE.width_bonus(rank)
-	var base_width: float = [10.0, 11.0, 12.0][rank - 1] * (2.0 if overdrive else 1.0)
+	var base_width: float = [10.0, 11.0, 12.0][rank - 1]
 	var targets: Array = []
 	for index in 5: targets.append(target(stage, Vector2(240, 330 - index * 70)))
 	var off_axis = target(stage, Vector2(240 + base_width * 0.55 + 2.0, 290), 4.0)
@@ -55,8 +56,8 @@ func rank_contacts(rank: int, overdrive: bool) -> void:
 			_check(beam._outer_segments[index].points[0].is_equal_approx(beam._outer_segments[index - 1].points[1]), "segments join continuously at each impact")
 	beam._damage_overlaps()
 	for index in 5:
-		var expected: float = 3.0 * (1.0 + UPGRADE.damage_bonus(rank)) * (1.5 if overdrive else 1.0) * pow(0.8, index) if index <= rank else 0.0
-		_check(is_equal_approx(100.0 - targets[index].life, expected), "real shaped contacts must apply the authored beam bonus, overdrive and decay once")
+		var expected: float = 3.0 * (1.0 + UPGRADE.damage_bonus(rank)) * pow(0.8, index) if index <= rank else 0.0
+		_check(is_equal_approx(100.0 - targets[index].life, expected), "real shaped contacts must apply the authored beam bonus and decay once, whatever the look")
 	_check(off_axis.life == 100.0, "a target inside the original width but outside a narrowed segment must remain untouched")
 	off_axis.free()
 	var next_before: float = targets[1].life
@@ -64,7 +65,7 @@ func rank_contacts(rank: int, overdrive: bool) -> void:
 	await _settle()
 	beam._damage_overlaps()
 	_check(beam._impact_target == targets[1] and is_equal_approx(beam._segments[0].width, base_width), "moving the first obstacle away restores full width on the new first target")
-	_check(is_equal_approx(next_before - targets[1].life, beam.damage * (1.5 if overdrive else 1.0)), "the next target now receives full initial damage instead of accumulated attenuation")
+	_check(is_equal_approx(next_before - targets[1].life, beam.damage), "the next target now receives full initial damage instead of accumulated attenuation")
 	beam.set_physics_process(true)
 	paused = true
 	var flow: float = beam._flow_time
@@ -77,7 +78,6 @@ func rank_contacts(rank: int, overdrive: bool) -> void:
 	_check(beam._contacts.is_empty() and beam._segments.is_empty() and beam._collision_segments.all(func(shape): return shape.disabled), "deactivation clears contacts and disables every segment collider")
 	beam.extra_targets = 0
 	beam.beam_width = 8.0
-	beam.overdrive_width = 16.0
 	beam.activate("player2", 3.0, false)
 	beam.set_physics_process(false)
 	_check(beam._segments.size() == 1 and beam._contacts.size() == 1 and beam._outer_segments.slice(1).all(func(line): return not line.visible), "reactivation without the upgrade restores one ordinary segment and hides old upper segments")
@@ -140,31 +140,31 @@ func live_loadout() -> void:
 	_check(not p1.loadout.can_apply_foundation(&"piercing"), "the old gun-piercing card is no longer available in normal runs")
 	p2._update_beam(true)
 	p2.continuous_beam.set_physics_process(false)
-	_check(is_equal_approx(p2.continuous_beam.damage, p2.STATS.beam_damage) and p2.continuous_beam.beam_width == 8.0, "the unupgraded partner retains original damage and width")
+	_check(is_equal_approx(p2.continuous_beam.damage, p2.STATS.beam_damage * COLD) and p2.continuous_beam.beam_width == 4.0, "the unupgraded partner retains original damage and width")
 	p2._stop_beam()
 	var targets: Array = []
 	for index in 3: targets.append(target(world, Vector2(p1.position.x, 300 - index * 70)))
 	await _settle()
 	p1._update_beam(true)
 	p1.continuous_beam.set_physics_process(false)
-	_check(is_equal_approx(p1.continuous_beam.damage, p1.STATS.beam_damage * 1.7) and p1.continuous_beam.extra_targets == 3 and p1.continuous_beam.beam_width == 12.0, "the beam receives beam-specific damage and width bonuses")
+	_check(is_equal_approx(p1.continuous_beam.damage, p1.STATS.beam_damage * 1.2 * COLD) and p1.continuous_beam.extra_targets == 3 and p1.continuous_beam.beam_width == 6.0, "the beam receives beam-specific damage and width bonuses")
 	p1.continuous_beam._damage_overlaps()
 	for index in targets.size():
-		_check(is_equal_approx(100.0 - targets[index].life, p1.STATS.beam_damage * 1.7 * pow(0.8, index)) and targets[index].last_player_hit_owner == &"player1", "the live plasma service must resolve every attenuated contact with the original player credit")
+		_check(is_equal_approx(100.0 - targets[index].life, p1.STATS.beam_damage * 1.2 * COLD * pow(0.8, index)) and targets[index].last_player_hit_owner == &"player1", "the live plasma service must resolve every attenuated contact with the original player credit")
 	_check(world.hit_effects.get_debug_snapshot().roots == 0 and p1.continuous_beam._segments.size() == 4, "a beam with spare traversal budget extends its last narrowed segment to the top and releases its tick root")
 	for actor in targets: actor.free()
 	p1._stop_beam()
 	p1.apply_upgrade(load("res://data/upgrades/foundation/damage.tres"))
 	p1._update_beam(true)
 	p1.continuous_beam.set_physics_process(false)
-	_check(is_equal_approx(p1.continuous_beam.damage, (p1.STATS.beam_damage + 0.25) * 1.7), "existing additive beam damage is multiplied once, without the primary cannon multiplier")
+	_check(is_equal_approx(p1.continuous_beam.damage, (p1.STATS.beam_damage + 0.25) * 1.2 * COLD), "existing additive beam damage is multiplied once, without the primary cannon multiplier")
 	p1._stop_beam()
 	p1.loadout.reset()
 	p1.publish_build()
 	_check(p1.loadout.beam_extra_targets == 0 and p1.loadout.beam_damage_multiplier == 1.0 and p1.loadout.beam_width_multiplier == 1.0, "reset removes the signature upgrade and both bonuses")
 	p1._update_beam(true)
 	p1.continuous_beam.set_physics_process(false)
-	_check(is_equal_approx(p1.continuous_beam.damage, p1.STATS.beam_damage) and p1.continuous_beam.beam_width == 8.0, "restarting the beam after a build reset restores its base damage and width")
+	_check(is_equal_approx(p1.continuous_beam.damage, p1.STATS.beam_damage * COLD) and p1.continuous_beam.beam_width == 4.0, "restarting the beam after a build reset restores its base damage and width")
 	p1._stop_beam()
 	await create_timer(0.26).timeout
 	await _settle()
@@ -196,7 +196,7 @@ func live_loadout() -> void:
 		var ui = load("res://scenes/ui/upgrade_selection.tscn").instantiate()
 		root.add_child(ui)
 		var offers := [UPGRADE.offer_snapshot(2), load("res://data/upgrades/critical_hits.tres").offer_snapshot(0), load("res://data/upgrades/foundation/beam_power.tres").offer_snapshot(0)]
-		_check(ui._effect_lines(offers[0]) == "3 EXTRA TARGETS\n+40% DAMAGE / +50% WIDTH", "selection text must disclose the authored damage and width bonuses")
+		_check(ui._effect_lines(offers[0]) == "3 EXTRA TARGETS\n+20% DAMAGE / +50% WIDTH", "selection text must disclose the authored damage and width bonuses")
 		ui.open(123, {&"player1": {"build": p1.loadout.foundation_snapshot(), "offers": offers}, &"player2": {"build": p2.loadout.foundation_snapshot(), "offers": offers}}, {"level": 4, "xp": 0, "next_threshold": 21})
 		await create_timer(0.5).timeout
 		await RenderingServer.frame_post_draw

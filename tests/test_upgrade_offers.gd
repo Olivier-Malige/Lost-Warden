@@ -268,11 +268,11 @@ func check_beam_stats() -> void:
 	check(is_equal_approx(build.beam_damage_multiplier, 1), "the beam starts at its base damage")
 	for rank in range(1, 4):
 		check(build.apply_foundation(&"beam_power").rank == rank, "beam power must support three ranks")
-		check(is_equal_approx(build.beam_damage_multiplier, 1 + 0.4 * rank), "beam power must use authored rank totals rather than compound multipliers")
+		check(is_equal_approx(build.beam_damage_multiplier, 1 + 0.25 * rank), "beam power must use authored rank totals rather than compound multipliers")
 	check(build.apply_foundation(&"beam_power").capped, "maximum beam power must reject overflow")
 	check(build.foundation_snapshot().utility_count == 1 and build.foundation_snapshot().offensive_count == 0, "beam power occupies a utility slot while leaving the signature outside offensive slots")
 	check(is_equal_approx(build.direct_damage_multiplier, 1) and is_equal_approx(build.damage_bonus, 0), "beam power must not increase weapon damage")
-	check(is_equal_approx(build.foundation_snapshot().stats.beam_damage_multiplier, 2.2), "detached build snapshots must expose derived beam values")
+	check(is_equal_approx(build.foundation_snapshot().stats.beam_damage_multiplier, 1.75), "detached build snapshots must expose derived beam values")
 	build.reset()
 	check(is_equal_approx(build.beam_damage_multiplier, 1) and build.acquired_ranks.is_empty(), "run reset must clear beam power")
 
