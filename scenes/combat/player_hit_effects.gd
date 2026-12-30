@@ -6,6 +6,7 @@ signal hit_accepted(hit: PlayerHitSnapshot, target_id: StringName, position: Vec
 const _CriticalImpact := preload("res://scenes/effects/critical_impact.gd")
 const CRITICAL_SOUND := preload("res://assets/audio/sfx/enemies/hull_hit_critical.wav")
 const RICOCHET_SOUND := preload("res://assets/audio/sfx/player/ricochet.wav")
+const EXPLOSION_SOUND := preload("res://assets/audio/sfx/player/impact_explosion.wav")
 const CHAIN_SOUND := preload("res://assets/audio/sfx/player/energy_chain.wav")
 const _EnergyChain := preload("res://scenes/combat/energy_chain.tscn")
 const _ChainDefinition: UpgradeDefinition = preload("res://data/upgrades/energy_chains.tres")
@@ -210,6 +211,7 @@ func _resolve_explosion(id: int) -> void:
 	effect.configure(request.position, hit.owner_id(), request.rank)
 	get_parent().add_child(effect)
 	effect.global_position = request.position.round()
+	get_node("/root/Sfx").play(EXPLOSION_SOUND, &"impact_explosion", request.position)
 	request.visual = weakref(effect)
 	_active_explosions[id] = request
 	_advance_explosion(id, 0.0)
