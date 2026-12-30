@@ -15,6 +15,9 @@ const PLAYER_TWO_SHOT_SOUND := preload("res://assets/audio/sfx/player/player2_sh
 const BEAM_STOP_SOUND := preload("res://assets/audio/sfx/player/beam_stop.wav")
 const PLAYER_TWO_BEAM_START_SOUND := preload("res://assets/audio/sfx/player/player2_beam_start.wav")
 const PLAYER_TWO_BEAM_LOOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_loop.wav")
+const PLAYER_TWO_BEAM_HOT_LOOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_hot_loop.wav")
+## A cold beam is thin, so its start is held back too.
+const COLD_BEAM_START_DB := -4.0
 const PLAYER_TWO_BEAM_STOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_stop.wav")
 const IDLE_ANIMATION := &"idle"
 const LEFT_ANIMATION := &"left"
@@ -93,6 +96,7 @@ func _setup_player() -> void:
 		shooting_audio.stream = PLAYER_TWO_SHOT_SOUND
 		normal_beam_audio.stream = PLAYER_TWO_BEAM_START_SOUND
 		continuous_beam.loop_sound = PLAYER_TWO_BEAM_LOOP_SOUND
+		continuous_beam.hot_loop_sound = PLAYER_TWO_BEAM_HOT_LOOP_SOUND
 	_movement_animation = IDLE_ANIMATION
 	animation_player.play(_movement_animation)
 	effects.setup(ship_color)
@@ -250,6 +254,7 @@ func _sync_beam_power() -> void:
 		snappedf(STATS.beam_width * loadout.beam_width_multiplier * beam_heat.width_scale(), 2.0),
 		beam_heat.in_red_zone()
 	)
+	continuous_beam.set_heat_sound(beam_heat.power())
 
 func _start_beam() -> void:
 	beam_active = true
@@ -260,7 +265,8 @@ func _start_beam() -> void:
 	continuous_beam.extra_targets = loadout.beam_extra_targets
 	continuous_beam.modifiers = loadout.acquired_ranks
 	continuous_beam.activate(id_Player, continuous_beam.damage, beam_heat.in_red_zone())
-	Sfx.play_from(normal_beam_audio, &"beam")
+	var start_db := 0.0 if Sfx.use_old_sounds else lerpf(COLD_BEAM_START_DB, 0.0, beam_heat.power())
+	Sfx.play(normal_beam_audio.stream, &"beam", global_position, normal_beam_audio.volume_db + start_db)
 	play_shot_recoil(2.0, 0.1)
 	Events.screen_shake_requested.emit(2.0, 0.1)
 

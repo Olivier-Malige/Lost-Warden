@@ -60,6 +60,10 @@ stream = ExtResource("3")
 volume_db = -17.28
 bus = &"Sounds"
 
+[node name="HotAudio" type="AudioStreamPlayer2D" parent="."]
+volume_db = -80.0
+bus = &"Sounds"
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 disabled = true
 

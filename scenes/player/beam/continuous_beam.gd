@@ -25,11 +25,17 @@ const IMPACT_LIGHT_RADII := [32.0, 48.0]
 @onready var impact_glow: Sprite2D = $ImpactGlow
 @onready var flow_material: ShaderMaterial = $OuterLine.material
 @onready var beam_audio: AudioStreamPlayer2D = $BeamAudio
+@onready var hot_audio: AudioStreamPlayer2D = $HotAudio
 @onready var _old_beam_volume := beam_audio.volume_db
+var _heat_sound := false
 @onready var impact_cast: ShapeCast2D = $ImpactCast
 
 ## Each player has their own note, so two beams held together stay distinct.
 var loop_sound: AudioStream = preload("res://assets/audio/sfx/player/beam_loop.wav")
+## Warm, lower layer that fades in with the heat, so the beam grows fuller without changing note.
+var hot_loop_sound: AudioStream = preload("res://assets/audio/sfx/player/beam_hot_loop.wav")
+## Loop level of a cold, thin beam and of a beam at full power.
+@export var heat_volume_db := Vector2(-5.0, -1.0)
 var active := false
 ## Hotter look of the red zone; damage and width come from the player.
 var overdrive := false
@@ -156,8 +162,13 @@ func activate(p_player_id: String, p_damage: float, p_overdrive: bool) -> void:
 		var sfx := get_node("/root/Sfx")
 		beam_audio.stream = sfx.resolve(loop_sound)
 		# The new loop is already mixed at its game level; the old one relied on the scene volume.
-		beam_audio.volume_db = _old_beam_volume if sfx.use_old_sounds else 0.0
+		_heat_sound = not sfx.use_old_sounds
+		beam_audio.volume_db = heat_volume_db.x if _heat_sound else _old_beam_volume
 		beam_audio.play()
+		if _heat_sound:
+			hot_audio.stream = hot_loop_sound
+			hot_audio.volume_db = -80.0
+			hot_audio.play()
 	set_physics_process(true)
 	collision_shape.set_deferred("disabled", false)
 	set_deferred("monitoring", true)
@@ -171,6 +182,7 @@ func deactivate() -> void:
 	_damage_accumulator = 0.0
 	visible = false
 	beam_audio.stop()
+	hot_audio.stop()
 	set_physics_process(false)
 	collision_shape.set_deferred("disabled", true)
 	for collision in _collision_segments: collision.set_deferred("disabled", true)
@@ -182,6 +194,13 @@ func set_overdrive(enabled: bool) -> void:
 	overdrive = enabled
 	_update_width()
 	_update_geometry()
+
+## The climb takes seconds, so following it each tick is smooth enough to never click.
+func set_heat_sound(power: float) -> void:
+	if not _heat_sound:
+		return
+	beam_audio.volume_db = lerpf(heat_volume_db.x, heat_volume_db.y, power)
+	hot_audio.volume_db = heat_volume_db.y + linear_to_db(maxf(power, 0.0001))
 
 func set_power(p_damage: float, p_width: float, p_overdrive: bool) -> void:
 	damage = p_damage
