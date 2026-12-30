@@ -32,6 +32,7 @@ PostHog="*res://addons/posthog/posthog.gd"
 window/size/viewport_width=640
 window/size/viewport_height=400
 window/size/mode=3
+window/size/mode.web=0
 window/size/window_width_override=1280
 window/size/window_height_override=800
 window/stretch/mode="viewport"
