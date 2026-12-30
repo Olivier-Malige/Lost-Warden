@@ -57,7 +57,7 @@ func _test_cache() -> void:
 	for module in modules:
 		_check(module.collision_layer == Layers.PICKUP and module.collision_mask == Layers.PLAYER, "the module is a pickup only players collect")
 		module.free()
-	cache.free()
+	_check(not is_instance_valid(cache) or cache.is_queued_for_deletion(), "an opened cache leaves the field at once")
 
 func _test_schedule() -> void:
 	var spawner = _make_spawner()

@@ -6,6 +6,7 @@ extends Area2D
 
 const Layers := preload("res://core/collision_layers.gd")
 const MODULE_SCENE := preload("res://scenes/pickups/repair_module.tscn")
+const OPEN_SOUND := preload("res://assets/audio/sfx/pickups/repair_cache_open.wav")
 const HALO_SHADER := preload("res://scenes/progression/xp_orb_halo.gdshader")
 const AURA_RADIUS := 16.0
 const BAR_SIZE := Vector2(24, 5)
@@ -107,7 +108,7 @@ func _break_open() -> void:
 	$Aura.visible = false
 	FlashDisc.spawn(get_parent(), global_position, Color("72c95c"), 22.0, 0.2)
 	PixelBurst.spawn(get_parent(), global_position, _burst_colors, 14, 110.0, 0.35)
-	$BreakAudio.play()
+	get_node("/root/Sfx").play(OPEN_SOUND, &"repair_cache", global_position)
 	call_deferred("_release_module")
 
 func _release_module() -> void:
@@ -119,7 +120,6 @@ func _release_module() -> void:
 		module.amount = 1
 		get_parent().add_child(module)
 		module.launch(Vector2.UP.rotated(random.randf_range(-1.4, 1.4)) * random.randf_range(40.0, 90.0))
-	await $BreakAudio.finished
 	queue_free()
 
 func _on_screen_exited() -> void:

@@ -27,6 +27,7 @@ const FAMILIES := {
 	&"critical": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
 	&"explosion": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
 	&"asteroid_break": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = true},
+	&"repair_cache": {voices = 1, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"enemy_shot": {voices = 3, pitch = 0.03, cooldown_ms = 40, steal = false},
 	&"enemy_shot_heavy": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
 }
@@ -56,6 +57,7 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/enemies/enemy_shot_heavy.wav": preload("res://assets/audio/sfx/enemies/interceptor_shoot.wav"),
 	"res://assets/audio/sfx/enemies/asteroid_break_small.wav": preload("res://assets/audio/sfx/enemies/asteroid_explode.wav"),
 	"res://assets/audio/sfx/enemies/asteroid_break_large.wav": preload("res://assets/audio/sfx/enemies/big_asteroid_explode.wav"),
+	"res://assets/audio/sfx/pickups/repair_cache_open.wav": preload("res://assets/audio/sfx/enemies/asteroid_explode.wav"),
 	"res://assets/audio/sfx/enemies/impact_critical.wav": null,
 	"res://assets/audio/sfx/enemies/impact_absorbed.wav": null,
 }
