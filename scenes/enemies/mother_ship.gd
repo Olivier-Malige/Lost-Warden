@@ -82,7 +82,7 @@ func _on_ShootTimer_timeout() -> void:
 		if is_instance_valid(turret) and not turret.destroyed:
 			turret.trigger_burst()
 		return
-	Sfx.play_from($sound_Shooting, &"enemy_shot")
+	Sfx.play_from($sound_Shooting, &"enemy_shot_heavy")
 	for index in HULL_FAN_ANGLES.size():
 		var muzzle := _left_front_cannon if (index + int(_fan_side_reversed)) % 2 == 0 else _right_front_cannon
 		var velocity := Vector2.DOWN.rotated(deg_to_rad(HULL_FAN_ANGLES[index])) * HULL_SHOT_SPEED

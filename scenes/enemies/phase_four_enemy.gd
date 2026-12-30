@@ -175,7 +175,7 @@ func _execute() -> void:
 			_fire_fan(5, 0.22, 165.0)
 			_left = 0.45 * fire_delay_multiplier
 		Role.COMMANDER:
-			Sfx.play_from($sound_Shooting, &"enemy_shot")
+			Sfx.play_from($sound_Shooting, &"enemy_shot_heavy")
 			_flash_hit(true)
 			reinforcement_signal.emit()
 
@@ -204,7 +204,7 @@ func _fire_fan(count: int, angle: float, speed: float) -> void:
 	var cap := 128 if global.coop else 96
 	if active + count > cap:
 		return
-	Sfx.play_from($sound_Shooting, &"enemy_shot")
+	Sfx.play_from($sound_Shooting, &"enemy_shot" if role == Role.STALKER else &"enemy_shot_heavy")
 	for index in count:
 		var direction := _aim.rotated((index - (count - 1) * 0.5) * angle)
 		var shot := _spawn_shot_velocity(SHOT, global_position + direction * 10.0, direction * speed) as Node2D
