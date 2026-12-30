@@ -3,6 +3,7 @@ extends Node2D
 const SHEET := preload("res://assets/sprites/player/reflector_sphere.png")
 const BREAK_DURATION := 0.22
 const REFLECT_SOUND := preload("res://assets/audio/sfx/player/shield_reflect.wav")
+const BREAK_SOUND := preload("res://assets/audio/sfx/player/shield_break.wav")
 const RETURN_SOUND := preload("res://assets/audio/sfx/player/shield_return.wav")
 # The O key comparison must give the old throwback at the level it had in the scene.
 const OLD_REFLECT_DB := -10.0
@@ -38,7 +39,7 @@ func reflected() -> void:
 
 func ruptured() -> void:
 	_rupture = BREAK_DURATION
-	if $SoundBreak.stream: $SoundBreak.play()
+	Sfx.play(BREAK_SOUND, &"shield", global_position)
 	PixelBurst.spawn(_world(), global_position, PackedColorArray([PixelBurst.IVORY, Color("b979c8"), _tint()]), 20, 140.0, 0.4)
 	FlashDisc.spawn(_world(), global_position, Color("b979c8"), 24.0, 0.22)
 
