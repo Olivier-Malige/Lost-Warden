@@ -16,6 +16,10 @@ const SPIRAL_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_spiral_s
 const BEAM_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_beam.wav")
 const HIT_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_hit.wav")
 const CANNON_LOSS_SOUND := preload("res://assets/audio/sfx/enemies/ship_explosion_medium.wav")
+# Its metal blow falls near the end of core_transition.
+const PHASE_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_phase.wav")
+# Four departures, from the first drone at 0.36 s and then one every spawn gap.
+const LAUNCH_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_launch.wav")
 const PART_FEEDBACK := preload("res://scenes/effects/combat_feedback.gd")
 const PART_HIT_SHADER := preload("res://scenes/bosses/dread_ark_hit_flash.gdshader")
 const DEATH_EFFECT := preload("res://scenes/bosses/dread_ark_death_effect.gd")
@@ -64,6 +68,8 @@ var _transition_tags: Array[String] = []
 var _launch_emitted := false
 var _salvos_left := 0
 var _beam_sound := 0
+var _launch_sound := 0
+var _phase_sound := 0
 var _cannon_flash_tweens: Array[Tween] = [null, null]
 
 @onready var _beam = $Beam
@@ -187,6 +193,7 @@ func _begin_next_attack() -> void:
 			_launch_emitted = false
 			_attack_left = 0.72
 			_play_visual("launch")
+			_launch_sound = Sfx.play_held(LAUNCH_SOUND, &"boss_launch", global_position)
 			return
 		if _pattern.kind == BossAttackPattern.Kind.BEAM:
 			attack = Attack.BEAM_CHARGE
@@ -258,6 +265,8 @@ func _next_transition() -> void:
 		return
 	var tag: String = _transition_tags.pop_front()
 	_play_visual(tag)
+	if tag == "core_transition":
+		_phase_sound = Sfx.play_held(PHASE_SOUND, &"boss_phase", global_position)
 	_attack_left = 0.4 if String(tag).begins_with("phase_") else float(VISUALS[tag][2])
 
 func _idle() -> void:
@@ -407,11 +416,15 @@ func _hit_something(damage: float = 0.0, impact_feedback := true) -> void:
 		_clear_missiles()
 		phase_transition_started.emit()
 		_beam.stop()
-		Sfx.stop_held(_beam_sound)
+		_stop_held_sounds()
 		_attack_cycle = 0
 		_pattern = null
 		_next_transition()
 	Events.boss_health_changed.emit(life, max_life, phase + 1)
+
+func _stop_held_sounds() -> void:
+	for ticket in [_beam_sound, _launch_sound, _phase_sound]:
+		Sfx.stop_held(ticket)
 
 func _clear_missiles() -> void:
 	for shot in get_tree().get_nodes_in_group("enemy_Shot"):
@@ -425,7 +438,7 @@ func stop_combat() -> void:
 	_salvos_left = 0
 	_clear_missiles()
 	_beam.stop()
-	Sfx.stop_held(_beam_sound)
+	_stop_held_sounds()
 	for zone in [$PortCannon, $StarboardCannon, $Armor]:
 		zone.disable_collision()
 		zone.hide()
@@ -435,7 +448,7 @@ func stop_combat() -> void:
 
 func _exit_tree() -> void:
 	super._exit_tree()
-	Sfx.stop_held(_beam_sound)
+	_stop_held_sounds()
 
 func _destroy() -> void:
 	if destroyed:
