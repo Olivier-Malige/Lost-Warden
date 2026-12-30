@@ -42,6 +42,7 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/player/missile_impact.wav": null,
 	"res://assets/audio/sfx/player/drone_shot.wav": null,
 	"res://assets/audio/sfx/player/satellite_hit.wav": null,
+	"res://assets/audio/sfx/player/shield_reflect.wav": preload("res://assets/audio/sfx/player/shield_throwback.wav"),
 	"res://assets/audio/sfx/player/shield_return.wav": null,
 	"res://assets/audio/sfx/enemies/impact_critical.wav": null,
 	"res://assets/audio/sfx/enemies/impact_absorbed.wav": null,
