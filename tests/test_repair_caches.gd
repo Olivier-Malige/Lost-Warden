@@ -66,6 +66,13 @@ func _test_cache() -> void:
 	root.add_child(cache)
 	cache.setup(10.0, Vector2(0, 26), 3)
 	_check(cache.collision_layer == Layers.ASTEROID and cache.is_in_group(&"asteroid") and not cache.armored, "player shots and the beam can hit the cache")
+	var notifier = cache.get_node("VisibleOnScreenNotifier2D")
+	var arrivals: Array = root.get_node("Sfx")._voices[&"repair_arrival"]
+	notifier.screen_entered.emit()
+	_check(arrivals[0].playing, "a cache announces its arrival")
+	arrivals[0].stop()
+	notifier.screen_entered.emit()
+	_check(not arrivals[0].playing, "a cache announces itself only once")
 	cache._hit_something(999.0)
 	_check(not cache.destroyed, "enemy shots never break the cache")
 	_check(cache.receive_player_hit(6.0, &"player1") and not cache.destroyed, "the cache absorbs player damage")
