@@ -50,6 +50,7 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/player/retaliation_pulse.wav": null,
 	"res://assets/audio/sfx/player/shield_reflect.wav": preload("res://assets/audio/sfx/player/shield_throwback.wav"),
 	"res://assets/audio/sfx/player/shield_return.wav": null,
+	"res://assets/audio/sfx/enemies/enemy_shot_light.wav": preload("res://assets/audio/sfx/enemies/tie_shoot.wav"),
 	"res://assets/audio/sfx/enemies/impact_critical.wav": null,
 	"res://assets/audio/sfx/enemies/impact_absorbed.wav": null,
 }

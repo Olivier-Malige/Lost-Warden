@@ -4,7 +4,7 @@
 [ext_resource path="res://assets/sprites/enemies/tie_sheet.png" type="Texture2D" id=2]
 [ext_resource path="res://assets/audio/sfx/enemies/enemy_hit_2.wav" type="AudioStream" id=3]
 [ext_resource path="res://assets/audio/sfx/enemies/tie_explode.wav" type="AudioStream" id=4]
-[ext_resource path="res://assets/audio/sfx/enemies/tie_shoot.wav" type="AudioStream" id=5]
+[ext_resource path="res://assets/audio/sfx/enemies/enemy_shot_light.wav" type="AudioStream" id=5]
 [ext_resource type="Resource" path="res://data/enemies/tie.tres" id=6]
 
 [sub_resource type="Animation" id=1]
