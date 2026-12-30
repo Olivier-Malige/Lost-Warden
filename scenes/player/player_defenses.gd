@@ -5,6 +5,7 @@ const SHIELD: UpgradeDefinition = preload("res://data/upgrades/foundation/shield
 const ARMOR: UpgradeDefinition = preload("res://data/upgrades/reactive_armor.tres")
 const RIPOSTE: UpgradeDefinition = preload("res://data/upgrades/retaliation_pulse.tres")
 const PULSE := preload("res://scenes/player/weapons/retaliation_pulse.gd")
+const PULSE_SOUND := preload("res://assets/audio/sfx/player/retaliation_pulse.wav")
 const PulseIndicator := preload("res://scenes/player/retaliation_indicator.gd")
 const Layers := preload("res://core/collision_layers.gd")
 const REPAIR_FEEDBACK_DURATION := 0.8
@@ -204,6 +205,7 @@ func _spawn_pulse() -> void:
 	_pulses.append(weakref(pulse))
 	_pulse_request.clear()
 	player.get_parent().add_child(pulse)
+	Sfx.play(PULSE_SOUND, &"retaliation", pulse.global_position)
 
 # Preserve a physics-confirmed contact even if movement has ended the overlap before polling.
 func contact_body(target: Area2D) -> void:
