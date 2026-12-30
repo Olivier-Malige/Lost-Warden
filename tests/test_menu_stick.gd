@@ -77,3 +77,5 @@ func _check_volume_stick(menu: Control) -> void:
 	await stick(0.0, JOY_AXIS_LEFT_X)
 	globals.saveData.config.merge(saved, true)
 	globals.apply_audio_config()
+	# Slider steps save the options, so the real save must get its own values back.
+	globals.save_Data()
