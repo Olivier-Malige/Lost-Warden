@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/pickups/repair_module.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pickups/repair_module.png" id="2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/pickups/powers_health_up.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pickups/repair_pickup.wav" id="3"]
 
 [sub_resource type="CircleShape2D" id="Shape"]
 radius = 8.0
