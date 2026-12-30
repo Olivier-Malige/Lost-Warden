@@ -1,0 +1,13 @@
+# Replace preview.example.com; Caddy gets the HTTPS certificate by itself (Godot web builds need HTTPS).
+preview.example.com {
+	root * /var/www/lost-warden-preview
+
+	# File names never change between builds, so browsers must ask whether their copy is still current.
+	header Cache-Control "no-cache"
+	header X-Robots-Tag "noindex, nofollow"
+
+	# The workflow uploads ready-made .gz files next to the originals.
+	file_server {
+		precompressed gzip
+	}
+}
