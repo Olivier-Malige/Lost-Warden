@@ -6,33 +6,33 @@ extends Node
 
 const BUS := &"Sounds"
 ## voices: simultaneous sounds kept for the family.
-## pitch: random spread applied to each play, so repeats do not sound mechanical.
+## pitch: random spread applied to each play. Kept at 1% at most: more makes a sound feel inconsistent.
 ## cooldown_ms: the same stream replayed this soon is dropped, as it only adds volume.
 ## steal: when every voice is busy, restart the oldest instead of dropping the new sound.
 ## The player's own shots steal so the firing rhythm never has holes.
 const FAMILIES := {
-	&"player_shot": {voices = 3, pitch = 0.03, cooldown_ms = 0, steal = true},
-	&"player_hit": {voices = 2, pitch = 0.02, cooldown_ms = 0, steal = true},
+	&"player_shot": {voices = 3, pitch = 0.01, cooldown_ms = 0, steal = true},
+	&"player_hit": {voices = 2, pitch = 0.01, cooldown_ms = 0, steal = true},
 	&"player_death": {voices = 2, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"beam": {voices = 4, pitch = 0.0, cooldown_ms = 0, steal = true},
-	&"missile": {voices = 3, pitch = 0.04, cooldown_ms = 40, steal = true},
-	&"missile_impact": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
-	&"drone_shot": {voices = 2, pitch = 0.05, cooldown_ms = 40, steal = true},
-	&"satellite": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
-	&"energy_chain": {voices = 2, pitch = 0.05, cooldown_ms = 40, steal = false},
-	&"guard_blades": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
+	&"missile": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = true},
+	&"missile_impact": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = false},
+	&"drone_shot": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
+	&"satellite": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = false},
+	&"energy_chain": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = false},
+	&"guard_blades": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"retaliation": {voices = 2, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"shield": {voices = 2, pitch = 0.0, cooldown_ms = 40, steal = true},
-	&"impact": {voices = 4, pitch = 0.03, cooldown_ms = 40, steal = false},
-	&"critical": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
-	&"explosion": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = false},
-	&"asteroid_break": {voices = 3, pitch = 0.05, cooldown_ms = 40, steal = true},
+	&"impact": {voices = 4, pitch = 0.01, cooldown_ms = 40, steal = false},
+	&"critical": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
+	&"explosion": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = false},
+	&"asteroid_break": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"repair_cache": {voices = 1, pitch = 0.0, cooldown_ms = 0, steal = true},
-	&"boss_shot": {voices = 3, pitch = 0.03, cooldown_ms = 40, steal = true},
-	&"boss_spiral_shot": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
+	&"boss_shot": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = true},
+	&"boss_spiral_shot": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"boss_beam": {voices = 1, pitch = 0.0, cooldown_ms = 0, steal = true},
-	&"enemy_shot": {voices = 3, pitch = 0.03, cooldown_ms = 40, steal = false},
-	&"enemy_shot_heavy": {voices = 2, pitch = 0.03, cooldown_ms = 40, steal = true},
+	&"enemy_shot": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = false},
+	&"enemy_shot_heavy": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
 }
 
 ## Audio rework only: new sound to the one it replaces, so the O debug key can compare them

@@ -89,7 +89,7 @@ Measure with Youlean Loudness Meter (free) or FL's master meter.
 ### Less work in FL Studio
 
 - **Reusable layers.** Each explosion = attack + body + tail. The 3 sizes share attacks, the elite only adds the low layer, and the 12 signatures are 0.1 to 0.2 s ornaments.
-- **Variations done by Godot.** Godot varies pitch and volume on each play (about ±5%). Three files per sound is enough, even for the most frequent ones.
+- **Variations done by Godot.** Godot varies only the pitch on each play, by ±1% at most. Three files per sound is enough, even for the most frequent ones.
 - **Custom presets.** One synth preset per family (in Sytrus or 3x Osc) keeps a batch consistent.
 - **One batch per session.** Listen in game before producing the next batch: a style issue gets fixed on 10 files, not 75.
 
@@ -178,7 +178,7 @@ This is the key to the hierarchy: two sounds playing together must not share the
 
 #### Other rules
 
-- **Music key: E-flat minor** (Eb, F, Gb, Ab, Bb, Cb, Db). Tonal sounds must stay in this key. Reference notes, in FL naming (one octave above scientific pitch): player shot D#6 (about 622 Hz), player 2 C#6, enemy shots A#4 to F#5, XP chime D#7 (about 1.2 kHz), level-up as a Gb major arpeggio (the relative major), power-ups rising Eb, Gb, Bb, Eb, damage falling Bb, Gb, Eb. Godot's random pitch stays within ±3% on tonal sounds, as ±5% nears a semitone and clashes with the music.
+- **Music key: E-flat minor** (Eb, F, Gb, Ab, Bb, Cb, Db). Tonal sounds must stay in this key. Reference notes, in FL naming (one octave above scientific pitch): player shot D#6 (about 622 Hz), player 2 C#6, enemy shots A#4 to F#5, XP chime D#7 (about 1.2 kHz), level-up as a Gb major arpeggio (the relative major), power-ups rising Eb, Gb, Bb, Eb, damage falling Bb, Gb, Eb. Godot's random pitch stays within ±1% on every sound, so each one keeps its note and its character.
 - **No silence at the start of a file.** Even 10 ms of delay is felt on a shot. Trim to the start of the waveform in Edison.
 
 ### Batch 1 — Player, impacts, weapons
