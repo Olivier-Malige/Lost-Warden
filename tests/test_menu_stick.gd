@@ -40,9 +40,22 @@ func run() -> void:
 	check(root.gui_get_focus_owner() == buttons[1], "pushing up moves one step up")
 	await stick(0.0)
 	await _check_volume_stick(menu)
+	await _check_sounds(menu)
 	menu.free()
 	print("Menu stick: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _check_sounds(menu: Control) -> void:
+	var sfx := root.get_node("Sfx")
+	for old in [false, true, false]:
+		sfx.use_old_sounds = old
+		menu._play_sound(menu.get_node("sound_select"))
+		check(menu.get_node("sound_select").stream.resource_path.ends_with("menu_select.wav" if old else "menu_confirm.wav"), "the O key swaps the menu sounds both ways")
+	var started := Time.get_ticks_msec()
+	await menu._play_select()
+	var waited := Time.get_ticks_msec() - started
+	check(waited > 200 and waited < 600, "a menu page waits for its sound, then opens")
+	await process_frame
 
 func _check_volume_stick(menu: Control) -> void:
 	var globals := root.get_node("global")

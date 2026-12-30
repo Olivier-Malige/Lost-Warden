@@ -4,7 +4,7 @@ extends Node
 @export var sting_stream: AudioStream
 @export var loop_stream: AudioStream
 @export var return_stream: AudioStream
-@export var navigate_stream: AudioStream = preload("res://assets/audio/sfx/ui/menu.wav")
+@export var navigate_stream: AudioStream = preload("res://assets/audio/sfx/ui/menu_move.wav")
 @export var confirm_stream: AudioStream = preload("res://assets/audio/sfx/ui/upgrade_taken.wav")
 @export var level_up_stream: AudioStream = preload("res://assets/audio/sfx/ui/level_up.wav")
 
@@ -21,7 +21,7 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer.new()
 		voice.name = id
 		voice.bus = &"Sounds" if id == &"Navigate" else &"Music"
-		voice.volume_db = -8.0
+		voice.volume_db = 0.0 if id == &"Navigate" else -8.0
 		add_child(voice)
 		_voices[id] = voice
 	_voices.Sting.finished.connect(_start_loop)
@@ -53,7 +53,7 @@ func _start_loop() -> void:
 		_play(&"Loop", playback)
 
 func navigate() -> void:
-	_play(&"Navigate", navigate_stream)
+	_play(&"Navigate", get_node("/root/Sfx").resolve(navigate_stream))
 
 func confirm() -> void:
 	_play_reward(confirm_stream, &"upgrade_taken")

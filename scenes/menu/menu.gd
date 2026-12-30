@@ -63,7 +63,7 @@ func _input(event: InputEvent) -> void:
 		_stick_step(event)
 		return
 	if (event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")) and not event.is_echo():
-		$sound_switch.playing = true
+		_play_sound($sound_switch)
 	var horizontal := int(event.is_action_pressed("ui_right", true)) - int(event.is_action_pressed("ui_left", true))
 	if visible and horizontal != 0 and _step_focused_volume(horizontal):
 		get_viewport().set_input_as_handled()
@@ -84,7 +84,7 @@ func _stick_step(event: InputEventJoypadMotion) -> void:
 			var next := focused.find_valid_focus_neighbor(SIDE_BOTTOM if latched > 0 else SIDE_TOP) if focused else null
 			if next:
 				next.grab_focus()
-				$sound_switch.playing = true
+				_play_sound($sound_switch)
 	_stick_steps[key] = latched
 
 
@@ -336,7 +336,7 @@ func _on_Hiscore_button_down() -> void:
 
 # Browsers only allow a new tab right after a user action, so the link opens without waiting for the sound.
 func _on_discord_button_down() -> void:
-	$sound_select.playing = true
+	_play_sound($sound_select)
 	_release_gameplay_input()
 	OS.shell_open(DISCORD_URL)
 
@@ -377,7 +377,7 @@ func _swap_ship_colors() -> void:
 	config.player1_color = TeamTint.ship_color(&"player2").id
 	global.apply_ship_colors()
 	_show_ship_colors()
-	$sound_switch.playing = true
+	_play_sound($sound_switch)
 	global.save_Data()
 
 
@@ -417,7 +417,7 @@ func _on_picture_changed(percent: int, key: String) -> void:
 
 
 func _on_picture_committed() -> void:
-	$sound_switch.playing = true
+	_play_sound($sound_switch)
 	global.save_Data()
 
 
@@ -468,14 +468,22 @@ func _release_gameplay_input() -> void:
 		game.release_gameplay_input()
 
 
+# The scene stream is kept aside, so the O key can swap back and forth between old and new.
+func _play_sound(player: AudioStreamPlayer) -> void:
+	if not player.has_meta(&"scene_stream"):
+		player.set_meta(&"scene_stream", player.stream)
+	player.stream = Sfx.resolve(player.get_meta(&"scene_stream"))
+	player.play()
+
+
 func _play_start() -> bool:
 	if $sound_start.is_playing():
 		return false
-	$sound_start.playing = true
+	_play_sound($sound_start)
 	await $sound_start.finished
 	return true
 
 
 func _play_select() -> void:
-	$sound_select.playing = true
+	_play_sound($sound_select)
 	await $sound_select.finished
