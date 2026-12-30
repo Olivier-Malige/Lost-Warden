@@ -5,6 +5,7 @@ signal hit_accepted(hit: PlayerHitSnapshot, target_id: StringName, position: Vec
 
 const _CriticalImpact := preload("res://scenes/effects/critical_impact.gd")
 const CRITICAL_SOUND := preload("res://assets/audio/sfx/enemies/impact_critical.wav")
+const RICOCHET_SOUND := preload("res://assets/audio/sfx/player/ricochet.wav")
 const CHAIN_SOUND := preload("res://assets/audio/sfx/player/energy_chain.wav")
 const _EnergyChain := preload("res://scenes/combat/energy_chain.tscn")
 const _ChainDefinition: UpgradeDefinition = preload("res://data/upgrades/energy_chains.tres")
@@ -467,6 +468,7 @@ func _queue_ricochet(hit: PlayerHitSnapshot, target: Area2D, at: Vector2) -> voi
 	if count == 0:
 		return
 	_ricochet_cooldowns[hit.owner_id()] = _RicochetDefinition.proc_cooldown
+	get_node("/root/Sfx").play(RICOCHET_SOUND, &"ricochet", at)
 	for index in count:
 		if not retain_root(hit): break
 		_reservations[key] = int(_reservations.get(key, 0)) + 1
