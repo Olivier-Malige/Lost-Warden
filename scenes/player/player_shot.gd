@@ -2,7 +2,7 @@ extends Shot
 
 const _Feedback := preload("res://scenes/effects/combat_feedback.gd")
 const _ProjectileGlow := preload("res://scenes/combat/projectile_glow.gd")
-const ABSORBED_SOUND := preload("res://assets/audio/sfx/enemies/impact_absorbed.wav")
+const ABSORBED_SOUND := preload("res://assets/audio/sfx/enemies/hull_hit_absorbed.wav")
 const PIERCING_DECAY := 0.8
 
 @export var damage: float

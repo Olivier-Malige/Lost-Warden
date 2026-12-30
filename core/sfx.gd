@@ -36,6 +36,7 @@ const FAMILIES := {
 	&"upgrade_taken": {voices = 2, pitch = 0.0, cooldown_ms = 40, steal = true},
 	&"boss_shot": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"boss_spiral_shot": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
+	&"boss_hit": {voices = 2, pitch = 0.01, cooldown_ms = 60, steal = false},
 	&"boss_beam": {voices = 1, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"enemy_shot": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = false},
 	&"enemy_shot_heavy": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
@@ -93,8 +94,9 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/enemies/dread_ark_shot.wav": preload("res://assets/audio/sfx/enemies/interceptor_shoot.wav"),
 	"res://assets/audio/sfx/enemies/dread_ark_spiral_shot.wav": preload("res://assets/audio/sfx/enemies/interceptor_shoot.wav"),
 	"res://assets/audio/sfx/enemies/dread_ark_beam.wav": null,
-	"res://assets/audio/sfx/enemies/impact_critical.wav": null,
-	"res://assets/audio/sfx/enemies/impact_absorbed.wav": null,
+	"res://assets/audio/sfx/enemies/dread_ark_hit.wav": null,
+	"res://assets/audio/sfx/enemies/hull_hit_critical.wav": null,
+	"res://assets/audio/sfx/enemies/hull_hit_absorbed.wav": null,
 }
 
 ## Audio rework only: sounds under trial. Scenes keep the old stream until the new one is
@@ -103,18 +105,19 @@ const NEW_SOUNDS := {
 	"res://assets/audio/sfx/player/hit.wav": preload("res://assets/audio/sfx/player/player_hit.wav"),
 	"res://assets/audio/sfx/player/explode.wav": preload("res://assets/audio/sfx/player/player_death.wav"),
 	"res://assets/audio/sfx/player/shot.wav": preload("res://assets/audio/sfx/player/beam_start.wav"),
-	"res://assets/audio/sfx/enemies/enemy_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
-	"res://assets/audio/sfx/enemies/enemy_hit_2.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
-	"res://assets/audio/sfx/enemies/interceptor_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
-	"res://assets/audio/sfx/enemies/mother_ship_hit.wav": preload("res://assets/audio/sfx/enemies/impact_01.wav"),
+	"res://assets/audio/sfx/enemies/enemy_hit.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
+	"res://assets/audio/sfx/enemies/enemy_hit_2.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
+	"res://assets/audio/sfx/enemies/interceptor_hit.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
+	"res://assets/audio/sfx/enemies/mother_ship_hit.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
+	"res://assets/audio/sfx/enemies/asteroid_hit.wav": preload("res://assets/audio/sfx/enemies/rock_hit.wav"),
 }
 
 ## Takes of the same sound, picked at random on each play so repeated hits do not sound mechanical.
 const VARIATIONS := {
-	"res://assets/audio/sfx/enemies/impact_01.wav": [
-		preload("res://assets/audio/sfx/enemies/impact_01.wav"),
-		preload("res://assets/audio/sfx/enemies/impact_02.wav"),
-		preload("res://assets/audio/sfx/enemies/impact_03.wav"),
+	"res://assets/audio/sfx/enemies/hull_hit_01.wav": [
+		preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
+		preload("res://assets/audio/sfx/enemies/hull_hit_02.wav"),
+		preload("res://assets/audio/sfx/enemies/hull_hit_03.wav"),
 	],
 }
 

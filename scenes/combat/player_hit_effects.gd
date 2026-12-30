@@ -4,7 +4,7 @@ extends Node
 signal hit_accepted(hit: PlayerHitSnapshot, target_id: StringName, position: Vector2, first_impact: bool)
 
 const _CriticalImpact := preload("res://scenes/effects/critical_impact.gd")
-const CRITICAL_SOUND := preload("res://assets/audio/sfx/enemies/impact_critical.wav")
+const CRITICAL_SOUND := preload("res://assets/audio/sfx/enemies/hull_hit_critical.wav")
 const RICOCHET_SOUND := preload("res://assets/audio/sfx/player/ricochet.wav")
 const CHAIN_SOUND := preload("res://assets/audio/sfx/player/energy_chain.wav")
 const _EnergyChain := preload("res://scenes/combat/energy_chain.tscn")

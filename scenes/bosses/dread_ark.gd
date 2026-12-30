@@ -14,6 +14,7 @@ const DAMAGED_HULLS := [
 const SPIRAL_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_spiral_shot.wav")
 # One take holds the charge, the fire at beam_charge_time and a short tail.
 const BEAM_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_beam.wav")
+const HIT_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_hit.wav")
 const PART_FEEDBACK := preload("res://scenes/effects/combat_feedback.gd")
 const PART_HIT_SHADER := preload("res://scenes/bosses/dread_ark_hit_flash.gdshader")
 const DEATH_EFFECT := preload("res://scenes/bosses/dread_ark_death_effect.gd")
@@ -383,12 +384,14 @@ func _set_cannon_flash(amount: float, side: int) -> void:
 func can_receive_player_hit() -> bool:
 	return super.can_receive_player_hit() and combat_active and attack != Attack.ENTERING
 
-func _hit_something(damage: float = 0.0, _feedback := true) -> void:
+func _hit_something(damage: float = 0.0, impact_feedback := true) -> void:
 	if destroyed or not combat_active or attack == Attack.ENTERING:
 		return
 	super._hit_something(damage, false)
 	if destroyed:
 		return
+	if impact_feedback:
+		Sfx.play(HIT_SOUND, &"boss_hit", global_position)
 	var next_phase := phase
 	while next_phase < boss_data.phase_thresholds.size() and life / max_life <= boss_data.phase_thresholds[next_phase]:
 		next_phase += 1
