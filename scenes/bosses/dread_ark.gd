@@ -11,6 +11,9 @@ const DAMAGED_HULLS := [
 	preload("res://assets/sprites/bosses/dread_ark_starboard_destroyed_sheet.png"),
 	preload("res://assets/sprites/bosses/dread_ark_both_destroyed_sheet.png"),
 ]
+const SPIRAL_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_spiral_shot.wav")
+# One take holds the charge, the fire at beam_charge_time and a short tail.
+const BEAM_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_beam.wav")
 const PART_FEEDBACK := preload("res://scenes/effects/combat_feedback.gd")
 const PART_HIT_SHADER := preload("res://scenes/bosses/dread_ark_hit_flash.gdshader")
 const DEATH_EFFECT := preload("res://scenes/bosses/dread_ark_death_effect.gd")
@@ -58,6 +61,7 @@ var _attack_cycle := 0
 var _transition_tags: Array[String] = []
 var _launch_emitted := false
 var _salvos_left := 0
+var _beam_sound := 0
 var _cannon_flash_tweens: Array[Tween] = [null, null]
 
 @onready var _beam = $Beam
@@ -187,6 +191,7 @@ func _begin_next_attack() -> void:
 			_attack_left = boss_data.beam_charge_time
 			_play_visual("beam_charge")
 			_beam.warn(boss_data.beam_charge_time)
+			_beam_sound = Sfx.play_held(BEAM_SOUND, &"boss_beam", global_position)
 			return
 		var sides := _available_guns()
 		if not sides.is_empty() and _gun_side not in sides:
@@ -307,7 +312,7 @@ func _fire_volley() -> void:
 		for index in _pattern.projectile_count:
 			var angle := (index - (_pattern.projectile_count - 1) * 0.5) * _pattern.angular_step_degrees
 			_spawn_missile(origin, aim.rotated(deg_to_rad(angle)) * _pattern.projectile_speed)
-	$sound_Shooting.play()
+	Sfx.play_from($sound_Shooting, &"boss_shot")
 
 func _fire_circular() -> void:
 	var origin := _main_muzzle.global_position
@@ -318,7 +323,10 @@ func _fire_circular() -> void:
 		if _pattern.kind == BossAttackPattern.Kind.RINGS and absf(wrapf(angle - (_gap_angle + step), -PI, PI)) <= deg_to_rad(_pattern.gap_degrees * 0.5):
 			continue
 		_spawn_missile(origin, Vector2.from_angle(angle) * _pattern.projectile_speed)
-	$sound_Shooting.play()
+	if _pattern.kind == BossAttackPattern.Kind.SPIRAL:
+		Sfx.play(SPIRAL_SOUND, &"boss_spiral_shot", global_position)
+	else:
+		Sfx.play_from($sound_Shooting, &"boss_shot")
 
 func _spawn_missile(origin: Vector2, velocity: Vector2) -> void:
 	var shot = ProjectilePool.spawn(BOSS_ORB if _is_circular_pattern() else BOSS_SHOT, origin, get_parent())
@@ -395,6 +403,7 @@ func _hit_something(damage: float = 0.0, _feedback := true) -> void:
 		_clear_missiles()
 		phase_transition_started.emit()
 		_beam.stop()
+		Sfx.stop_held(_beam_sound)
 		_attack_cycle = 0
 		_pattern = null
 		_next_transition()
@@ -412,12 +421,17 @@ func stop_combat() -> void:
 	_salvos_left = 0
 	_clear_missiles()
 	_beam.stop()
+	Sfx.stop_held(_beam_sound)
 	for zone in [$PortCannon, $StarboardCannon, $Armor]:
 		zone.disable_collision()
 		zone.hide()
 	$CollisionShape2D.set_deferred("disabled", true)
 	set_deferred("monitoring", false)
 	set_deferred("monitorable", false)
+
+func _exit_tree() -> void:
+	super._exit_tree()
+	Sfx.stop_held(_beam_sound)
 
 func _destroy() -> void:
 	if destroyed:

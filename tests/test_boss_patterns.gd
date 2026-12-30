@@ -176,6 +176,46 @@ func _test_disarmed() -> void:
 	_check(boss._beam.offsets == PackedFloat32Array([0.0]) and boss._beam.warning, "the disarmed boss retains only its wide central beam")
 	stage.free()
 
+func _playing(family: StringName) -> Array:
+	return root.get_node("Sfx")._voices[family].filter(func(voice: Node) -> bool: return voice.playing)
+
+func _silence() -> void:
+	for family in [&"boss_shot", &"boss_spiral_shot", &"boss_beam"]:
+		for voice in _playing(family):
+			voice.stop()
+	root.get_node("Sfx")._last_played.clear()
+
+func _test_sounds() -> void:
+	var stage := _stage()
+	var boss = stage.get_node("Boss")
+	var expected := {BossAttackPattern.Kind.AIMED: [1, 0], BossAttackPattern.Kind.RINGS: [1, 0], BossAttackPattern.Kind.SPIRAL: [0, 1]}
+	for kind in expected:
+		_silence()
+		_start(boss, kind)
+		boss._physics_process(boss._pattern.telegraph_time)
+		_check([_playing(&"boss_shot").size(), _playing(&"boss_spiral_shot").size()] == expected[kind], "each pattern plays its own shot")
+	boss.phase = 1
+	_silence()
+	_start(boss, BossAttackPattern.Kind.BEAM)
+	var ticket: int = boss._beam_sound
+	_check(ticket > 0 and _playing(&"boss_beam").size() == 1, "the beam sound starts with its warning")
+	boss._physics_process(boss.boss_data.beam_charge_time)
+	_check(boss._beam.active and boss._beam_sound == ticket, "firing carries on the same beam sound")
+	boss._physics_process(boss.boss_data.beam_fire_time)
+	_check(not boss._beam.active and _playing(&"boss_beam").size() == 1, "the tail rings out after a full beam")
+	_silence()
+	_start(boss, BossAttackPattern.Kind.BEAM)
+	boss.stop_combat()
+	_check(_playing(&"boss_beam").is_empty(), "a defeated boss cuts its beam sound")
+	stage.free()
+	stage = _stage()
+	boss = stage.get_node("Boss")
+	boss.phase = 1
+	_start(boss, BossAttackPattern.Kind.BEAM)
+	_check(_playing(&"boss_beam").size() == 1, "the next boss gets its beam sound")
+	stage.free()
+	_check(_playing(&"boss_beam").is_empty(), "a removed boss cuts its beam sound")
+
 func _trace(seed_value: int, noise: bool) -> Array[String]:
 	var stage := _stage(false, seed_value)
 	var boss = stage.get_node("Boss")
@@ -241,6 +281,7 @@ func _run() -> void:
 	await _test_cycles_and_cancellation()
 	_test_disarmed()
 	_test_data_and_timing()
+	_test_sounds()
 	await process_frame
 	print("Boss attack patterns: %d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures else 0)
