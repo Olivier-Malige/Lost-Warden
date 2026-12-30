@@ -483,7 +483,8 @@ func _destroy() -> void:
 	if weight >= 0.1 or elite:
 		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, lerpf(0.08, 0.14, weight) * camera), lerpf(0.08, 0.14, weight))
 	_spawn_destruction_burst(weight)
-	Sfx.play_from($sound_Explode, &"explosion")
+	# Rocks ring longer than ships, so sharing voices would silence ship explosions.
+	Sfx.play_from($sound_Explode, &"asteroid_break" if definition.id.begins_with("asteroid") else &"explosion")
 	$anim.play("explode")
 	$CollisionShape2D.set_deferred("disabled", true)
 	set_deferred("monitoring", false)
