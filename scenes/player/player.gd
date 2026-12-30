@@ -11,6 +11,7 @@ const UPGRADE_FIRE_RATE: UpgradeDefinition = preload("res://data/upgrades/founda
 const FOUNDATION: UpgradeTable = preload("res://data/upgrades/foundation_catalog.tres")
 const PROGRESSION_CONFIG: ProgressionConfig = preload("res://data/progression/progression_config.tres")
 const Layers := preload("res://core/collision_layers.gd")
+const _EngineSound := preload("res://scenes/player/player_engine_sound.gd")
 const PLAYER_TWO_SHOT_SOUND := preload("res://assets/audio/sfx/player/player2_shot_cs4.wav")
 const BEAM_STOP_SOUND := preload("res://assets/audio/sfx/player/beam_stop.wav")
 const BEAM_OVERHEAT_SOUND := preload("res://assets/audio/sfx/player/beam_overheat.wav")
@@ -49,6 +50,7 @@ const REACTOR_LIGHT_ENERGY := 0.9
 @onready var explosion_audio: AudioStreamPlayer2D = $Audio/sound_Explode
 @onready var shooting_audio: AudioStreamPlayer2D = $Audio/sound_Shooting
 @onready var normal_beam_audio: AudioStreamPlayer2D = $Audio/sound_Beam_normal
+@onready var engine_sound: _EngineSound = $Audio/Engine
 
 enum State { ACTIVE, HIT, DYING, DEAD }
 
@@ -102,6 +104,7 @@ func _setup_player() -> void:
 	_movement_animation = IDLE_ANIMATION
 	animation_player.play(_movement_animation)
 	effects.setup(ship_color)
+	engine_sound.start(set_Player_2)
 	_ship_rest_position = ship_sprite.position
 	ship_sprite.material = HIT_FLASH_MATERIAL
 	PixelLight.light_up(ship_sprite)
@@ -286,6 +289,7 @@ func reset_weapon_input() -> void:
 
 func _update_effects(motion: Vector2, delta: float) -> void:
 	effects.update_reactor(motion.y, delta, loadout.rank_for(UpgradeDefinition.Effect.SPEED))
+	engine_sound.target_thrust = effects.engine_thrust(motion)
 
 func death_explosion() -> ExplosionStyle:
 	return DEATH_EXPLOSIONS[TeamTint.row(id_Player)]
@@ -444,6 +448,7 @@ func play_death_effect() -> void:
 func set_state(next_state: State) -> void:
 	state = next_state
 	if state >= State.DYING:
+		engine_sound.running = false
 		defenses.shutdown()
 		weapons.stop_support()
 		var hit_effects := PlayerHitEffects.find_service(self)

@@ -4,6 +4,8 @@ extends Node
 const SPEED_LENGTH_PER_RANK := 0.12
 const BOOST_LENGTH := 0.9
 const BOOST_DECAY := 2.5
+const SIDE_THRUST := 0.08
+const BOOST_THRUST := 0.3
 const MAGNET_GOLD := Color("ffd35a")
 
 @export var config: PlayerEffectsConfig
@@ -73,6 +75,10 @@ func update_reactor(vertical_motion: float, delta: float, speed_rank := 0) -> vo
 	for particles in _reactor_particles:
 		_set_density(particles, _reactor_amount_ratio)
 		particles.speed_scale = _reactor_speed_scale
+
+## Thrust heard in the engine sound: 0 backs up, 0.5 idles, 1 is full forward. Steering and a SPEED upgrade lift it a little.
+func engine_thrust(motion: Vector2) -> float:
+	return clampf(0.5 - motion.y * 0.5 + SIDE_THRUST * absf(motion.x) + BOOST_THRUST * _boost, 0.0, 1.0)
 
 func create_reactor_copy() -> Node2D:
 	if not _configured:

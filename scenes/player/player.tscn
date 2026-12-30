@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://bu76fsgdvyy4k" path="res://scenes/player/player_effects.gd" id="8"]
 [ext_resource type="Resource" uid="uid://b4fq5kf6ir56t" path="res://data/player/player_effects_config.tres" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/player/beam/continuous_beam.tscn" id="10"]
+[ext_resource type="Script" path="res://scenes/player/player_engine_sound.gd" id="engine_sound"]
 
 [sub_resource type="CanvasItemMaterial" id="13"]
 blend_mode = 1
@@ -194,6 +195,9 @@ area_mask = 1
 stream = ExtResource("7")
 bus = &"Sounds"
 area_mask = 1
+
+[node name="Engine" type="Node2D" parent="Audio"]
+script = ExtResource("engine_sound")
 
 [connection signal="animation_finished" from="Runtime/anim" to="." method="_on_anim_animation_finished"]
 [connection signal="timeout" from="Runtime/touchedReset" to="." method="_on_touchedReset_timeout"]
