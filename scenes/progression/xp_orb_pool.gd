@@ -4,7 +4,7 @@ extends Node
 const ORB := preload("res://scenes/progression/xp_orb.tscn")
 const CAPACITY := 128
 const SOUND_INTERVAL_MS := 60
-@export var collection_stream: AudioStream = preload("res://assets/audio/sfx/pickups/xp_orb_collect.wav")
+@export var collection_stream: AudioStream = preload("res://assets/audio/sfx/pickups/xp_drop.wav")
 var targets: Callable
 var emitted := 0
 var collected := 0
@@ -84,8 +84,9 @@ func _play_collection_sound(amount: int) -> void:
 	if collection_stream == null or now < _next_sound_at:
 		return
 	_next_sound_at = now + SOUND_INTERVAL_MS
-	if _audio.stream != collection_stream:
-		_audio.stream = collection_stream
+	var stream: AudioStream = get_node("/root/Sfx").resolve(collection_stream)
+	if _audio.stream != stream:
+		_audio.stream = stream
 	_audio.pitch_scale = 1.12 if amount >= 4 else 1.0
 	_audio.play()
 

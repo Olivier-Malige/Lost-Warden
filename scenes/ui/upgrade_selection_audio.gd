@@ -5,7 +5,8 @@ extends Node
 @export var loop_stream: AudioStream
 @export var return_stream: AudioStream
 @export var navigate_stream: AudioStream = preload("res://assets/audio/sfx/ui/menu.wav")
-@export var confirm_stream: AudioStream = preload("res://assets/audio/sfx/ui/menu_select.wav")
+@export var confirm_stream: AudioStream = preload("res://assets/audio/sfx/ui/upgrade_taken.wav")
+@export var level_up_stream: AudioStream = preload("res://assets/audio/sfx/ui/level_up.wav")
 
 var session_count := 0
 var _gameplay: AudioStreamPlayer
@@ -16,10 +17,10 @@ var _voices: Dictionary[StringName, AudioStreamPlayer] = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for id in [&"Sting", &"Loop", &"Return", &"Navigate", &"Confirm"]:
+	for id in [&"Sting", &"Loop", &"Return", &"Navigate"]:
 		var voice := AudioStreamPlayer.new()
 		voice.name = id
-		voice.bus = &"Sounds" if id in [&"Navigate", &"Confirm"] else &"Music"
+		voice.bus = &"Sounds" if id == &"Navigate" else &"Music"
 		voice.volume_db = -8.0
 		add_child(voice)
 		_voices[id] = voice
@@ -38,6 +39,7 @@ func begin(gameplay: AudioStreamPlayer) -> void:
 	if is_instance_valid(_gameplay):
 		_previous_process_mode = _gameplay.process_mode
 		_gameplay.process_mode = Node.PROCESS_MODE_ALWAYS
+	_play_reward(level_up_stream, &"level_up")
 	if sting_stream:
 		_play(&"Sting", sting_stream)
 	else:
@@ -54,7 +56,12 @@ func navigate() -> void:
 	_play(&"Navigate", navigate_stream)
 
 func confirm() -> void:
-	_play(&"Confirm", confirm_stream)
+	_play_reward(confirm_stream, &"upgrade_taken")
+
+# The screen is freed right after the last choice, so Sfx holds these voices and lets them ring out.
+func _play_reward(stream: AudioStream, family: StringName) -> void:
+	var center := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect().get_center()
+	get_node("/root/Sfx").play(stream, family, center)
 
 func finish(resume_gameplay := true) -> void:
 	_session = false
