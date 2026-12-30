@@ -107,5 +107,68 @@ func run() -> void:
 	check(stage.get_children().filter(func(node: Node) -> bool: return node is BomberMissile).is_empty(), "missiles land on the strike frame")
 	bomber.queue_free()
 	await process_frame
+	await check_charge_sound()
 	print("Shot telegraph: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
+
+
+func charging(family := &"shot_charge") -> Array:
+	return root.get_node("Sfx")._voices[family].filter(func(voice: Node) -> bool: return voice.playing)
+
+
+func check_charge_sound() -> void:
+	var sfx := root.get_node("Sfx")
+	for duration in [0.35, 0.48, 0.6, 0.7, 0.85, 1.15, 1.2]:
+		sfx._last_played.clear()
+		var ticket: int = sfx.play_charge(duration, Vector2(300, 100))
+		check(ticket > 0 and charging().size() == 1, "a charge plays for a %.2f s wind-up" % duration)
+		var voice: AudioStreamPlayer2D = charging()[0]
+		check(is_equal_approx(voice.stream.get_length() / voice.pitch_scale, duration), "the charge ends with its %.2f s wind-up" % duration)
+		check(voice.pitch_scale > 0.75 and voice.pitch_scale < 1.3, "the %.2f s charge stays close to its own pitch" % duration)
+		sfx.stop_held(ticket)
+		check(charging().is_empty(), "a cancelled charge stops")
+	sfx._last_played.clear()
+	check(sfx.play_charge(0.6, Vector2(300, -40)) == 0 and charging().is_empty(), "enemies above the screen charge in silence")
+	var old_ticket: int = sfx.play_charge(0.6, Vector2(300, 100))
+	charging()[0].stop()
+	sfx._last_played.clear()
+	sfx.play_charge(0.6, Vector2(300, 100))
+	sfx.stop_held(old_ticket)
+	check(charging().size() == 1, "a late stop never cuts a voice taken over by another enemy")
+	charging()[0].stop()
+	sfx._last_played.clear()
+	var tie = load("res://scenes/enemies/tie.tscn").instantiate()
+	stage.add_child(tie)
+	tie.set_physics_process(false)
+	tie.global_position = Vector2(300, 100)
+	var timer: Timer = tie._shoot_timers[0]
+	var cue := telegraph_of(tie)
+	cue.set_process(false)
+	timer.start(1.0)
+	cue._process(0.01)
+	check(charging().is_empty(), "nothing plays before the lead window")
+	timer.start(ShotTelegraph.NORMAL_LEAD)
+	cue._process(0.01)
+	var first := cue._charge_sound
+	cue._process(0.01)
+	check(first > 0 and cue._charge_sound == first and charging().size() == 1, "each volley charges once")
+	await create_timer(0.1).timeout
+	cue._process(0.01)
+	timer.start(ShotTelegraph.NORMAL_LEAD)
+	cue._process(0.01)
+	check(cue._charge_sound > first, "a volley timer that never leaves the lead window still charges every volley")
+	tie._hit_something(tie.life, false)
+	cue._process(0.01)
+	check(charging().is_empty(), "a destroyed ship stops its charge")
+	tie.queue_free()
+	sfx._last_played.clear()
+	var sniper = load("res://scenes/enemies/sniper.tscn").instantiate()
+	sniper.position = Vector2(300, 100)
+	stage.add_child(sniper)
+	sniper.set_physics_process(false)
+	sniper._begin_attack()
+	check(charging().size() == 1, "heavy ships charge their own wind-ups")
+	sniper._destroy()
+	check(charging().is_empty(), "a destroyed heavy ship stops its charge")
+	sniper.queue_free()
+	await process_frame

@@ -41,6 +41,7 @@ var _entry := Vector2.ZERO
 var _stop := Vector2.ZERO
 var _horizontal := 1.0
 var _started_attack := false
+var _charge_sound := 0
 var _facing := 0.0
 var _last_position := Vector2.ZERO
 
@@ -139,6 +140,7 @@ func _begin_attack() -> void:
 		Role.COMMANDER:
 			_left = 0.7
 	_wind_up = _left
+	_charge_sound = Sfx.play_charge(_wind_up, global_position)
 
 func _telegraph(delta: float) -> void:
 	if role == Role.DIVER:
@@ -212,8 +214,13 @@ func _fire_fan(count: int, angle: float, speed: float) -> void:
 
 func _destroy() -> void:
 	super._destroy()
+	Sfx.stop_held(_charge_sound)
 	_hull_sprite.hide()
 	queue_redraw()
+
+func _exit_tree() -> void:
+	super._exit_tree()
+	Sfx.stop_held(_charge_sound)
 
 func _draw() -> void:
 	if destroyed or not is_node_ready():

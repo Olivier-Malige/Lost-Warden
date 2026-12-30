@@ -29,12 +29,21 @@ const FAMILIES := {
 	&"explosion": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = false},
 	&"asteroid_break": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"repair_cache": {voices = 1, pitch = 0.0, cooldown_ms = 0, steal = true},
+	&"shot_charge": {voices = 2, pitch = 0.0, cooldown_ms = 60, steal = false},
 	&"boss_shot": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"boss_spiral_shot": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"boss_beam": {voices = 1, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"enemy_shot": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = false},
 	&"enemy_shot_heavy": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
 }
+
+## The same charge at several lengths, so any wind-up needs only a small pitch change to end on its shot.
+const SHOT_CHARGES: Array[AudioStream] = [
+	preload("res://assets/audio/sfx/enemies/shot_charge_0350.wav"),
+	preload("res://assets/audio/sfx/enemies/shot_charge_0600.wav"),
+	preload("res://assets/audio/sfx/enemies/shot_charge_0850.wav"),
+	preload("res://assets/audio/sfx/enemies/shot_charge_1200.wav"),
+]
 
 ## Audio rework only: new sound to the one it replaces, so the O debug key can compare them
 ## in game; null when nothing played there before. Goes away with the old files at the end of the rework.
@@ -59,6 +68,10 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/player/shield_reflect.wav": preload("res://assets/audio/sfx/player/shield_throwback.wav"),
 	"res://assets/audio/sfx/player/shield_break.wav": null,
 	"res://assets/audio/sfx/player/shield_return.wav": null,
+	"res://assets/audio/sfx/enemies/shot_charge_0350.wav": null,
+	"res://assets/audio/sfx/enemies/shot_charge_0600.wav": null,
+	"res://assets/audio/sfx/enemies/shot_charge_0850.wav": null,
+	"res://assets/audio/sfx/enemies/shot_charge_1200.wav": null,
 	"res://assets/audio/sfx/enemies/enemy_shot_light.wav": preload("res://assets/audio/sfx/enemies/tie_shoot.wav"),
 	"res://assets/audio/sfx/enemies/enemy_shot_heavy.wav": preload("res://assets/audio/sfx/enemies/interceptor_shoot.wav"),
 	"res://assets/audio/sfx/enemies/asteroid_break_small.wav": preload("res://assets/audio/sfx/enemies/asteroid_explode.wav"),
@@ -122,6 +135,16 @@ func play_from(source: AudioStreamPlayer2D, family: StringName) -> bool:
 
 func play(stream: AudioStream, family: StringName, at: Vector2, volume_db := 0.0) -> bool:
 	return _start(stream, family, at, volume_db) != null
+
+## Plays the charge that ends with a wind-up of this duration. Same ticket as play_held().
+func play_charge(duration: float, at: Vector2) -> int:
+	if duration <= 0.0:
+		return 0
+	var best := SHOT_CHARGES[0]
+	for stream in SHOT_CHARGES:
+		if absf(log(stream.get_length() / duration)) < absf(log(best.get_length() / duration)):
+			best = stream
+	return play_held(best, &"shot_charge", at, best.get_length() / duration)
 
 ## Plays a sound that must end early if its enemy dies. Returns a ticket for stop_held(),
 ## or 0 when nothing played: enemies still off screen stay silent.
