@@ -25,12 +25,37 @@ func _run() -> void:
 	_check_playing(intro)
 	_check_logo(intro)
 	_check_end(loader)
-	loader._finish()
-	_check(main.has_node("start"), "skipping the intro must open the title screen")
+	_check_skip(main, loader)
 	main.queue_free()
 	await process_frame
 	print("Studio intro: ", "PASS" if _failures == 0 else "FAIL")
 	quit(0 if _failures == 0 else 1)
+
+func _check_skip(main: Node, loader: Control) -> void:
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	var held_key := InputEventKey.new()
+	held_key.keycode = KEY_SPACE
+	held_key.pressed = true
+	held_key.echo = true
+	for event: InputEvent in [release, wheel, held_key, InputEventMouseMotion.new()]:
+		root.push_input(event)
+		_check(not loader._finished, "%s must not skip the intro" % event.as_text())
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_B
+	for event: InputEvent in [click, key, pad]:
+		event.pressed = true
+		loader._finished = false
+		root.push_input(event)
+		_check(loader._finished, "%s must skip the intro" % event.as_text())
+	_check(main.has_node("start"), "skipping the intro must open the title screen")
 
 func _check_score() -> void:
 	for step in StudioIntro.SCORE.length():

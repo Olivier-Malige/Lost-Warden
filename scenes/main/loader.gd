@@ -50,7 +50,15 @@ func _process(delta: float) -> void:
 	$Center/Panel/Margin/Content/MagentaLine.modulate.a = 0.65 + sin(_elapsed * 8.0 + PI) * 0.35
 	# The first frame is also the boot splash, where Start does nothing yet.
 	$Center/Panel/Margin/Content/SkipHint.modulate.a = (0.45 + sin(_elapsed * 5.0) * 0.35) * smoothstep(0.1, 0.5, _elapsed)
-	if Input.is_action_just_pressed("start"):
+
+
+# Any key, gamepad button, click or tap skips; the mouse wheel also reports buttons, but scrolling is no press.
+# The press stops here so it cannot also reach a button of the title screen.
+func _input(event: InputEvent) -> void:
+	var is_button: bool = event is InputEventKey or event is InputEventJoypadButton \
+			or (event is InputEventMouseButton and event.button_index < MOUSE_BUTTON_WHEEL_UP)
+	if is_button and event.is_pressed() and not event.is_echo():
+		get_viewport().set_input_as_handled()
 		_finish()
 
 

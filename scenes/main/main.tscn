@@ -159,7 +159,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.839216, 0.839216, 0.32549, 1)
 theme_override_fonts/font = ExtResource("6")
 theme_override_font_sizes/font_size = 8
-text = "PRESS START TO SKIP"
+text = "PRESS ANY BUTTON TO SKIP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
