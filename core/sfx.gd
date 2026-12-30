@@ -58,6 +58,7 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/enemies/asteroid_break_small.wav": preload("res://assets/audio/sfx/enemies/asteroid_explode.wav"),
 	"res://assets/audio/sfx/enemies/asteroid_break_large.wav": preload("res://assets/audio/sfx/enemies/big_asteroid_explode.wav"),
 	"res://assets/audio/sfx/pickups/repair_cache_open.wav": preload("res://assets/audio/sfx/enemies/asteroid_explode.wav"),
+	"res://assets/audio/sfx/ui/boss_warning.wav": preload("res://assets/audio/sfx/ui/menu_start.wav"),
 	"res://assets/audio/sfx/enemies/impact_critical.wav": null,
 	"res://assets/audio/sfx/enemies/impact_absorbed.wav": null,
 }
