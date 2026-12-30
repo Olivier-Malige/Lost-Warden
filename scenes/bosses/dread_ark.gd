@@ -15,6 +15,7 @@ const SPIRAL_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_spiral_s
 # One take holds the charge, the fire at beam_charge_time and a short tail.
 const BEAM_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_beam.wav")
 const HIT_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_hit.wav")
+const CANNON_LOSS_SOUND := preload("res://assets/audio/sfx/enemies/ship_explosion_medium.wav")
 const PART_FEEDBACK := preload("res://scenes/effects/combat_feedback.gd")
 const PART_HIT_SHADER := preload("res://scenes/bosses/dread_ark_hit_flash.gdshader")
 const DEATH_EFFECT := preload("res://scenes/bosses/dread_ark_death_effect.gd")
@@ -362,7 +363,7 @@ func _on_cannon_broken(side: int) -> void:
 		offsets.append(40.0)
 	_beam.offsets = offsets
 	_beam.queue_redraw()
-	_cannons[side].get_node("ExplosionSound").play()
+	Sfx.play(CANNON_LOSS_SOUND, &"explosion", _cannons[side].global_position)
 	PART_FEEDBACK.spawn(self, _cannons[side].global_position, Color("ff8248"))
 	Events.screen_shake_requested.emit(3.0, 0.12)
 	if _available_guns().is_empty() and attack in [Attack.CHARGE, Attack.FIRE] and _pattern and _pattern.kind == BossAttackPattern.Kind.AIMED:

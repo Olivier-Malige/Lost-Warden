@@ -38,7 +38,7 @@ func _run() -> void:
 	_check(not _sfx.play(_tone(1.0), &"unknown", Vector2.ZERO), "an unknown family must be ignored")
 
 	var enemies := "res://assets/audio/sfx/enemies/"
-	for pair in [["asteroid_hit", "rock_hit"], ["enemy_hit_2", "hull_hit_01"]]:
+	for pair in [["tie_explode", "ship_explosion_small"], ["interceptor_explode", "ship_explosion_medium"], ["mother_ship_explode", "ship_explosion_large"], ["asteroid_hit", "rock_hit"], ["enemy_hit_2", "hull_hit_01"]]:
 		var old: AudioStream = load(enemies + pair[0] + ".wav")
 		_check(_sfx.resolve(old).resource_path == enemies + pair[1] + ".wav", "%s must play its new sound" % pair[0])
 		_sfx.use_old_sounds = true

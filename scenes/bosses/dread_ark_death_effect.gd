@@ -8,8 +8,12 @@ extends Node2D
 const SMALL := preload("res://data/effects/explosion_m.tres")
 const TINY := preload("res://data/effects/explosion_s.tres")
 const LARGE := preload("res://data/effects/explosion_l.tres")
-const SMALL_SOUND := preload("res://assets/audio/sfx/enemies/drone_explode.wav")
-const FINAL_SOUND := preload("res://assets/audio/sfx/enemies/mother_ship_explode.wav")
+const SMALL_SOUND := preload("res://assets/audio/sfx/enemies/ship_explosion_small.wav")
+const TEAR_SOUND := preload("res://assets/audio/sfx/enemies/ship_explosion_medium.wav")
+const FINAL_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_final_blast.wav")
+# The O key comparison must give the old sounds at the levels they had here.
+const OLD_SMALL_DB := -2.0
+const OLD_FINAL_DB := 6.0
 const DAMAGED_HULLS := [
 	preload("res://assets/sprites/bosses/dread_ark_port_destroyed_sheet.png"),
 	preload("res://assets/sprites/bosses/dread_ark_starboard_destroyed_sheet.png"),
@@ -90,20 +94,10 @@ var _final_fired := false
 var _afterglow_fired := false
 var _torn := [false, false]
 var _pieces: Array[Dictionary] = []
-var _small_sound := AudioStreamPlayer2D.new()
-var _final_sound := AudioStreamPlayer2D.new()
 
 func _ready() -> void:
 	add_to_group("boss_death_effect")
 	z_index = 10
-	_small_sound.stream = SMALL_SOUND
-	_small_sound.volume_db = -2.0
-	_small_sound.bus = &"Sounds"
-	add_child(_small_sound)
-	_final_sound.stream = FINAL_SOUND
-	_final_sound.volume_db = 6.0
-	_final_sound.bus = &"Sounds"
-	add_child(_final_sound)
 	_torn = [hull_texture in [DAMAGED_HULLS[0], DAMAGED_HULLS[2]], hull_texture in [DAMAGED_HULLS[1], DAMAGED_HULLS[2]]]
 	Events.screen_shake_requested.emit(14.0, 0.3)
 
@@ -127,10 +121,9 @@ func _process(delta: float) -> void:
 	if _elapsed >= DURATION:
 		queue_free()
 
-func _blast(offset: Vector2, style: ExplosionStyle, size: float, shake: float) -> void:
+func _blast(offset: Vector2, style: ExplosionStyle, size: float, shake: float, sound: AudioStream = SMALL_SOUND) -> void:
 	var at := to_global(_hull_offset() + offset)
-	_small_sound.position = offset
-	_small_sound.play()
+	Sfx.play(sound, &"explosion", at, OLD_SMALL_DB if Sfx.use_old_sounds else 0.0)
 	Events.screen_shake_requested.emit(shake, 0.2)
 	var blast := SpriteExplosion.spawn(get_parent(), at, style, size)
 	# Agony blasts burn on top of the wreck, not under it like ordinary deaths.
@@ -145,7 +138,7 @@ func _tear_off(entry: Array) -> void:
 	var side: int = entry[1]
 	if _torn[side]:
 		return
-	_blast(entry[2], SMALL, 0.9, 16.0)
+	_blast(entry[2], SMALL, 0.9, 16.0, TEAR_SOUND)
 	var frame_origin := Vector2((hull_frame % 12) * FRAME.x, floori(hull_frame / 12.0) * FRAME.y)
 	_pieces.append({"source": Rect2(frame_origin + entry[3].position, entry[3].size), "from": entry[2], "velocity": Vector2(-36.0 if side == 0 else 36.0, 40.0), "spin": -1.4 if side == 0 else 1.4, "born": _elapsed, "life": 1.4, "gravity": 90.0, "texture": hull_texture})
 	_torn[side] = true
@@ -181,7 +174,7 @@ static func split_xp(total: int, reduced: bool) -> PackedInt32Array:
 
 func _final_blast() -> void:
 	_final_fired = true
-	_final_sound.play()
+	Sfx.play(FINAL_SOUND, &"boss_blast", global_position, OLD_FINAL_DB if Sfx.use_old_sounds else 0.0)
 	Events.boss_wreck_exploded.emit()
 	_drop_rewards()
 	HitStop.trigger(get_tree(), SLOW_MOTION_TIME, SLOW_MOTION_SCALE)

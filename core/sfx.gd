@@ -37,6 +37,7 @@ const FAMILIES := {
 	&"boss_shot": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"boss_spiral_shot": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"boss_hit": {voices = 2, pitch = 0.01, cooldown_ms = 60, steal = false},
+	&"boss_blast": {voices = 1, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"boss_beam": {voices = 1, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"enemy_shot": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = false},
 	&"enemy_shot_heavy": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
@@ -95,6 +96,9 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/enemies/dread_ark_spiral_shot.wav": preload("res://assets/audio/sfx/enemies/interceptor_shoot.wav"),
 	"res://assets/audio/sfx/enemies/dread_ark_beam.wav": null,
 	"res://assets/audio/sfx/enemies/dread_ark_hit.wav": null,
+	"res://assets/audio/sfx/enemies/ship_explosion_small.wav": preload("res://assets/audio/sfx/enemies/drone_explode.wav"),
+	"res://assets/audio/sfx/enemies/ship_explosion_medium.wav": preload("res://assets/audio/sfx/enemies/drone_explode.wav"),
+	"res://assets/audio/sfx/enemies/dread_ark_final_blast.wav": preload("res://assets/audio/sfx/enemies/mother_ship_explode.wav"),
 	"res://assets/audio/sfx/enemies/hull_hit_critical.wav": null,
 	"res://assets/audio/sfx/enemies/hull_hit_absorbed.wav": null,
 }
@@ -110,6 +114,11 @@ const NEW_SOUNDS := {
 	"res://assets/audio/sfx/enemies/interceptor_hit.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
 	"res://assets/audio/sfx/enemies/mother_ship_hit.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
 	"res://assets/audio/sfx/enemies/asteroid_hit.wav": preload("res://assets/audio/sfx/enemies/rock_hit.wav"),
+	"res://assets/audio/sfx/enemies/drone_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_small.wav"),
+	"res://assets/audio/sfx/enemies/tie_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_small.wav"),
+	"res://assets/audio/sfx/enemies/interceptor_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_medium.wav"),
+	"res://assets/audio/sfx/enemies/turret_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_medium.wav"),
+	"res://assets/audio/sfx/enemies/mother_ship_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_large.wav"),
 }
 
 ## Takes of the same sound, picked at random on each play so repeated hits do not sound mechanical.

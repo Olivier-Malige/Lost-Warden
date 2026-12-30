@@ -57,6 +57,13 @@ func _run() -> void:
 	effect.set_process(false)
 	_check(effect.get_parent() == stage and effect.global_position == boss.global_position, "death effects belong to the world and remain anchored to the defeated boss position")
 	effect._process(0.2)
+	var sfx = root.get_node("Sfx")
+	var playing := func(file: String) -> bool:
+		for pool in sfx._voices.values():
+			if pool.any(func(voice): return voice.playing and voice.stream.resource_path.ends_with(file)):
+				return true
+		return false
+	_check(playing.call("ship_explosion_small.wav"), "agony blasts play the small explosion")
 	_check(effect._next_burst == 1 and not effect._final_fired, "the agony starts with a small hull explosion")
 	effect._process(0.6)
 	_check(effect._next_burst == 3 and not effect._final_fired, "agony blasts walk across separate hull positions")
@@ -72,6 +79,7 @@ func _run() -> void:
 	paused = false
 	effect._process(2.3)
 	_check(effect._next_burst == effect.BURSTS.size() and effect._final_fired, "the 3 s agony leads into a larger central detonation")
+	_check(playing.call("dread_ark_final_blast.wav"), "the final detonation has its own sound")
 	_check(shakes.back() == Vector2(72.0, 1.2), "the final detonation requests a stronger and longer boss shake")
 	_check(feedback._shake_strength == feedback.MAX_STRONG_SHAKE and feedback._shake_time >= 1.2, "the world camera reaches its larger scripted-impact limit at the final blast")
 	feedback._on_screen_shake_requested(6.0, 0.2)
@@ -91,6 +99,7 @@ func _run() -> void:
 	effect._process(1.5)
 	await process_frame
 	_check(not is_instance_valid(effect), "the effect cleans itself up after the final blast")
+	_check(playing.call("dread_ark_final_blast.wav"), "the final sound rings on after its effect is gone")
 	events.screen_shake_requested.disconnect(on_shake)
 	stage.free()
 	await process_frame
