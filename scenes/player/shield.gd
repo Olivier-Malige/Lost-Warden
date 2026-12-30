@@ -2,6 +2,7 @@ extends Node2D
 
 const SHEET := preload("res://assets/sprites/player/reflector_sphere.png")
 const BREAK_DURATION := 0.22
+const RETURN_SOUND := preload("res://assets/audio/sfx/player/shield_return.wav")
 
 var _team := 0
 var _age := 0.0
@@ -40,7 +41,7 @@ func ruptured() -> void:
 
 func returned() -> void:
 	_return = 0.12
-	if $SoundReturn.stream: $SoundReturn.play()
+	Sfx.play(RETURN_SOUND, &"shield", global_position)
 
 func _render() -> void:
 	visible = _charges > 0 or _rupture > 0.0

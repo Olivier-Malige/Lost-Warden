@@ -20,6 +20,3 @@ bus = &"Sounds"
 
 [node name="SoundBreak" type="AudioStreamPlayer" parent="."]
 bus = &"Sounds"
-
-[node name="SoundReturn" type="AudioStreamPlayer" parent="."]
-bus = &"Sounds"
