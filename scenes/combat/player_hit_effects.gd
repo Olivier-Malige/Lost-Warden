@@ -5,6 +5,7 @@ signal hit_accepted(hit: PlayerHitSnapshot, target_id: StringName, position: Vec
 
 const _CriticalImpact := preload("res://scenes/effects/critical_impact.gd")
 const CRITICAL_SOUND := preload("res://assets/audio/sfx/enemies/impact_critical.wav")
+const CHAIN_SOUND := preload("res://assets/audio/sfx/player/energy_chain.wav")
 const _EnergyChain := preload("res://scenes/combat/energy_chain.tscn")
 const _ChainDefinition: UpgradeDefinition = preload("res://data/upgrades/energy_chains.tres")
 const _ImpactExplosion := preload("res://scenes/combat/impact_explosion.tscn")
@@ -292,6 +293,7 @@ func _resolve_chain(id: int) -> void:
 		var effect := _EnergyChain.instantiate()
 		effect.configure(links, hit.owner_id(), anchors)
 		get_parent().add_child(effect)
+		get_node("/root/Sfx").play(CHAIN_SOUND, &"energy_chain", request.position)
 	release_root(hit)
 
 # Reserve capacity and root lifetime before scheduling any CollisionObject2D creation.
