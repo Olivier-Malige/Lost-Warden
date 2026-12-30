@@ -2,6 +2,8 @@ extends Node2D
 
 const UPGRADE: UpgradeDefinition = preload("res://data/upgrades/escort_drone.tres")
 const SHOT_SOUND := preload("res://assets/audio/sfx/player/drone_shot.wav")
+# Escorts fire with every player shot, so their sound sits well under the gun.
+const SHOT_VOLUME_DB := -4.0
 const MAX_LAG := 8.0
 const HOVER_AMPLITUDE := Vector2(0.65, 1.5)
 const DEPLOY_TIME := 0.3
@@ -57,7 +59,7 @@ func fire() -> void:
 	if service.queue_drone_bolt(StringName(player.id_Player), UPGRADE, rank, muzzle.global_position, Vector2.UP,
 		player.loadout.direct_damage_multiplier, player.loadout.acquired_ranks, player.loadout.critical_chance):
 		flash = 0.1
-		get_node("/root/Sfx").play(SHOT_SOUND, &"drone_shot", muzzle.global_position)
+		get_node("/root/Sfx").play(SHOT_SOUND, &"drone_shot", muzzle.global_position, SHOT_VOLUME_DB)
 
 func _process(delta: float) -> void:
 	age += delta
