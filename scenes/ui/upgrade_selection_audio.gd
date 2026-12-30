@@ -39,7 +39,8 @@ func begin(gameplay: AudioStreamPlayer) -> void:
 	if is_instance_valid(_gameplay):
 		_previous_process_mode = _gameplay.process_mode
 		_gameplay.process_mode = Node.PROCESS_MODE_ALWAYS
-	_play_reward(level_up_stream, &"level_up")
+	# The screen is freed right after the last choice, so Sfx holds the reward sounds and lets them ring out.
+	get_node("/root/Sfx").play_ui(level_up_stream, &"level_up")
 	if sting_stream:
 		_play(&"Sting", sting_stream)
 	else:
@@ -56,12 +57,7 @@ func navigate() -> void:
 	_play(&"Navigate", get_node("/root/Sfx").resolve(navigate_stream))
 
 func confirm() -> void:
-	_play_reward(confirm_stream, &"upgrade_taken")
-
-# The screen is freed right after the last choice, so Sfx holds these voices and lets them ring out.
-func _play_reward(stream: AudioStream, family: StringName) -> void:
-	var center := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect().get_center()
-	get_node("/root/Sfx").play(stream, family, center)
+	get_node("/root/Sfx").play_ui(confirm_stream, &"upgrade_taken")
 
 func finish(resume_gameplay := true) -> void:
 	_session = false

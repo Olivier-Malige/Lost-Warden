@@ -33,6 +33,7 @@ const FAMILIES := {
 	&"shot_charge": {voices = 2, pitch = 0.0, cooldown_ms = 60, steal = false},
 	&"dive_rush": {voices = 2, pitch = 0.0, cooldown_ms = 60, steal = false},
 	&"level_up": {voices = 1, pitch = 0.0, cooldown_ms = 0, steal = true},
+	&"menu": {voices = 2, pitch = 0.0, cooldown_ms = 60, steal = true},
 	&"upgrade_taken": {voices = 2, pitch = 0.0, cooldown_ms = 40, steal = true},
 	&"boss_shot": {voices = 3, pitch = 0.01, cooldown_ms = 40, steal = true},
 	&"boss_spiral_shot": {voices = 2, pitch = 0.01, cooldown_ms = 40, steal = true},
@@ -159,6 +160,11 @@ func play_from(source: AudioStreamPlayer2D, family: StringName) -> bool:
 
 func play(stream: AudioStream, family: StringName, at: Vector2, volume_db := 0.0) -> bool:
 	return _start(stream, family, at, volume_db) != null
+
+## Plays an interface sound from the middle of the screen. It survives the menu that asked for it.
+func play_ui(stream: AudioStream, family: StringName) -> bool:
+	var view := get_viewport()
+	return play(stream, family, view.get_canvas_transform().affine_inverse() * view.get_visible_rect().get_center())
 
 ## Plays the charge that ends with a wind-up of this duration. Same ticket as play_held().
 func play_charge(duration: float, at: Vector2) -> int:

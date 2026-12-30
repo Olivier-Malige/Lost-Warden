@@ -11,6 +11,8 @@ enum {MODE_SOLO, MODE_COOP}
 enum {MENU_START, MENU_OPTIONS, MENU_PAUSE, MENU_CONTROLLER, MENU_DISPLAY, MENU_SHIPS}
 
 const DISCORD_URL := "https://discord.gg/Yy7BF3DDwq"
+const MOVE_SOUND := preload("res://assets/audio/sfx/ui/menu_move.wav")
+const CONFIRM_SOUND := preload("res://assets/audio/sfx/ui/menu_confirm.wav")
 const CONTROLLERS := ["gamepad1", "gamepad2", "keyboard"]
 const BUTTON_GROUP := "Center/Panel/Margin/Content/buttonGroup"
 # Each page focuses its first enabled option in this order.
@@ -155,6 +157,7 @@ func _center_volume_option(kind: String) -> void:
 
 func _on_volume_changed(value: float, kind: String) -> void:
 	global.set_volume(kind, int(value))
+	Sfx.play_ui(MOVE_SOUND, &"menu")
 	_set_volume_label(kind)
 
 
@@ -298,6 +301,7 @@ func _on_launch_button_down() -> void:
 
 func _on_Exit_button_down() -> void:
 	if OS.has_feature("web"):
+		Sfx.play_ui(CONFIRM_SOUND, &"menu")
 		if _menu_mode == MENU_PAUSE:
 			Events.start_screen_requested.emit()
 			queue_free()
@@ -315,15 +319,18 @@ func _on_Exit_button_down() -> void:
 		get_window().mode = Window.MODE_WINDOWED
 		global.save_Data()
 		return
+	await _play_select()
 	Events.quit_requested.emit()
 
 
 func _on_Resume_button_down() -> void:
+	Sfx.play_ui(CONFIRM_SOUND, &"menu")
 	Events.resume_requested.emit()
 	queue_free()
 
 
 func _on_Restart_button_down() -> void:
+	Sfx.play_ui(CONFIRM_SOUND, &"menu")
 	Events.restart_requested.emit()
 	queue_free()
 
@@ -357,12 +364,14 @@ func _on_return_button_down() -> void:
 
 func _on_sound_button_down() -> void:
 	global.toggle_mute("sound")
+	Sfx.play_ui(CONFIRM_SOUND, &"menu")
 	_set_volume_label("sound")
 	global.save_Data()
 
 
 func _on_music_button_down() -> void:
 	global.toggle_mute("music")
+	Sfx.play_ui(CONFIRM_SOUND, &"menu")
 	_set_volume_label("music")
 	global.save_Data()
 
@@ -392,6 +401,7 @@ func _show_ship_colors() -> void:
 
 func _on_fullscreen_button_down() -> void:
 	_release_gameplay_input()
+	Sfx.play_ui(CONFIRM_SOUND, &"menu")
 	config.fullscreen = not config.fullscreen
 	get_window().mode = Window.MODE_FULLSCREEN if config.fullscreen else Window.MODE_WINDOWED
 	_set_toggle(BUTTON_GROUP + "/fullscreen", _fullscreen_label().to_upper(), config.fullscreen)
@@ -400,6 +410,7 @@ func _on_fullscreen_button_down() -> void:
 
 
 func _on_effects_button_down() -> void:
+	Sfx.play_ui(CONFIRM_SOUND, &"menu")
 	config.reduced_effects = not config.reduced_effects
 	_set_effects_label()
 	global.setReducedEffects(config.reduced_effects)
@@ -412,12 +423,12 @@ func _on_display_button_down() -> void:
 
 
 func _on_picture_changed(percent: int, key: String) -> void:
+	Sfx.play_ui(MOVE_SOUND, &"menu")
 	config[key] = percent
 	global.apply_display_config()
 
 
 func _on_picture_committed() -> void:
-	_play_sound($sound_switch)
 	global.save_Data()
 
 
@@ -430,6 +441,7 @@ func _on_player2_button_down() -> void:
 
 
 func _cycle_controller(player: int) -> void:
+	Sfx.play_ui(CONFIRM_SOUND, &"menu")
 	var key := "player%d" % player
 	var other := "player%d" % (2 if player == 1 else 1)
 	config[key] = _next_controller(config[key])

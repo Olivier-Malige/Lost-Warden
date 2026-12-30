@@ -41,7 +41,8 @@ func run() -> void:
 	await stick(0.0)
 	await _check_volume_stick(menu)
 	await _check_sounds(menu)
-	menu.free()
+	await _check_silent_actions(menu)
+	if is_instance_valid(menu): menu.free()
 	print("Menu stick: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 
@@ -56,6 +57,33 @@ func _check_sounds(menu: Control) -> void:
 	var waited := Time.get_ticks_msec() - started
 	check(waited > 200 and waited < 600, "a menu page waits for its sound, then opens")
 	await process_frame
+
+func _playing(file: String) -> int:
+	return root.get_node("Sfx")._voices[&"menu"].filter(func(voice: Node) -> bool: return voice.playing and voice.stream.resource_path.ends_with(file)).size()
+
+func _hush() -> void:
+	var sfx := root.get_node("Sfx")
+	for voice in sfx._voices[&"menu"]:
+		voice.stop()
+	sfx._last_played.clear()
+
+func _check_silent_actions(menu: Control) -> void:
+	var globals := root.get_node("global")
+	var saved: Dictionary = globals.saveData.config.duplicate()
+	_hush()
+	menu._on_volume_changed(40.0, "music")
+	menu._on_volume_changed(50.0, "music")
+	check(_playing("menu_move.wav") == 1, "a dragged slider ticks without stacking its steps")
+	globals.saveData.config.merge(saved, true)
+	globals.apply_audio_config()
+	_hush()
+	var resumed := [false]
+	root.get_node("Events").resume_requested.connect(func() -> void: resumed[0] = true, CONNECT_ONE_SHOT)
+	menu._on_Resume_button_down()
+	check(resumed[0], "resuming never waits for its sound")
+	await process_frame
+	await process_frame
+	check(not is_instance_valid(menu) and _playing("menu_confirm.wav") == 1, "the sound outlives the closed menu")
 
 func _check_volume_stick(menu: Control) -> void:
 	var globals := root.get_node("global")
