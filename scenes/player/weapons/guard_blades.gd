@@ -3,6 +3,7 @@ extends Node2D
 const DATA: UpgradeDefinition = preload("res://data/upgrades/guard_blades.tres")
 const Feedback := preload("res://scenes/effects/combat_feedback.gd")
 const Layers := preload("res://core/collision_layers.gd")
+const SWEEP_SOUND := preload("res://assets/audio/sfx/player/guard_blades.wav")
 const ANGLE_STEP := 5.0
 const MOTION_STEP := 4.0
 const GHOST_LAGS := [0.035, 0.07]
@@ -90,8 +91,7 @@ func _begin_salvo(effects: PlayerHitEffects) -> void:
 	cooldown_left = interval
 	salvo_count += 1
 	_previous_origin = global_position
-	var audio := $SalvoAudio as AudioStreamPlayer2D
-	if audio.stream != null: audio.play()
+	Sfx.play(SWEEP_SOUND, &"guard_blades", global_position)
 	_update_visuals()
 	_resolve_sweep(0.0, 0.0, global_position, global_position)
 
@@ -246,7 +246,6 @@ func shutdown() -> void:
 	if _stopped: return
 	_stopped = true
 	_release()
-	$SalvoAudio.stop()
 	hide()
 	set_physics_process(false)
 	call_deferred("queue_free")
