@@ -13,12 +13,14 @@ const PROGRESSION_CONFIG: ProgressionConfig = preload("res://data/progression/pr
 const Layers := preload("res://core/collision_layers.gd")
 const PLAYER_TWO_SHOT_SOUND := preload("res://assets/audio/sfx/player/player2_shot_cs4.wav")
 const BEAM_STOP_SOUND := preload("res://assets/audio/sfx/player/beam_stop.wav")
+const BEAM_OVERHEAT_SOUND := preload("res://assets/audio/sfx/player/beam_overheat.wav")
 const PLAYER_TWO_BEAM_START_SOUND := preload("res://assets/audio/sfx/player/player2_beam_start.wav")
 const PLAYER_TWO_BEAM_LOOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_loop.wav")
 const PLAYER_TWO_BEAM_HOT_LOOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_hot_loop.wav")
 ## A cold beam is thin, so its start is held back too.
 const COLD_BEAM_START_DB := -4.0
 const PLAYER_TWO_BEAM_STOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_stop.wav")
+const PLAYER_TWO_BEAM_OVERHEAT_SOUND := preload("res://assets/audio/sfx/player/player2_beam_overheat.wav")
 const IDLE_ANIMATION := &"idle"
 const LEFT_ANIMATION := &"left"
 const RIGHT_ANIMATION := &"right"
@@ -238,7 +240,7 @@ func _publish_beam_heat() -> void:
 
 # The overheat costs the beam only: the cannon and full speed come back at once, so it never dooms the ship.
 func _overheat_beam() -> void:
-	_stop_beam()
+	_stop_beam(PLAYER_TWO_BEAM_OVERHEAT_SOUND if set_Player_2 else BEAM_OVERHEAT_SOUND)
 	play_shot_recoil(3.0, 0.2)
 	FlashDisc.spawn(self, primary_origin.global_position, Color("ff9d32"), 18.0, 0.25)
 	PixelBurst.spawn(self, primary_origin.global_position, PackedColorArray([PixelBurst.IVORY, Color("ff9d32"), Color("c82436")]), 16, 90.0, 0.45)
@@ -270,13 +272,13 @@ func _start_beam() -> void:
 	play_shot_recoil(2.0, 0.1)
 	Events.screen_shake_requested.emit(2.0, 0.1)
 
-func _stop_beam() -> void:
+func _stop_beam(sound: AudioStream = PLAYER_TWO_BEAM_STOP_SOUND if set_Player_2 else BEAM_STOP_SOUND) -> void:
 	if not beam_active:
 		return
 	beam_active = false
 	Events.beam_toggled.emit(StringName(id_Player), false)
 	continuous_beam.deactivate()
-	Sfx.play(PLAYER_TWO_BEAM_STOP_SOUND if set_Player_2 else BEAM_STOP_SOUND, &"beam", global_position)
+	Sfx.play(sound, &"beam", global_position)
 
 func reset_weapon_input() -> void:
 	shooting = false
