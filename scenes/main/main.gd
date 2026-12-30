@@ -186,6 +186,8 @@ func _debug_cheats(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("debug_boss"):
 		$world/waveGenerator.debug_start_boss()
+	elif event.is_action_pressed("debug_act_two"):
+		$world/waveGenerator.debug_start_act_two()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_O:
 		Sfx.use_old_sounds = not Sfx.use_old_sounds
 		Events.upgrade_feedback_requested.emit("player1", "OLD SOUNDS" if Sfx.use_old_sounds else "NEW SOUNDS", false)

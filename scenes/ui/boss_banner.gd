@@ -49,6 +49,9 @@ func _on_boss_started(_id: StringName, display_name: String, _maximum: float) ->
 	_audio.play()
 
 func _on_boss_wreck_exploded() -> void:
+	# The act 2 debug shortcut emits this without any boss.
+	if _boss_name.is_empty():
+		return
 	_play(_boss_name, GOLD, "DESTROYED", false)
 
 func _play(title: String, color: Color, subtitle: String, blinking: bool) -> void:
