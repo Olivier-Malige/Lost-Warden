@@ -37,14 +37,6 @@ func _run() -> void:
 	_check(not _sfx.play(null, &"impact", Vector2.ZERO), "a missing stream must be ignored")
 	_check(not _sfx.play(_tone(1.0), &"unknown", Vector2.ZERO), "an unknown family must be ignored")
 
-	var enemies := "res://assets/audio/sfx/enemies/"
-	for pair in [["tie_explode", "ship_explosion_small"], ["interceptor_explode", "ship_explosion_medium"], ["mother_ship_explode", "ship_explosion_large"], ["asteroid_hit", "rock_hit"], ["enemy_hit_2", "hull_hit_01"]]:
-		var old: AudioStream = load(enemies + pair[0] + ".wav")
-		_check(_sfx.resolve(old).resource_path == enemies + pair[1] + ".wav", "%s must play its new sound" % pair[0])
-		_sfx.use_old_sounds = true
-		_check(_sfx.resolve(old) == old, "the O key must give back %s" % pair[0])
-		_sfx.use_old_sounds = false
-
 	var hit := _tone(1.0)
 	_check(_sfx.play(hit, &"impact", Vector2.ZERO), "the first impact must play")
 	_check(not _sfx.play(hit, &"impact", Vector2.ZERO), "the same impact replayed at once must be dropped")

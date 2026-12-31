@@ -84,9 +84,8 @@ func _play_collection_sound(amount: int) -> void:
 	if collection_stream == null or now < _next_sound_at:
 		return
 	_next_sound_at = now + SOUND_INTERVAL_MS
-	var stream: AudioStream = get_node("/root/Sfx").resolve(collection_stream)
-	if _audio.stream != stream:
-		_audio.stream = stream
+	if _audio.stream != collection_stream:
+		_audio.stream = collection_stream
 	_audio.pitch_scale = 1.12 if amount >= 4 else 1.0
 	_audio.play()
 

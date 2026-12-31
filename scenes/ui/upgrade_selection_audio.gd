@@ -54,7 +54,7 @@ func _start_loop() -> void:
 		_play(&"Loop", playback)
 
 func navigate() -> void:
-	_play(&"Navigate", get_node("/root/Sfx").resolve(navigate_stream))
+	_play(&"Navigate", navigate_stream)
 
 func confirm() -> void:
 	get_node("/root/Sfx").play_ui(confirm_stream, &"upgrade_taken")

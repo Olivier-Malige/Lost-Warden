@@ -5,8 +5,6 @@ const BREAK_DURATION := 0.22
 const REFLECT_SOUND := preload("res://assets/audio/sfx/player/shield_reflect.wav")
 const BREAK_SOUND := preload("res://assets/audio/sfx/player/shield_break.wav")
 const RETURN_SOUND := preload("res://assets/audio/sfx/player/shield_return.wav")
-# The O key comparison must give the old throwback at the level it had in the scene.
-const OLD_REFLECT_DB := -10.0
 
 var _team := 0
 var _age := 0.0
@@ -34,7 +32,7 @@ func impacted() -> void:
 	_flash = 0.12
 
 func reflected() -> void:
-	Sfx.play(REFLECT_SOUND, &"shield", global_position, OLD_REFLECT_DB if Sfx.use_old_sounds else 0.0)
+	Sfx.play(REFLECT_SOUND, &"shield", global_position)
 	FlashDisc.spawn(_world(), global_position, _tint(), 14.0, 0.14, FlashDisc.IMPACT_LIMIT)
 
 func ruptured() -> void:

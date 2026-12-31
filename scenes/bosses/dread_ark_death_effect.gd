@@ -11,9 +11,6 @@ const LARGE := preload("res://data/effects/explosion_l.tres")
 const SMALL_SOUND := preload("res://assets/audio/sfx/enemies/ship_explosion_small.wav")
 const TEAR_SOUND := preload("res://assets/audio/sfx/enemies/ship_explosion_medium.wav")
 const FINAL_SOUND := preload("res://assets/audio/sfx/enemies/dread_ark_final_blast.wav")
-# The O key comparison must give the old sounds at the levels they had here.
-const OLD_SMALL_DB := -2.0
-const OLD_FINAL_DB := 6.0
 const DAMAGED_HULLS := [
 	preload("res://assets/sprites/bosses/dread_ark_port_destroyed_sheet.png"),
 	preload("res://assets/sprites/bosses/dread_ark_starboard_destroyed_sheet.png"),
@@ -123,7 +120,7 @@ func _process(delta: float) -> void:
 
 func _blast(offset: Vector2, style: ExplosionStyle, size: float, shake: float, sound: AudioStream = SMALL_SOUND) -> void:
 	var at := to_global(_hull_offset() + offset)
-	Sfx.play(sound, &"explosion", at, OLD_SMALL_DB if Sfx.use_old_sounds else 0.0)
+	Sfx.play(sound, &"explosion", at)
 	Events.screen_shake_requested.emit(shake, 0.2)
 	var blast := SpriteExplosion.spawn(get_parent(), at, style, size)
 	# Agony blasts burn on top of the wreck, not under it like ordinary deaths.
@@ -174,7 +171,7 @@ static func split_xp(total: int, reduced: bool) -> PackedInt32Array:
 
 func _final_blast() -> void:
 	_final_fired = true
-	Sfx.play(FINAL_SOUND, &"boss_blast", global_position, OLD_FINAL_DB if Sfx.use_old_sounds else 0.0)
+	Sfx.play(FINAL_SOUND, &"boss_blast", global_position)
 	Events.boss_wreck_exploded.emit()
 	_drop_rewards()
 	HitStop.trigger(get_tree(), SLOW_MOTION_TIME, SLOW_MOTION_SCALE)

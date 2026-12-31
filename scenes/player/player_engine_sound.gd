@@ -34,7 +34,7 @@ func start(player_two: bool) -> void:
 	running = true
 
 func _process(delta: float) -> void:
-	var audible: bool = running and not get_tree().paused and not get_node("/root/Sfx").use_old_sounds
+	var audible: bool = running and not get_tree().paused
 	_gain = move_toward(_gain, float(audible), delta / fade_time)
 	if _gain <= 0.0:
 		_purr.stop()

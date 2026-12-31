@@ -57,82 +57,6 @@ const SHOT_CHARGES: Array[AudioStream] = [
 	preload("res://assets/audio/sfx/enemies/shot_charge_1200.wav"),
 ]
 
-## Audio rework only: new sound to the one it replaces, so the O debug key can compare them
-## in game; null when nothing played there before. Goes away with the old files at the end of the rework.
-const OLD_SOUNDS := {
-	"res://assets/audio/sfx/player/player_shot_eb4.wav": preload("res://assets/audio/sfx/player/shot.wav"),
-	"res://assets/audio/sfx/player/player2_shot_cs4.wav": preload("res://assets/audio/sfx/player/shot.wav"),
-	"res://assets/audio/sfx/player/beam_loop.wav": preload("res://assets/audio/sfx/beam.mp3"),
-	"res://assets/audio/sfx/player/beam_stop.wav": null,
-	"res://assets/audio/sfx/player/beam_overheat.wav": preload("res://assets/audio/sfx/player/beam_stop.wav"),
-	"res://assets/audio/sfx/player/player2_beam_start.wav": preload("res://assets/audio/sfx/player/shot.wav"),
-	"res://assets/audio/sfx/player/player2_beam_loop.wav": preload("res://assets/audio/sfx/beam.mp3"),
-	"res://assets/audio/sfx/player/player2_beam_stop.wav": null,
-	"res://assets/audio/sfx/player/player2_beam_overheat.wav": preload("res://assets/audio/sfx/player/player2_beam_stop.wav"),
-	"res://assets/audio/sfx/player/missile_launch.wav": null,
-	"res://assets/audio/sfx/player/missile_impact.wav": null,
-	"res://assets/audio/sfx/player/drone_shot.wav": null,
-	"res://assets/audio/sfx/player/player2_drone_shot.wav": null,
-	"res://assets/audio/sfx/player/satellite_hit.wav": null,
-	"res://assets/audio/sfx/player/ricochet.wav": null,
-	"res://assets/audio/sfx/player/energy_chain.wav": null,
-	"res://assets/audio/sfx/player/guard_blades.wav": null,
-	"res://assets/audio/sfx/player/retaliation_pulse.wav": null,
-	"res://assets/audio/sfx/player/shield_reflect.wav": preload("res://assets/audio/sfx/player/shield_throwback.wav"),
-	"res://assets/audio/sfx/player/shield_break.wav": null,
-	"res://assets/audio/sfx/player/shield_return.wav": null,
-	"res://assets/audio/sfx/enemies/dive_rush.wav": null,
-	"res://assets/audio/sfx/enemies/shot_charge_0350.wav": null,
-	"res://assets/audio/sfx/enemies/shot_charge_0600.wav": null,
-	"res://assets/audio/sfx/enemies/shot_charge_0850.wav": null,
-	"res://assets/audio/sfx/enemies/shot_charge_1200.wav": null,
-	"res://assets/audio/sfx/enemies/enemy_shot_light.wav": preload("res://assets/audio/sfx/enemies/tie_shoot.wav"),
-	"res://assets/audio/sfx/enemies/enemy_shot_heavy.wav": preload("res://assets/audio/sfx/enemies/interceptor_shoot.wav"),
-	"res://assets/audio/sfx/enemies/asteroid_break_small.wav": preload("res://assets/audio/sfx/enemies/asteroid_explode.wav"),
-	"res://assets/audio/sfx/enemies/asteroid_break_large.wav": preload("res://assets/audio/sfx/enemies/big_asteroid_explode.wav"),
-	"res://assets/audio/sfx/pickups/repair_cache_open.wav": preload("res://assets/audio/sfx/enemies/asteroid_explode.wav"),
-	"res://assets/audio/sfx/ui/boss_warning.wav": preload("res://assets/audio/sfx/ui/menu_start.wav"),
-	"res://assets/audio/sfx/ui/menu_move.wav": preload("res://assets/audio/sfx/ui/menu.wav"),
-	"res://assets/audio/sfx/ui/menu_confirm.wav": preload("res://assets/audio/sfx/ui/menu_select.wav"),
-	"res://assets/audio/sfx/ui/menu_launch.wav": preload("res://assets/audio/sfx/ui/menu_start.wav"),
-	"res://assets/audio/sfx/pickups/repair_pickup.wav": preload("res://assets/audio/sfx/pickups/powers_health_up.wav"),
-	"res://assets/audio/sfx/pickups/xp_drop.wav": preload("res://assets/audio/sfx/pickups/xp_orb_collect.wav"),
-	"res://assets/audio/sfx/ui/level_up.wav": null,
-	"res://assets/audio/sfx/ui/upgrade_taken.wav": preload("res://assets/audio/sfx/ui/menu_select.wav"),
-	"res://assets/audio/sfx/enemies/dread_ark_shot.wav": preload("res://assets/audio/sfx/enemies/interceptor_shoot.wav"),
-	"res://assets/audio/sfx/enemies/dread_ark_spiral_shot.wav": preload("res://assets/audio/sfx/enemies/interceptor_shoot.wav"),
-	"res://assets/audio/sfx/enemies/dread_ark_beam.wav": null,
-	"res://assets/audio/sfx/enemies/dread_ark_hit.wav": null,
-	"res://assets/audio/sfx/enemies/dread_ark_phase.wav": null,
-	"res://assets/audio/sfx/enemies/mother_ship_arrival.wav": null,
-	"res://assets/audio/sfx/enemies/dread_ark_launch.wav": null,
-	"res://assets/audio/sfx/player/impact_explosion.wav": null,
-	"res://assets/audio/sfx/pickups/repair_cache_arrival.wav": null,
-	"res://assets/audio/sfx/enemies/ship_explosion_small.wav": preload("res://assets/audio/sfx/enemies/drone_explode.wav"),
-	"res://assets/audio/sfx/enemies/ship_explosion_medium.wav": preload("res://assets/audio/sfx/enemies/drone_explode.wav"),
-	"res://assets/audio/sfx/enemies/dread_ark_final_blast.wav": preload("res://assets/audio/sfx/enemies/mother_ship_explode.wav"),
-	"res://assets/audio/sfx/enemies/hull_hit_critical.wav": null,
-	"res://assets/audio/sfx/enemies/hull_hit_absorbed.wav": null,
-}
-
-## Audio rework only: sounds under trial. Scenes keep the old stream until the new one is
-## approved, so each enemy still compares against its own old hit.
-const NEW_SOUNDS := {
-	"res://assets/audio/sfx/player/hit.wav": preload("res://assets/audio/sfx/player/player_hit.wav"),
-	"res://assets/audio/sfx/player/explode.wav": preload("res://assets/audio/sfx/player/player_death.wav"),
-	"res://assets/audio/sfx/player/shot.wav": preload("res://assets/audio/sfx/player/beam_start.wav"),
-	"res://assets/audio/sfx/enemies/enemy_hit.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
-	"res://assets/audio/sfx/enemies/enemy_hit_2.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
-	"res://assets/audio/sfx/enemies/interceptor_hit.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
-	"res://assets/audio/sfx/enemies/mother_ship_hit.wav": preload("res://assets/audio/sfx/enemies/hull_hit_01.wav"),
-	"res://assets/audio/sfx/enemies/asteroid_hit.wav": preload("res://assets/audio/sfx/enemies/rock_hit.wav"),
-	"res://assets/audio/sfx/enemies/drone_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_small.wav"),
-	"res://assets/audio/sfx/enemies/tie_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_small.wav"),
-	"res://assets/audio/sfx/enemies/interceptor_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_medium.wav"),
-	"res://assets/audio/sfx/enemies/turret_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_medium.wav"),
-	"res://assets/audio/sfx/enemies/mother_ship_explode.wav": preload("res://assets/audio/sfx/enemies/ship_explosion_large.wav"),
-}
-
 ## Takes of the same sound, picked at random on each play so repeated hits do not sound mechanical.
 const VARIATIONS := {
 	"res://assets/audio/sfx/enemies/hull_hit_01.wav": [
@@ -142,7 +66,6 @@ const VARIATIONS := {
 	],
 }
 
-var use_old_sounds := false
 ## Set around a hit whose weapon has its own contact sound, so the target's hit does not cover it.
 var mute_target_hits := false
 var _voices: Dictionary[StringName, Array] = {}
@@ -214,10 +137,7 @@ func stop_held(ticket: int) -> void:
 func _start(stream: AudioStream, family: StringName, at: Vector2, volume_db: float, pitch := 1.0) -> AudioStreamPlayer2D:
 	if stream == null or not _voices.has(family):
 		return null
-	if mute_target_hits and not use_old_sounds and family in [&"impact", &"boss_hit"]:
-		return null
-	stream = resolve(stream)
-	if stream == null:
+	if mute_target_hits and family in [&"impact", &"boss_hit"]:
 		return null
 	var settings: Dictionary = FAMILIES[family]
 	var now := Time.get_ticks_msec()
@@ -236,13 +156,6 @@ func _start(stream: AudioStream, family: StringName, at: Vector2, volume_db: flo
 	voice.global_position = at
 	voice.play()
 	return voice
-
-## Applies the O key choice. Looping sounds keep their own player, so they call this directly.
-func resolve(stream: AudioStream) -> AudioStream:
-	if stream == null:
-		return null
-	var swaps := OLD_SOUNDS if use_old_sounds else NEW_SOUNDS
-	return swaps.get(stream.resource_path, stream)
 
 func _free_voice(family: StringName, steal: bool) -> AudioStreamPlayer2D:
 	var oldest: AudioStreamPlayer2D = null

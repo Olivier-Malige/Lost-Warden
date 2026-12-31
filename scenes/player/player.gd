@@ -270,7 +270,7 @@ func _start_beam() -> void:
 	continuous_beam.extra_targets = loadout.beam_extra_targets
 	continuous_beam.modifiers = loadout.acquired_ranks
 	continuous_beam.activate(id_Player, continuous_beam.damage, beam_heat.in_red_zone())
-	var start_db := 0.0 if Sfx.use_old_sounds else lerpf(COLD_BEAM_START_DB, 0.0, beam_heat.power())
+	var start_db := lerpf(COLD_BEAM_START_DB, 0.0, beam_heat.power())
 	Sfx.play(normal_beam_audio.stream, &"beam", global_position, normal_beam_audio.volume_db + start_db)
 	play_shot_recoil(2.0, 0.1)
 	Events.screen_shake_requested.emit(2.0, 0.1)

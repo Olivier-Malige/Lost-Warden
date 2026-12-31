@@ -418,7 +418,7 @@ func _hit_something(dmg: float = 0.0, impact_feedback := true) -> void:
 	if _elite_indicator:
 		_elite_indicator.set_health(life)
 	if impact_feedback:
-		if elite and not Sfx.use_old_sounds:
+		if elite:
 			Sfx.play(ELITE_HIT_SOUND, &"impact", global_position)
 		else:
 			Sfx.play_from($sound_Hit, &"impact")

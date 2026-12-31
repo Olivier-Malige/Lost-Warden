@@ -45,7 +45,7 @@ func _ready() -> void:
 func _on_boss_started(_id: StringName, display_name: String, _maximum: float) -> void:
 	_boss_name = display_name.to_upper()
 	_play("WARNING", ALERT, _boss_name, true)
-	_audio.stream = Sfx.resolve(WARNING_SOUND)
+	_audio.stream = WARNING_SOUND
 	_audio.play()
 
 func _on_boss_wreck_exploded() -> void:
