@@ -6,9 +6,20 @@ func _ready() -> void:
 	var m = load("res://scenes/menu/menu.tscn").instantiate()
 	add_child(m)
 	m.set_mode(m.MENU_START)
-	var menu_center: CenterContainer = m.get_node("Center")
-	menu_center.offset_top = 148.0
 	_animate_title()
+
+	var update_check := UpdateCheck.new()
+	update_check.update_found.connect(_show_update_notice)
+	update_check.update_found.connect(m.show_update)
+	add_child(update_check)
+	if not UpdateCheck.available.is_empty():
+		_show_update_notice()
+
+
+func _show_update_notice() -> void:
+	var version: Label = $TitleArea/Title/Version
+	version.text += "  //  NEW VERSION %s AVAILABLE" % UpdateCheck.available
+	version.add_theme_color_override("font_color", Color(0.839216, 0.839216, 0.32549))
 
 
 func _animate_title() -> void:

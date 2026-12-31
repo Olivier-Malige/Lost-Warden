@@ -5,7 +5,7 @@ enum {
 	OPTION_RESUME, OPTION_RESTART, OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE,
 	OPTION_EXIT, OPTION_FULLSCREEN, OPTION_EFFECTS, OPTION_DISCORD,
 	OPTION_DISPLAY, OPTION_BRIGHTNESS, OPTION_CONTRAST,
-	OPTION_LAUNCH, OPTION_SHIP1, OPTION_SHIP2
+	OPTION_LAUNCH, OPTION_SHIP1, OPTION_SHIP2, OPTION_UPDATE
 }
 enum {MODE_SOLO, MODE_COOP}
 enum {MENU_START, MENU_OPTIONS, MENU_PAUSE, MENU_CONTROLLER, MENU_DISPLAY, MENU_SHIPS}
@@ -37,6 +37,7 @@ const OPTION_NODES := {
 	OPTION_CONTRAST: BUTTON_GROUP + "/contrast",
 	OPTION_SHIP1: BUTTON_GROUP + "/ship1",
 	OPTION_SHIP2: BUTTON_GROUP + "/ship2",
+	OPTION_UPDATE: BUTTON_GROUP + "/update",
 }
 
 var config = global.saveData.config
@@ -85,6 +86,8 @@ func set_mode(menu_mode: int) -> void:
 	match menu_mode:
 		MENU_START:
 			enabled = [OPTION_SOLO, OPTION_COOP, OPTION_OPTIONS, OPTION_HISCORE, OPTION_DISCORD, OPTION_EXIT]
+			if not UpdateCheck.available.is_empty():
+				enabled.append(OPTION_UPDATE)
 		MENU_OPTIONS:
 			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_EFFECTS, OPTION_DISPLAY]
 			_set_toggle(BUTTON_GROUP + "/music", "MUSIC : ", config.music)
@@ -165,7 +168,7 @@ func _set_presentation(menu_mode: int) -> void:
 	get_node(BUTTON_GROUP + "/exit").text = exit_label
 	match menu_mode:
 		MENU_START:
-			top = 205.0
+			top = 148.0
 			bottom = -17.5
 		MENU_PAUSE:
 			top = 160.0
@@ -260,6 +263,22 @@ func _on_discord_button_down() -> void:
 	$sound_select.playing = true
 	_release_gameplay_input()
 	OS.shell_open(DISCORD_URL)
+
+
+# The version check can answer while the start page is already open: add the button without moving the focus.
+func show_update() -> void:
+	if _menu_mode != MENU_START:
+		return
+	var button: Button = get_node(OPTION_NODES[OPTION_UPDATE])
+	button.focus_mode = Control.FOCUS_ALL
+	button.disabled = false
+	button.show()
+
+
+func _on_update_button_down() -> void:
+	$sound_select.playing = true
+	_release_gameplay_input()
+	OS.shell_open(UpdateCheck.PAGE_URL)
 
 
 func _on_options_button_down() -> void:
