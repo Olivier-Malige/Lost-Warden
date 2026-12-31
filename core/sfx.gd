@@ -142,6 +142,8 @@ const VARIATIONS := {
 }
 
 var use_old_sounds := false
+## Set around a hit whose weapon has its own contact sound, so the target's hit does not cover it.
+var mute_target_hits := false
 var _voices: Dictionary[StringName, Array] = {}
 var _last_played: Dictionary[AudioStream, int] = {}
 var _rng := RandomNumberGenerator.new()
@@ -210,6 +212,8 @@ func stop_held(ticket: int) -> void:
 
 func _start(stream: AudioStream, family: StringName, at: Vector2, volume_db: float, pitch := 1.0) -> AudioStreamPlayer2D:
 	if stream == null or not _voices.has(family):
+		return null
+	if mute_target_hits and not use_old_sounds and family in [&"impact", &"boss_hit"]:
 		return null
 	stream = resolve(stream)
 	if stream == null:

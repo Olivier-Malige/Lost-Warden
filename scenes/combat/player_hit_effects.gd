@@ -362,7 +362,10 @@ func resolve_satellite_contact(owner_id: StringName, target: Area2D, base: float
 	var hit := create_hit(owner_id, base, base * multiplier, modifiers, PlayerHitSnapshot.Kind.SATELLITE, critical_chance)
 	if hit == null:
 		return false
+	var sfx := get_node("/root/Sfx")
+	sfx.mute_target_hits = true
 	var accepted := resolve_hit(hit, target, true, at)
+	sfx.mute_target_hits = false
 	release_root(hit)
 	return accepted
 
