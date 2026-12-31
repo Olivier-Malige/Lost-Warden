@@ -27,7 +27,7 @@ Do **not** bring back `src/`, `Scripts/`, `Scenes/`, `Prefabs/`, `Fonts/`, `Soun
 Editable sources (Aseprite, GIMP, FL Studio, art references, Lua generators) live in the private `analog-sorcery-sources` repository, cloned next to this one. Paths under `assets/sources/`, `assets/art/` or `scripts/art/*.lua` found in docs and JSON files are relative to its `lost-warden/` folder; superseded ones only remain in this repository's history, at `88866f8`. Commit only exported files here.
 
 Main scene: `res://scenes/main/main.tscn`.  
-Committed autoloads: `global` → `core/global.gd`, `Events` → `core/events.gd`, `PostHog` → `addons/posthog/posthog.gd` (third-party SDK), `Telemetry` → `core/telemetry.gd` (only caller of `PostHog`; see [`docs/telemetry_plan.md`](docs/telemetry_plan.md)).
+Committed autoloads: `global` → `core/global.gd`, `Events` → `core/events.gd`, `Sfx` → `core/sfx.gd`, `PostHog` → `addons/posthog/posthog.gd` (third-party SDK), `Telemetry` → `core/telemetry.gd` (only caller of `PostHog`; see [`docs/telemetry_plan.md`](docs/telemetry_plan.md)).
 
 ## Naming
 
@@ -42,6 +42,7 @@ Committed autoloads: `global` → `core/global.gd`, `Events` → `core/events.gd
 - Waves: edit `data/waves/*.tres` / `wave_catalog.tres`; runtime is `scenes/waves/wave_spawner.gd`.
 - Weapons and upgrades are resources (`WeaponDefinition`, `UpgradeDefinition`, `PlayerLoadout`). Prefer data over hardcoded stats.
 - Player logic stays split: `player.gd`, `player_weapons.gd`, `player_vitals.gd`, `player_loadout.gd`.
+- Frequent one-shot sounds (player shots, impacts, explosions, enemy shots) go through `Sfx.play_from()`, which caps voices per family. Plan: [`docs/audio_rework_plan.md`](docs/audio_rework_plan.md).
 - Shots go through `ProjectilePool` (`scenes/combat/projectile_pool.gd`).
 - Collision layers are named in `project.godot` (`player`, `enemy`, `player_shot`, `enemy_shot`, `pickup`, `asteroid`). Scripts preload `core/collision_layers.gd` instead of raw bitmasks.
 - Keep `global.Debug` and F1–F6 debug actions.

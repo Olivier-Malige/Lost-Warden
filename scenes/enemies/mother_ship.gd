@@ -4,6 +4,8 @@ const MountedTurretScene := preload("res://scenes/enemies/mother_ship_turret.tsc
 const STARBOARD_TURRET_TEXTURE := preload("res://assets/sprites/enemies/carrier_starboard_turret.png")
 const MotherShipShot := preload("res://scenes/combat/mother_ship_shot.tscn")
 const GLOW_SHADER := preload("res://scenes/enemies/carrier_glow.gdshader")
+# Its blow is placed at TELEGRAPH_TIME, when the hull snaps open.
+const ARRIVAL_SOUND := preload("res://assets/audio/sfx/enemies/mother_ship_arrival.wav")
 const TELEGRAPH_TIME := 0.28
 const MATERIALIZE_TIME := 0.12
 const WARP_COLOR := Color(0.5, 1.6, 1.8, 0.8)
@@ -22,6 +24,7 @@ enum ArrivalState { TELEGRAPH, MATERIALIZING, ACTIVE }
 var anchor_index := -1
 var _arrival_state := ArrivalState.TELEGRAPH
 var _arrival_elapsed := 0.0
+var _arrival_sound := 0
 var _mounted_turrets: Array[TurretEnemy] = []
 var _fan_side_reversed := false
 var _attack_step := 0
@@ -82,7 +85,7 @@ func _on_ShootTimer_timeout() -> void:
 		if is_instance_valid(turret) and not turret.destroyed:
 			turret.trigger_burst()
 		return
-	$sound_Shooting.playing = true
+	Sfx.play_from($sound_Shooting, &"enemy_shot_heavy")
 	for index in HULL_FAN_ANGLES.size():
 		var muzzle := _left_front_cannon if (index + int(_fan_side_reversed)) % 2 == 0 else _right_front_cannon
 		var velocity := Vector2.DOWN.rotated(deg_to_rad(HULL_FAN_ANGLES[index])) * HULL_SHOT_SPEED
@@ -152,6 +155,7 @@ func _begin_teleport() -> void:
 	$Sprite2D.scale = WARP_STREAK
 	_set_turrets_visible(false)
 	_teleport_timer.start(TELEGRAPH_TIME)
+	_arrival_sound = Sfx.play_held(ARRIVAL_SOUND, &"mother_ship_arrival", global_position)
 
 # A thin warp streak flickers on the anchor, then the hull snaps open to full size in a flash.
 func _on_teleport_timer_timeout() -> void:
@@ -196,6 +200,7 @@ func _discard_without_reward() -> void:
 func _destroy() -> void:
 	if destroyed:
 		return
+	Sfx.stop_held(_arrival_sound)
 	_shoot_timer.stop()
 	_teleport_timer.stop()
 	for turret in _mounted_turrets:

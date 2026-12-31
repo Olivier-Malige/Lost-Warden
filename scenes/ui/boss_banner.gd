@@ -2,7 +2,7 @@ class_name BossBanner
 extends Control
 
 const FONT := preload("res://assets/fonts/slkscr.ttf")
-const WARNING_SOUND := preload("res://assets/audio/sfx/ui/menu_start.wav")
+const WARNING_SOUND := preload("res://assets/audio/sfx/ui/boss_warning.wav")
 # The playfield between the HUD rails (see world.gd), so the banner never covers the side columns.
 const LEFT := 104.0
 const WIDTH := 432.0
@@ -35,7 +35,6 @@ func _ready() -> void:
 	_title = _label(16, BAND + 5)
 	_subtitle = _label(10, BAND + 27)
 	_audio = AudioStreamPlayer.new()
-	_audio.stream = WARNING_SOUND
 	_audio.bus = &"Sounds"
 	add_child(_audio)
 	Events.boss_started.connect(_on_boss_started)
@@ -46,9 +45,13 @@ func _ready() -> void:
 func _on_boss_started(_id: StringName, display_name: String, _maximum: float) -> void:
 	_boss_name = display_name.to_upper()
 	_play("WARNING", ALERT, _boss_name, true)
+	_audio.stream = WARNING_SOUND
 	_audio.play()
 
 func _on_boss_wreck_exploded() -> void:
+	# The act 2 debug shortcut emits this without any boss.
+	if _boss_name.is_empty():
+		return
 	_play(_boss_name, GOLD, "DESTROYED", false)
 
 func _play(title: String, color: Color, subtitle: String, blinking: bool) -> void:

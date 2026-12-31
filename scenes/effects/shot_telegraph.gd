@@ -26,6 +26,8 @@ var _left := 0.0
 var _aim := Vector2.ZERO
 var _radius_scale := 1.0
 var _was_drawn := false
+var _charge_sound := 0
+var _last_time_left := 0.0
 
 
 static func attach(holder: Node2D, muzzles: Array[Node2D], timer: Timer = null, p_lead := NORMAL_LEAD, p_radius := 7.0, turn_with: Node2D = null) -> ShotTelegraph:
@@ -62,11 +64,13 @@ func charge(duration: float, aim := Vector2.ZERO, radius_scale := 1.0) -> void:
 	_left = _duration
 	_aim = aim
 	_radius_scale = radius_scale
+	_play_sound(_duration)
 	queue_redraw()
 
 
 func cancel() -> void:
 	_left = 0.0
+	_stop_sound()
 	queue_redraw()
 
 
@@ -85,9 +89,32 @@ func progress() -> float:
 func _process(delta: float) -> void:
 	_left = maxf(_left - delta, 0.0)
 	var active := progress() >= 0.0
+	if not active:
+		_stop_sound()
+	elif _left <= 0.0:
+		# A volley timer as short as the lead never leaves its window, so its restart marks a new volley.
+		if not _was_drawn or _timer.time_left > _last_time_left:
+			_play_sound(_timer.time_left)
+		_last_time_left = _timer.time_left
 	if active or _was_drawn:
 		queue_redraw()
 	_was_drawn = active
+
+
+func _exit_tree() -> void:
+	_stop_sound()
+
+
+# Looked up by path so tests can load this class before the autoloads exist.
+func _play_sound(duration: float) -> void:
+	_stop_sound()
+	_charge_sound = get_node("/root/Sfx").play_charge(duration, global_position)
+
+
+func _stop_sound() -> void:
+	if _charge_sound > 0:
+		get_node("/root/Sfx").stop_held(_charge_sound)
+		_charge_sound = 0
 
 
 func _draw() -> void:

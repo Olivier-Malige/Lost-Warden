@@ -2,6 +2,9 @@ extends Node2D
 
 const SHEET := preload("res://assets/sprites/player/reflector_sphere.png")
 const BREAK_DURATION := 0.22
+const REFLECT_SOUND := preload("res://assets/audio/sfx/player/shield_reflect.wav")
+const BREAK_SOUND := preload("res://assets/audio/sfx/player/shield_break.wav")
+const RETURN_SOUND := preload("res://assets/audio/sfx/player/shield_return.wav")
 
 var _team := 0
 var _age := 0.0
@@ -29,18 +32,18 @@ func impacted() -> void:
 	_flash = 0.12
 
 func reflected() -> void:
-	if not $sound_trowback.playing: $sound_trowback.play()
+	Sfx.play(REFLECT_SOUND, &"shield", global_position)
 	FlashDisc.spawn(_world(), global_position, _tint(), 14.0, 0.14, FlashDisc.IMPACT_LIMIT)
 
 func ruptured() -> void:
 	_rupture = BREAK_DURATION
-	if $SoundBreak.stream: $SoundBreak.play()
+	Sfx.play(BREAK_SOUND, &"shield", global_position)
 	PixelBurst.spawn(_world(), global_position, PackedColorArray([PixelBurst.IVORY, Color("b979c8"), _tint()]), 20, 140.0, 0.4)
 	FlashDisc.spawn(_world(), global_position, Color("b979c8"), 24.0, 0.22)
 
 func returned() -> void:
 	_return = 0.12
-	if $SoundReturn.stream: $SoundReturn.play()
+	Sfx.play(RETURN_SOUND, &"shield", global_position)
 
 func _render() -> void:
 	visible = _charges > 0 or _rupture > 0.0

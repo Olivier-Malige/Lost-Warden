@@ -305,6 +305,41 @@ func _test_cancellation() -> void:
 	_check(not spawner._boss.combat_active and _shots().is_empty(), "run stop leaves no active boss attacks or enemy projectiles")
 	spawner.free()
 
+func _test_act_two_shortcut() -> void:
+	var main := Node.new()
+	root.add_child(main)
+	main.set_script(load("res://scenes/main/main.gd"))
+	main.process_mode = Node.PROCESS_MODE_ALWAYS
+	main.worldScreen = true
+	var world := Node2D.new()
+	world.name = "world"
+	main.add_child(world)
+	var spawner = _make_spawner(47, false, world)
+	spawner.name = "waveGenerator"
+	var background = load("res://scenes/world/background.tscn").instantiate()
+	background.wave_theme_enabled = true
+	root.add_child(background)
+	var key := InputEventKey.new()
+	key.keycode = KEY_K
+	key.pressed = true
+	_check(key.is_action_pressed("debug_act_two"), "K maps to the act 2 shortcut")
+	_globals.Debug = false
+	main._input(key)
+	_check(spawner.director.victories == 0, "the act 2 shortcut is disabled outside debug mode")
+	_globals.Debug = true
+	main._input(key)
+	_check(background._act_two, "the act 2 shortcut turns the background red")
+	_check(spawner.director.victories == 1 and spawner.director.elapsed >= 300.0, "the act 2 shortcut counts one victory at the first boss milestone")
+	spawner._physics_process(0.01)
+	await process_frame
+	_check(spawner.director.state == EncounterDirector.State.REGULAR and spawner.director.encounter.family != WaveDefinition.Family.OPENING, "act 2 encounters start at once, without a boss")
+	_check(is_equal_approx(spawner.director.next_boss_at, 600.0), "the next boss stays five minutes away")
+	main._input(key)
+	_check(spawner.director.victories == 1, "the act 2 shortcut cannot be used twice")
+	spawner.stop_run()
+	background.free()
+	main.free()
+
 func _test_partner_death() -> void:
 	_globals.coop = true
 	var world = load("res://scenes/world/world.tscn").instantiate()
@@ -437,6 +472,7 @@ func _run() -> void:
 	await _test_fight(false)
 	await _test_fight(true)
 	await _test_cancellation()
+	await _test_act_two_shortcut()
 	await _test_partner_death()
 	var trace := await _seeded_trace(81, false)
 	_check(trace == await _seeded_trace(81, true), "identical seeds reproduce boss movement and reinforcements despite cosmetic/reward RNG noise")

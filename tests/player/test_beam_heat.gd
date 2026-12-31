@@ -51,6 +51,19 @@ func _early_release() -> void:
 	_run_heat(heat, 0.5, false)
 	_check(heat.heat < before and heat.heat > before * 0.5 and not heat.overheated, "an early release cools the beam little by little")
 
+func _beam_one_shots() -> Array:
+	return root.get_node("Sfx")._voices[&"beam"].filter(func(voice): return voice.playing).map(func(voice): return voice.stream.resource_path.get_file())
+
+func _end_sounds(player: Node, prefix: String) -> void:
+	var sfx := root.get_node("Sfx")
+	for overheat in [false, true]:
+		player._start_beam()
+		for voice in sfx._voices[&"beam"]: voice.stop()
+		if overheat: player._overheat_beam()
+		else: player._stop_beam()
+		_check(_beam_one_shots() == [prefix + ("beam_overheat.wav" if overheat else "beam_stop.wav")], "a beam ends on its own stop or overheat sound, never both")
+		_check(not player.continuous_beam.beam_audio.playing and not player.continuous_beam.hot_audio.playing, "both beam loops end with the beam")
+
 func _live_player() -> void:
 	root.get_node("global").coop = true
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
@@ -82,6 +95,8 @@ func _live_player() -> void:
 	player.apply_upgrade(POWER)
 	player._update_beam_heat(STEP)
 	_check(bars[0].full_power < bars[1].full_power, "beam power widens the red zone on its own bar")
+	_end_sounds(player, "")
+	_end_sounds(partner, "player2_")
 	player.cool_beam()
 	_check(bars[0].heat == 0.0, "a lost ship leaves a cold bar")
 	world.free()

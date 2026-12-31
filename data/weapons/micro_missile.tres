@@ -16,5 +16,6 @@ projectile_speed = 240.0
 turn_speed_degrees = 240.0
 projectile_lifetime = 1.8
 active_limit = 3
+volley_delay = 0.1
 collision_sizes = PackedVector2Array(3, 6, 4, 8, 5, 10)
 collision_offsets = PackedVector2Array(0, -1, 0, -2, 0, -3)

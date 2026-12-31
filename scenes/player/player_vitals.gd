@@ -29,7 +29,7 @@ func hit(_dmg := 1, continuous_damage := false, body_contact := false, source: S
 	if not continuous_damage:
 		HitStop.trigger(player.get_tree(), HIT_STOP_DEATH if player.energy <= 1 else HIT_STOP)
 	if player.energy > 1:
-		player.hit_audio.playing = true
+		Sfx.play_from(player.hit_audio, &"player_hit")
 		player.energy -= 1
 		player.update_energy()
 		player.touched_reset_timer.start()
@@ -43,7 +43,7 @@ func hit(_dmg := 1, continuous_damage := false, body_contact := false, source: S
 	else:
 		player.energy = 0
 		player.reset_weapon_input()
-		player.explosion_audio.playing = true
+		Sfx.play_from(player.explosion_audio, &"player_death")
 		player.update_energy()
 		player.play_death_effect()
 		player.animation_player.play(Player.EXPLODE_ANIMATION)

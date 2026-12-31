@@ -5,6 +5,8 @@ enum Role { DIVER, BOMBER, SNIPER, STALKER, BASTION, COMMANDER }
 signal reinforcement_signal
 
 const SHOT := preload("res://scenes/combat/tie_shot.tscn")
+# Revs for exactly DIVE_WIND_UP, then rushes with the dive.
+const DIVE_SOUND := preload("res://assets/audio/sfx/enemies/dive_rush.wav")
 const DIVE_WIND_UP := 0.85
 const AIM_LANE := 70.0
 const COMMAND_RING := 19.0
@@ -41,6 +43,7 @@ var _entry := Vector2.ZERO
 var _stop := Vector2.ZERO
 var _horizontal := 1.0
 var _started_attack := false
+var _charge_sound := 0
 var _facing := 0.0
 var _last_position := Vector2.ZERO
 
@@ -139,6 +142,10 @@ func _begin_attack() -> void:
 		Role.COMMANDER:
 			_left = 0.7
 	_wind_up = _left
+	if role == Role.DIVER:
+		_charge_sound = Sfx.play_held(DIVE_SOUND, &"dive_rush", global_position)
+	else:
+		_charge_sound = Sfx.play_charge(_wind_up, global_position)
 
 func _telegraph(delta: float) -> void:
 	if role == Role.DIVER:
@@ -175,7 +182,7 @@ func _execute() -> void:
 			_fire_fan(5, 0.22, 165.0)
 			_left = 0.45 * fire_delay_multiplier
 		Role.COMMANDER:
-			$sound_Shooting.play()
+			Sfx.play_from($sound_Shooting, &"enemy_shot_heavy")
 			_flash_hit(true)
 			reinforcement_signal.emit()
 
@@ -204,7 +211,7 @@ func _fire_fan(count: int, angle: float, speed: float) -> void:
 	var cap := 128 if global.coop else 96
 	if active + count > cap:
 		return
-	$sound_Shooting.play()
+	Sfx.play_from($sound_Shooting, &"enemy_shot" if role == Role.STALKER else &"enemy_shot_heavy")
 	for index in count:
 		var direction := _aim.rotated((index - (count - 1) * 0.5) * angle)
 		var shot := _spawn_shot_velocity(SHOT, global_position + direction * 10.0, direction * speed) as Node2D
@@ -212,8 +219,13 @@ func _fire_fan(count: int, angle: float, speed: float) -> void:
 
 func _destroy() -> void:
 	super._destroy()
+	Sfx.stop_held(_charge_sound)
 	_hull_sprite.hide()
 	queue_redraw()
+
+func _exit_tree() -> void:
+	super._exit_tree()
+	Sfx.stop_held(_charge_sound)
 
 func _draw() -> void:
 	if destroyed or not is_node_ready():

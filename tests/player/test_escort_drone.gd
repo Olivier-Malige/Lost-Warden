@@ -77,6 +77,7 @@ func run() -> void:
 	await movement_and_reactors()
 	await trail_following()
 	await capacity()
+	await reply_timing()
 	await beam_cadence()
 	await modifiers_and_contacts()
 	await chain_exclusion()
@@ -99,6 +100,11 @@ func rank_and_flight(rank: int, boosted: bool) -> void:
 	p1.weapons.update_autonomous(20)
 	check(effects.get_debug_snapshot().requests == 0 and drone.flash == 0, "escorts never fire on their own, even with an enemy in reach")
 	p1.weapons.fire_primary()
+	p1.weapons.update_autonomous(p1.loadout.fire_delay * 0.4)
+	materialize_bolts()
+	check(active_bolts().is_empty(), "escorts wait before answering the main shot")
+	p1.weapons.update_autonomous(p1.loadout.fire_delay * 0.2)
+	p1.weapons.update_autonomous(p1.loadout.fire_delay * 0.4)
 	materialize_bolts()
 	check(active_bolts().size() == UPGRADE.support_count(rank) and get_nodes_in_group(&"escort_drone").size() == UPGRADE.support_count(rank), "each main shot sends exactly one bolt per escort")
 	var expected: float = UPGRADE.rank_value(rank) * (2.25 if boosted else 1.0)
@@ -195,6 +201,38 @@ func capacity() -> void:
 	await settle()
 	check(active_bolts().is_empty() and effects.get_debug_snapshot().reservations == 0, "expiry clears all root leases and active capacity")
 	check(UPGRADE.weapon.active_limit >= ceili(2 * UPGRADE.weapon.projectile_lifetime / p1.STATS.shoot_delay_min), "the cap never starves two escorts at the fastest cadence")
+
+func reply_timing() -> void:
+	await reset_case()
+	equip(p1, 1)
+	var weapons = p1.weapons
+	var half: float = p1.loadout.fire_delay * weapons.ESCORT_REPLY
+	for shot in 3:
+		weapons.fire_primary()
+		weapons.update_autonomous(half * 0.9)
+		check(effects.get_debug_snapshot().reservations == shot, "an escort holds its bolt until half the fire delay")
+		if shot == 1: p1.loadout.apply_foundation(&"fire_rate")
+		weapons.update_autonomous(half * 0.2)
+		weapons.update_autonomous(half * 0.9)
+		check(effects.get_debug_snapshot().reservations == shot + 1, "each main shot is answered exactly once, even when the fire rate changes meanwhile")
+	weapons.fire_primary()
+	p1.position.x += 40
+	weapons.follow_escorts()
+	var muzzle: Vector2 = weapons.escort.muzzle.global_position
+	weapons.update_autonomous(half * 1.1)
+	materialize_bolts()
+	check(active_bolts().any(func(bolt): return bolt.global_position.is_equal_approx(muzzle)), "the bolt leaves from where the escort is when it fires")
+	var sent: int = effects.get_debug_snapshot().reservations
+	weapons.fire_primary()
+	weapons.stop_support()
+	weapons.sync_support()
+	weapons.update_autonomous(half * 1.1)
+	check(effects.get_debug_snapshot().reservations == sent, "removing the escorts cancels their pending answer")
+	weapons.fire_primary()
+	p1.state = p1.State.DYING
+	weapons.update_autonomous(half * 1.1)
+	check(effects.get_debug_snapshot().reservations == sent, "no escort answers for a dying ship")
+	p1.state = p1.State.ACTIVE
 
 func beam_cadence() -> void:
 	await reset_case()
@@ -361,6 +399,7 @@ func native_presentation() -> void:
 			equip(player, 3)
 			enemy(StringName("native_" + player.id_Player), player.position + Vector2(50 if player.id_Player == "player1" else -50, -120), 100)
 			player.weapons.fire_primary()
+			player.weapons.update_autonomous(player.loadout.fire_delay)
 		stage = previous
 		await create_timer(0.1).timeout
 		await RenderingServer.frame_post_draw

@@ -59,6 +59,7 @@ godot --headless -s tests/test_xp_orbs.gd
 | F10 | Paused full [debug inspector](docs/debug_screen.md) |
 | F11 | Compact metrics |
 | F12 | Start the boss now |
+| K | Skip to act 2, as if the first boss was just beaten |
 
 ### Telemetry key (optional)
 

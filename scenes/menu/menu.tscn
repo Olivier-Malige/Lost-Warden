@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scenes/menu/menu.gd" id="1"]
 [ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu.wav" id="3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_select.wav" id="4"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_start.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_move.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_confirm.wav" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_launch.wav" id="5"]
 [ext_resource type="Script" path="res://scenes/menu/option_slider.gd" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/menu/brightness_gauge.tscn" id="7"]
 
@@ -534,21 +534,18 @@ text = "EXIT"
 
 process_mode = 3
 stream = ExtResource( 3 )
-volume_db = -10.0
 bus = &"Sounds"
 
 [node name="sound_select" type="AudioStreamPlayer" parent="."]
 
 process_mode = 3
 stream = ExtResource( 4 )
-volume_db = -10.0
 bus = &"Sounds"
 
 [node name="sound_start" type="AudioStreamPlayer" parent="."]
 
 process_mode = 3
 stream = ExtResource( 5 )
-volume_db = -5.0
 bus = &"Sounds"
 
 [connection signal="button_down" from="Center/Panel/Margin/Content/buttonGroup/return" to="." method="_on_return_button_down"]

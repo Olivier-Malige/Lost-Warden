@@ -77,6 +77,7 @@ func _test_parts(coop: bool) -> void:
 	var shot = _shoot(stage, port.global_position)
 	await _settle()
 	_check(port.life == expected - 10.0 and starboard.life == expected and boss.life == core_health, "a real projectile damages only the cannon it touches")
+	_check(root.get_node("Sfx")._voices[&"boss_hit"].any(func(voice): return voice.playing), "a cannon hit plays the boss hit sound")
 	_check(shot.get_meta("pooled", false), "a cannon hit recycles the player projectile safely after physics")
 	var sprite = boss.get_node("Sprite2D")
 	_check(sprite.material.shader == boss.PART_HIT_SHADER and sprite.get_instance_shader_parameter(&"port_hit_flash") > 0.0 and sprite.get_instance_shader_parameter(&"starboard_hit_flash") == 0.0, "cannon hits flash only the struck side through its shader parameter")

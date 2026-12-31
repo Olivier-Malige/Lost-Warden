@@ -178,6 +178,17 @@ func boss_defeated() -> void:
 	state = State.RECOVERY
 	recovery_left = 8.0
 
+# Debug: same clock and state as a first boss beaten on schedule, without its recovery pause.
+func skip_to_act_two() -> bool:
+	if state != State.REGULAR or victories > 0:
+		return false
+	elapsed = maxf(elapsed, next_boss_at)
+	regular_elapsed = maxf(regular_elapsed, next_boss_at)
+	state = State.BOSS
+	boss_defeated()
+	recovery_left = 0.0
+	return true
+
 func health_multiplier(maximum := 1.20) -> float:
 	return lerpf(1.0, maximum, clampf(_enemy_health_curve.sample(regular_elapsed), 0.0, 1.0))
 

@@ -14,5 +14,7 @@ enum Kind { PRIMARY, SIDE, MICRO_MISSILE, DRONE_BOLT }
 @export var turn_speed_degrees := 0.0
 @export var projectile_lifetime := 0.0
 @export var active_limit := 0
+## Seconds between two projectiles of the same volley.
+@export var volley_delay := 0.0
 @export var collision_sizes: PackedVector2Array = []
 @export var collision_offsets: PackedVector2Array = []

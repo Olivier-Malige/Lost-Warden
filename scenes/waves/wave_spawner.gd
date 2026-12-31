@@ -874,6 +874,15 @@ func debug_start_boss() -> void:
 	if director.state == EncounterDirector.State.REGULAR:
 		_begin_boss(true)
 
+func debug_start_act_two() -> void:
+	if not global.Debug or not _running or get_tree().paused or not director.skip_to_act_two():
+		return
+	_cancel_formations()
+	_clear_combat(false)
+	_repair_due = true
+	# Turns the background red without a boss_defeated event, which would send false telemetry.
+	Events.boss_wreck_exploded.emit()
+
 func debug_skip_encounter() -> void:
 	if not global.Debug or not _running or get_tree().paused:
 		return

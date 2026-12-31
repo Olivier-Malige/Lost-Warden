@@ -62,9 +62,8 @@ func _on_area_entered(area: Area2D) -> void:
 	# Reached through the tree: this script is preloaded by wave data before autoloads register.
 	get_node("/root/Events").upgrade_feedback_requested.emit(area.id_Player, "HULL +%d" % amount, false)
 	get_node("/root/Events").repair_collected.emit(StringName(area.id_Player), amount)
-	$PickupAudio.play()
-	await $PickupAudio.finished
-	queue_free()
+	get_node("/root/Sfx").play_from($PickupAudio, &"repair_pickup")
+	call_deferred("queue_free")
 
 func _on_screen_exited() -> void:
 	if not collected:

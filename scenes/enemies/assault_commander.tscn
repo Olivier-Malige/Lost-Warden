@@ -6,6 +6,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/assault_commander.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/assault_commander_elite.png" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemies/enemy_shot_heavy.wav" id="6"]
 
 [node name="AssaultCommander" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -14,3 +15,6 @@ role = 5
 hull_texture = ExtResource("4")
 elite_hull_texture = ExtResource("5")
 hull_flip_v = false
+
+[node name="sound_Shooting" parent="." index="8"]
+stream = ExtResource("6")

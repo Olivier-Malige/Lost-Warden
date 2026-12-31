@@ -186,6 +186,8 @@ func _debug_cheats(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("debug_boss"):
 		$world/waveGenerator.debug_start_boss()
+	elif event.is_action_pressed("debug_act_two"):
+		$world/waveGenerator.debug_start_act_two()
 	else:
 		for action in PLAYER_CHEATS:
 			if event.is_action_pressed(action):

@@ -54,11 +54,13 @@ func play_critical_feedback() -> void:
 	if not destroyed and not armored:
 		critical_hit.emit()
 
-func _hit_something(damage: float = 0.0, _feedback := true) -> void:
+func _hit_something(damage: float = 0.0, impact_feedback := true) -> void:
 	if armored or destroyed or damage <= 0.0 or not get_parent().can_damage_parts():
 		return
 	life = maxf(life - damage, 0.0)
 	hit.emit()
+	if impact_feedback:
+		Sfx.play(get_parent().HIT_SOUND, &"boss_hit", global_position)
 	if life <= 0.0:
 		destroyed = true
 		disable_collision()

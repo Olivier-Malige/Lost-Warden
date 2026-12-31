@@ -89,6 +89,7 @@ func reset_case() -> void:
 		player.state = player.State.ACTIVE
 		player.loadout.reset()
 		player.weapons.missile_wait = 0.0
+		player.weapons.volley_left = 0
 		player.position = Vector2(200 if player == p1 else 450, 350)
 	effects.start([p1, p2], globals.run_random)
 	accepted.clear()
@@ -111,12 +112,19 @@ func cadence_and_damage() -> void:
 			var target = enemy(&"cadence", p1.primary_origin.global_position + Vector2(0, -120), 100)
 			await settle()
 			var emitted: Array[float] = []
+			var volley: Array[float] = []
 			for frame in 200:
 				p1.weapons.update_autonomous(1.0 / 60.0)
 				materialize()
 				if active().is_empty(): continue
-				emitted.append(frame / 60.0)
-				check(active().size() == rank, "the emitter produces one, two or three missiles per ranked volley")
+				check(active().size() == 1, "missiles of a volley leave one at a time")
+				if volley.is_empty() or frame / 60.0 - volley[0] > 0.3:
+					check(volley.is_empty() or volley.size() == rank, "the emitter produces one, two or three missiles per ranked volley")
+					volley.clear()
+					emitted.append(frame / 60.0)
+				else:
+					check(absf(frame / 60.0 - volley[-1] - weapon.volley_delay) <= 1.0 / 60.0 + 0.0001, "missiles of a volley are spaced by the authored delay")
+				volley.append(frame / 60.0)
 				for shot in active():
 					check(is_equal_approx(shot.damage, [0.9, 1.1, 1.3][rank - 1] * (2.25 if maximum else 1.0)), "emitted missile damage applies its rank and the common multiplier once")
 					check(shot.hit_snapshot.kind() == PlayerHitSnapshot.Kind.MISSILE and shot.steering_target.get_ref() == target, "autonomous emissions own direct missile snapshots and acquire the nearest target")
@@ -348,8 +356,9 @@ func destroyed_target_reacquisition() -> void:
 	var side = enemy(&"side_replacement", Vector2(250, 360))
 	var behind = enemy(&"rear_replacement", Vector2(250, 370))
 	await settle()
-	p1.weapons.update_autonomous(0)
-	materialize()
+	for index in 3:
+		p1.weapons.update_autonomous(0.0 if index == 0 else weapon.volley_delay)
+		materialize()
 	var volley := active()
 	check(volley.size() == 3 and volley.all(func(shot): return shot.steering_target.get_ref() == target), "all three actual volley emissions initially track the same nearest forward enemy")
 	volley[0].position = target.position

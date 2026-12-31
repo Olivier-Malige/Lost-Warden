@@ -111,7 +111,6 @@ func _run() -> void:
 	player.position = Vector2(500, 350)
 	player.set_physics_process(false)
 	player.apply_upgrade(load("res://data/upgrades/foundation/shield.tres"))
-	player.shield.get_node("sound_trowback").stream = null
 	orb.speedX = 35.0
 	orb.speedY = 145.0
 	orb.position = player.position + Vector2(0, -18)

@@ -24,6 +24,8 @@ In compact mode, existing debug controls remain active: F1/F2 lower/raise danger
 
 **F12** launches the next eligible boss immediately during active regular gameplay. Close F10 or the pause menu first. It cancels normal pending formations, clears enemies/projectiles through the usual boss-entry path, and preserves player upgrades, score, survival/regular time and danger. Repeated/held presses cannot overlap a boss; boss/recovery states, stopped runs, pause, screen transitions and disabled debug block the shortcut. A forced boss retains normal solo/co-op health, rewards, recovery and subsequent five-minute scheduling.
 
+**K** jumps straight to act 2 during act 1 regular gameplay. It clears enemies and shots, moves the run clock to the first boss milestone (five minutes) and counts one boss victory, so density, enemy health and XP match a real act 2. Player upgrades are unchanged: use L to build up first. It does nothing during a boss fight or once act 2 has started.
+
 ## Data and limits
 
 The panel requests scalar/container snapshots through `Events` at **4 Hz while either view is visible**. World, spawner, player and pool owners produce their own snapshots. The inspector does not read player nodes directly, consume RNG values, spend budgets or mutate combat state. Main screen flow owns the full-view pause. Screen transitions close it; a disabled debug flag hides it and stops requests.

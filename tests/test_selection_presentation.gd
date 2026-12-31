@@ -29,24 +29,30 @@ func run() -> void:
 	var original_process_mode := music.process_mode
 	var audio := UpgradeSelectionAudio.new()
 	root.add_child(audio)
+	var sfx := root.get_node("Sfx")
 	audio.begin(music)
+	check(sfx._voices[&"level_up"][0].playing, "opening the choices must play the level-up sound")
 	check(music.process_mode == Node.PROCESS_MODE_ALWAYS and not music.stream_paused and audio.session_count == 1, "power-up choices must keep gameplay music active")
 	paused = true
 	await create_timer(0.12).timeout
 	check(music.get_playback_position() > before, "gameplay music must continue during choices")
+	sfx._voices[&"level_up"][0].stop()
 	audio.begin(music)
+	check(not sfx._voices[&"level_up"][0].playing, "queued levels must not repeat the level-up sound")
 	check(audio.session_count == 1, "a second player or queued level must not restart the musical session")
 	check(audio._voices.Sting.bus == &"Music" and audio._voices.Navigate.bus == &"Sounds", "musical and UI streams must use independent buses")
 	var globals := root.get_node("global")
-	globals.setMusic(false)
-	globals.setSound(true)
+	globals.saveData.config.music = false
+	globals.saveData.config.sound = true
+	globals.apply_audio_config()
 	check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")) and not AudioServer.is_bus_mute(AudioServer.get_bus_index("Sounds")), "independent mute settings must remain honored")
 	audio.finish()
 	check(music.process_mode == Node.PROCESS_MODE_ALWAYS and not music.stream_paused and music.playing, "music must stay active through the selection closing animation")
 	paused = false
 	await create_timer(0.02, true, true, true).timeout
 	check(music.process_mode == original_process_mode and not music.stream_paused and music.playing and music.get_playback_position() > before, "closing choices must restore the music player mode without rewinding")
-	globals.setMusic(true)
+	globals.saveData.config.music = true
+	globals.apply_audio_config()
 	audio.begin(music)
 	audio.finish(false)
 	check(music.process_mode == original_process_mode and not music.stream_paused and music.playing, "navigation cancellation must restore the gameplay music mode")
@@ -59,7 +65,13 @@ func run() -> void:
 	paused = false
 	music.stream_paused = false
 	music.stop()
+	audio.begin(music)
+	audio.confirm()
+	audio.finish()
 	audio.queue_free()
+	await process_frame
+	await process_frame
+	check(sfx._voices[&"upgrade_taken"].any(func(voice: Node) -> bool: return voice.playing), "the choice sound must ring on after its screen is gone")
 	music.queue_free()
 	var stopped_at := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - stopped_at < 80:

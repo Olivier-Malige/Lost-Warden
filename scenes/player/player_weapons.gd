@@ -5,6 +5,7 @@ const SIDE_SPREAD_SPEED := 51.0
 const EXTRA_SIDE_SPREAD_SPEED := 110.5
 const SIDE_UPGRADE: UpgradeDefinition = preload("res://data/upgrades/foundation/side_shot.tres")
 const MISSILES: UpgradeDefinition = preload("res://data/upgrades/micro_missiles.tres")
+const MISSILE_SOUND := preload("res://assets/audio/sfx/player/missile_launch.wav")
 const DRONE := preload("res://scenes/player/weapons/escort_drone.tscn")
 const DRONE_UPGRADE: UpgradeDefinition = preload("res://data/upgrades/escort_drone.tres")
 # Path length between the ship and the first drone, then between the drones.
@@ -12,10 +13,17 @@ const ESCORT_SPACING := 48.0
 const SATELLITES := preload("res://scenes/player/weapons/orbiting_satellites.tscn")
 const GUARD_BLADES := preload("res://scenes/player/weapons/guard_blades.tscn")
 
+# Escorts answer halfway to the next main shot: fired together, the two sounds blur into one.
+const ESCORT_REPLY := 0.5
+
 var player: Player
 var missile_wait := 0.0
+var volley_size := 0
+var volley_left := 0
+var volley_wait := 0.0
 var escorts: Array[Node2D] = []
 var _escort_beam_wait := 0.0
+var _escort_wait := 0.0
 var _trail: PackedVector2Array = [] # newest first, in the coordinates of the player's parent
 var satellites: Node2D
 var guard_blades: Node2D
@@ -29,33 +37,56 @@ func update_autonomous(delta: float) -> void:
 	if not is_instance_valid(player) or player.state >= Player.State.DYING:
 		return
 	sync_support()
+	_update_escort_reply(delta)
 	_update_beam_escorts(delta)
 	var rank := player.loadout.rank_for(UpgradeDefinition.Effect.MICRO_MISSILES)
 	if rank == 0:
 		missile_wait = 0.0
+		volley_left = 0
 		return
 	missile_wait = maxf(missile_wait - delta, 0.0)
-	if missile_wait > 0.0:
+	volley_wait = maxf(volley_wait - delta, 0.0)
+	if (volley_wait if volley_left > 0 else missile_wait) > 0.0:
 		return
+	_launch_missile(rank)
+
+# Missiles of a volley leave one after the other so each launch is seen and heard. A volley
+# that loses its target or its capacity is dropped rather than resumed later.
+func _launch_missile(rank: int) -> void:
+	var remaining := volley_left
+	volley_left = 0
 	var service := PlayerHitEffects.find_service(player)
 	if service == null or not service.owner_alive(StringName(player.id_Player)):
 		return
 	var targets := CombatTargeting.targets(player.get_parent(), player.primary_origin.global_position, MISSILES.weapon.target_range, {}, true, [], MISSILES.weapon.forward_angle_degrees)
 	if targets.is_empty():
 		return
-	missile_wait = MISSILES.interval_value(rank) * maxf(player.loadout.fire_delay / 0.20, 0.6)
-	var count := MISSILES.projectile_count(rank)
-	for index in count:
-		var origin := player.primary_origin.global_position + Vector2((index * 2 - count + 1) * 5, 0)
-		if not service.queue_missile(StringName(player.id_Player), MISSILES, rank, origin,
-			targets[0], player.loadout.direct_damage_multiplier, player.loadout.acquired_ranks, player.loadout.critical_chance):
-			break
+	if remaining == 0:
+		missile_wait = MISSILES.interval_value(rank) * maxf(player.loadout.fire_delay / 0.20, 0.6)
+		volley_size = MISSILES.projectile_count(rank)
+		remaining = volley_size
+	var index := volley_size - remaining
+	var origin := player.primary_origin.global_position + Vector2((index * 2 - volley_size + 1) * 5, 0)
+	if not service.queue_missile(StringName(player.id_Player), MISSILES, rank, origin,
+		targets[0], player.loadout.direct_damage_multiplier, player.loadout.acquired_ranks, player.loadout.critical_chance):
+		return
+	volley_left = remaining - 1
+	volley_wait = MISSILES.weapon.volley_delay
+	player.get_node("/root/Sfx").play(MISSILE_SOUND, &"missile", origin)
+
+func _update_escort_reply(delta: float) -> void:
+	if _escort_wait <= 0.0:
+		return
+	_escort_wait -= delta
+	if _escort_wait <= 0.0:
+		_fire_escorts()
 
 # The beam has no shots to follow, so escorts keep the manual cadence while it is held.
 func _update_beam_escorts(delta: float) -> void:
 	_escort_beam_wait = maxf(_escort_beam_wait - delta, 0.0)
 	if player.beam_active and _escort_beam_wait <= 0.0 and not escorts.is_empty():
 		_escort_beam_wait = player.loadout.fire_delay
+		_escort_wait = 0.0
 		_fire_escorts()
 
 func _fire_escorts() -> void:
@@ -117,6 +148,8 @@ func sync_support() -> void:
 		player.move_child(support, 0)
 
 func stop_support() -> void:
+	volley_left = 0
+	_escort_wait = 0.0
 	_stop_escorts()
 	if is_instance_valid(satellites):
 		satellites.shutdown()
@@ -161,12 +194,12 @@ func fire_primary() -> void:
 	_spawn_gun(Player.WEAPON_PRIMARY.projectile, player.primary_origin, Player.WEAPON_PRIMARY.damage, PlayerHitSnapshot.Kind.GUN)
 	player.play_shot_recoil()
 	_muzzle_flash()
-	player.shooting_audio.playing = true
+	Sfx.play_from(player.shooting_audio, &"player_shot")
 	player.canShooting = false
 	player.shooting_delay_timer.start()
 	if player.loadout.side_shot:
 		_fire_side_shots()
-	_fire_escorts()
+	_escort_wait = player.loadout.fire_delay * ESCORT_REPLY
 
 # FIRE_RATE ranks show as a muzzle flash that grows with the rank, riding on the ship.
 func _muzzle_flash() -> void:

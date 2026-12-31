@@ -83,6 +83,7 @@ func run() -> void:
 	await rank_growth_contacts()
 	for value in range(1, 4):
 		for boosted in [false, true]: await contact_cadence(value, boosted)
+	await contact_sound()
 	await independent_owners()
 	await crossing_and_reentry()
 	await moving_crossings()
@@ -183,6 +184,31 @@ func contact_cadence(value: int, boosted: bool) -> void:
 	target.destroyed = true
 	satellites._physics_process(0)
 	check(satellites._cooldowns.is_empty(), "destroyed groups cannot retain cooldown records")
+
+func contact_sound() -> void:
+	var sfx := root.get_node("Sfx")
+	await reset_case()
+	var satellites = await equip(p1, 1)
+	var target = contact_enemy(&"sound", p1.position, 1000, 46)
+	target.get_node("sound_Hit").stream = load("res://assets/audio/sfx/enemies/hull_hit_01.wav")
+	await settle()
+	_hush(sfx)
+	var height: float = target.position.y
+	satellites._resolve_contacts()
+	check(is_equal_approx(target.position.y, height - 5.0), "a satellite contact still pushes the enemy back")
+	check(_plays(sfx, &"satellite"), "a satellite contact plays its own sound")
+	check(not _plays(sfx, &"impact"), "the satellite sound replaces the enemy hit")
+	_hush(sfx)
+	target.receive_player_hit(1.0, &"player1")
+	check(_plays(sfx, &"impact"), "other weapons keep the enemy hit")
+
+func _plays(sfx: Node, family: StringName) -> bool:
+	return sfx._voices[family].any(func(voice): return voice.playing)
+
+func _hush(sfx: Node) -> void:
+	for pool in sfx._voices.values():
+		for voice in pool: voice.stop()
+	sfx._last_played.clear()
 
 func independent_owners() -> void:
 	await reset_case()

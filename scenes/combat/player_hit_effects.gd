@@ -4,6 +4,10 @@ extends Node
 signal hit_accepted(hit: PlayerHitSnapshot, target_id: StringName, position: Vector2, first_impact: bool)
 
 const _CriticalImpact := preload("res://scenes/effects/critical_impact.gd")
+const CRITICAL_SOUND := preload("res://assets/audio/sfx/enemies/hull_hit_critical.wav")
+const RICOCHET_SOUND := preload("res://assets/audio/sfx/player/ricochet.wav")
+const EXPLOSION_SOUND := preload("res://assets/audio/sfx/player/impact_explosion.wav")
+const CHAIN_SOUND := preload("res://assets/audio/sfx/player/energy_chain.wav")
 const _EnergyChain := preload("res://scenes/combat/energy_chain.tscn")
 const _ChainDefinition: UpgradeDefinition = preload("res://data/upgrades/energy_chains.tres")
 const _ImpactExplosion := preload("res://scenes/combat/impact_explosion.tscn")
@@ -133,6 +137,7 @@ func resolve_hit(hit: PlayerHitSnapshot, target: Area2D, feedback := true, impac
 	hit_accepted.emit(hit.copy(), CombatTargeting.identity(target), position, first)
 	if hit.is_critical() and hit.is_direct():
 		_CriticalImpact.spawn(get_parent(), position, hit.owner_id())
+		get_node("/root/Sfx").play(CRITICAL_SOUND, &"critical", position)
 		if is_instance_valid(target) and target.has_method("play_critical_feedback"):
 			target.play_critical_feedback()
 	return true
@@ -206,6 +211,7 @@ func _resolve_explosion(id: int) -> void:
 	effect.configure(request.position, hit.owner_id(), request.rank)
 	get_parent().add_child(effect)
 	effect.global_position = request.position.round()
+	get_node("/root/Sfx").play(EXPLOSION_SOUND, &"impact_explosion", request.position)
 	request.visual = weakref(effect)
 	_active_explosions[id] = request
 	_advance_explosion(id, 0.0)
@@ -290,6 +296,7 @@ func _resolve_chain(id: int) -> void:
 		var effect := _EnergyChain.instantiate()
 		effect.configure(links, hit.owner_id(), anchors)
 		get_parent().add_child(effect)
+		get_node("/root/Sfx").play(CHAIN_SOUND, &"energy_chain", request.position)
 	release_root(hit)
 
 # Reserve capacity and root lifetime before scheduling any CollisionObject2D creation.
@@ -355,7 +362,10 @@ func resolve_satellite_contact(owner_id: StringName, target: Area2D, base: float
 	var hit := create_hit(owner_id, base, base * multiplier, modifiers, PlayerHitSnapshot.Kind.SATELLITE, critical_chance)
 	if hit == null:
 		return false
+	var sfx := get_node("/root/Sfx")
+	sfx.mute_target_hits = true
 	var accepted := resolve_hit(hit, target, true, at)
+	sfx.mute_target_hits = false
 	release_root(hit)
 	return accepted
 
@@ -463,6 +473,7 @@ func _queue_ricochet(hit: PlayerHitSnapshot, target: Area2D, at: Vector2) -> voi
 	if count == 0:
 		return
 	_ricochet_cooldowns[hit.owner_id()] = _RicochetDefinition.proc_cooldown
+	get_node("/root/Sfx").play(RICOCHET_SOUND, &"ricochet", at)
 	for index in count:
 		if not retain_root(hit): break
 		_reservations[key] = int(_reservations.get(key, 0)) + 1

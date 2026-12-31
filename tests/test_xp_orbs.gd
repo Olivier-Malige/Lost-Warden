@@ -49,8 +49,8 @@ func run() -> void:
 		players.append(player)
 	players.reverse()
 	pool.start(living_players)
-	check(pool.collection_stream != null and pool.collection_stream.resource_path.ends_with("xp_orb_collect.wav") and pool._audio.bus == &"Sounds", "live orbs must provide their dedicated XP collection cue on the Sounds bus")
-	pool.collection_stream = load("res://assets/audio/sfx/ui/menu_select.wav")
+	check(pool.collection_stream != null and pool.collection_stream.resource_path.ends_with("xp_drop.wav") and pool._audio.bus == &"Sounds", "live orbs must provide their dedicated XP collection cue on the Sounds bus")
+	pool.collection_stream = load("res://assets/audio/sfx/ui/menu_confirm.wav")
 	root.get_node("Events").xp_collected.connect(receipt)
 	var p1: Variant = players[1]
 	var p2: Variant = players[0]

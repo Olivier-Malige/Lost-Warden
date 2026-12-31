@@ -34,10 +34,30 @@ func _make_spawner() -> Variant:
 func _caches(spawner: Variant) -> Array:
 	return spawner.get_children().filter(func(child: Node) -> bool: return child.is_in_group(&"repair_cache"))
 
+func _test_module_pickup() -> void:
+	var stage := Node2D.new()
+	root.add_child(stage)
+	var player = load("res://scenes/player/player.tscn").instantiate()
+	stage.add_child(player)
+	player.global_position = Vector2(200, 300)
+	player.set_physics_process(false)
+	player.energy = 1
+	var module = load("res://scenes/pickups/repair_module.tscn").instantiate()
+	module.amount = 1
+	module.position = player.global_position
+	stage.add_child(module)
+	for frame in 6:
+		await physics_frame
+	await process_frame
+	_check(player.energy == 2 and not is_instance_valid(module), "a damaged ship takes the module at once")
+	_check(root.get_node("Sfx")._voices[&"repair_pickup"].any(func(voice: Node) -> bool: return voice.playing), "the repair sound rings on after the module is gone")
+	stage.free()
+
 func _run() -> void:
 	await _test_cache()
 	_test_schedule()
 	await process_frame
+	await _test_module_pickup()
 	print("Repair caches: %d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -46,6 +66,13 @@ func _test_cache() -> void:
 	root.add_child(cache)
 	cache.setup(10.0, Vector2(0, 26), 3)
 	_check(cache.collision_layer == Layers.ASTEROID and cache.is_in_group(&"asteroid") and not cache.armored, "player shots and the beam can hit the cache")
+	var notifier = cache.get_node("VisibleOnScreenNotifier2D")
+	var arrivals: Array = root.get_node("Sfx")._voices[&"repair_arrival"]
+	notifier.screen_entered.emit()
+	_check(arrivals[0].playing, "a cache announces its arrival")
+	arrivals[0].stop()
+	notifier.screen_entered.emit()
+	_check(not arrivals[0].playing, "a cache announces itself only once")
 	cache._hit_something(999.0)
 	_check(not cache.destroyed, "enemy shots never break the cache")
 	_check(cache.receive_player_hit(6.0, &"player1") and not cache.destroyed, "the cache absorbs player damage")
@@ -57,7 +84,7 @@ func _test_cache() -> void:
 	for module in modules:
 		_check(module.collision_layer == Layers.PICKUP and module.collision_mask == Layers.PLAYER, "the module is a pickup only players collect")
 		module.free()
-	cache.free()
+	_check(not is_instance_valid(cache) or cache.is_queued_for_deletion(), "an opened cache leaves the field at once")
 
 func _test_schedule() -> void:
 	var spawner = _make_spawner()

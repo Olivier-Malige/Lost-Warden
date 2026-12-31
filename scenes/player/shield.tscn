@@ -1,8 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://bdi46wdq5h2r"]
+[gd_scene load_steps=3 format=3 uid="uid://bdi46wdq5h2r"]
 
 [ext_resource type="Script" path="res://scenes/player/shield.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/reflector_sphere.png" id="2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/shield_throwback.wav" id="3"]
 
 [node name="shield" type="Node2D"]
 texture_filter = 1
@@ -12,14 +11,3 @@ script = ExtResource("1")
 texture = ExtResource("2")
 hframes = 8
 vframes = 2
-
-[node name="sound_trowback" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("3")
-volume_db = -10.0
-bus = &"Sounds"
-
-[node name="SoundBreak" type="AudioStreamPlayer" parent="."]
-bus = &"Sounds"
-
-[node name="SoundReturn" type="AudioStreamPlayer" parent="."]
-bus = &"Sounds"

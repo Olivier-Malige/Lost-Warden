@@ -6,6 +6,7 @@ const EliteIndicatorScene := preload("res://scenes/enemies/elite_indicator.gd")
 # Every enemy and boss shot flies a little slower than authored, so dense act 2 volleys stay readable.
 const PROJECTILE_SPEED_MULTIPLIER := 0.9
 const HIT_FLASH_MATERIAL := preload("res://scenes/effects/enemy_hit_flash.tres")
+const ELITE_HIT_SOUND := preload("res://assets/audio/sfx/enemies/hull_hit_elite.wav")
 const ELITE_EXPLOSION_SCALE := 1.25
 const ELITE_CAMERA_BOOST := 1.4
 const LARGE_XP_ORB := 4
@@ -417,7 +418,10 @@ func _hit_something(dmg: float = 0.0, impact_feedback := true) -> void:
 	if _elite_indicator:
 		_elite_indicator.set_health(life)
 	if impact_feedback:
-		$sound_Hit.playing = true
+		if elite:
+			Sfx.play(ELITE_HIT_SOUND, &"impact", global_position)
+		else:
+			Sfx.play_from($sound_Hit, &"impact")
 		position.y -= 5.0
 	if life <= 0:
 		_destroy()
@@ -479,7 +483,8 @@ func _destroy() -> void:
 	if weight >= 0.1 or elite:
 		Events.screen_flash_requested.emit(Color(0.88, 0.35, 0.25, lerpf(0.08, 0.14, weight) * camera), lerpf(0.08, 0.14, weight))
 	_spawn_destruction_burst(weight)
-	$sound_Explode.playing = true
+	# Rocks ring longer than ships, so sharing voices would silence ship explosions.
+	Sfx.play_from($sound_Explode, &"asteroid_break" if definition.id.begins_with("asteroid") else &"explosion")
 	$anim.play("explode")
 	$CollisionShape2D.set_deferred("disabled", true)
 	set_deferred("monitoring", false)

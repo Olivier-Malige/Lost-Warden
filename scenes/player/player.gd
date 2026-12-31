@@ -11,6 +11,17 @@ const UPGRADE_FIRE_RATE: UpgradeDefinition = preload("res://data/upgrades/founda
 const FOUNDATION: UpgradeTable = preload("res://data/upgrades/foundation_catalog.tres")
 const PROGRESSION_CONFIG: ProgressionConfig = preload("res://data/progression/progression_config.tres")
 const Layers := preload("res://core/collision_layers.gd")
+const _EngineSound := preload("res://scenes/player/player_engine_sound.gd")
+const PLAYER_TWO_SHOT_SOUND := preload("res://assets/audio/sfx/player/player2_shot_cs4.wav")
+const BEAM_STOP_SOUND := preload("res://assets/audio/sfx/player/beam_stop.wav")
+const BEAM_OVERHEAT_SOUND := preload("res://assets/audio/sfx/player/beam_overheat.wav")
+const PLAYER_TWO_BEAM_START_SOUND := preload("res://assets/audio/sfx/player/player2_beam_start.wav")
+const PLAYER_TWO_BEAM_LOOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_loop.wav")
+const PLAYER_TWO_BEAM_HOT_LOOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_hot_loop.wav")
+## A cold beam is thin, so its start is held back too.
+const COLD_BEAM_START_DB := -4.0
+const PLAYER_TWO_BEAM_STOP_SOUND := preload("res://assets/audio/sfx/player/player2_beam_stop.wav")
+const PLAYER_TWO_BEAM_OVERHEAT_SOUND := preload("res://assets/audio/sfx/player/player2_beam_overheat.wav")
 const IDLE_ANIMATION := &"idle"
 const LEFT_ANIMATION := &"left"
 const RIGHT_ANIMATION := &"right"
@@ -39,6 +50,7 @@ const REACTOR_LIGHT_ENERGY := 0.9
 @onready var explosion_audio: AudioStreamPlayer2D = $Audio/sound_Explode
 @onready var shooting_audio: AudioStreamPlayer2D = $Audio/sound_Shooting
 @onready var normal_beam_audio: AudioStreamPlayer2D = $Audio/sound_Beam_normal
+@onready var engine_sound: _EngineSound = $Audio/Engine
 
 enum State { ACTIVE, HIT, DYING, DEAD }
 
@@ -84,9 +96,15 @@ func _setup_player() -> void:
 	id_Player = "player2" if set_Player_2 else "player1"
 	var ship_color := TeamTint.ship_color(id_Player)
 	ship_sprite.texture = ship_color.hull
+	if set_Player_2:
+		shooting_audio.stream = PLAYER_TWO_SHOT_SOUND
+		normal_beam_audio.stream = PLAYER_TWO_BEAM_START_SOUND
+		continuous_beam.loop_sound = PLAYER_TWO_BEAM_LOOP_SOUND
+		continuous_beam.hot_loop_sound = PLAYER_TWO_BEAM_HOT_LOOP_SOUND
 	_movement_animation = IDLE_ANIMATION
 	animation_player.play(_movement_animation)
 	effects.setup(ship_color)
+	engine_sound.start(set_Player_2)
 	_ship_rest_position = ship_sprite.position
 	ship_sprite.material = HIT_FLASH_MATERIAL
 	PixelLight.light_up(ship_sprite)
@@ -225,7 +243,7 @@ func _publish_beam_heat() -> void:
 
 # The overheat costs the beam only: the cannon and full speed come back at once, so it never dooms the ship.
 func _overheat_beam() -> void:
-	_stop_beam()
+	_stop_beam(PLAYER_TWO_BEAM_OVERHEAT_SOUND if set_Player_2 else BEAM_OVERHEAT_SOUND)
 	play_shot_recoil(3.0, 0.2)
 	FlashDisc.spawn(self, primary_origin.global_position, Color("ff9d32"), 18.0, 0.25)
 	PixelBurst.spawn(self, primary_origin.global_position, PackedColorArray([PixelBurst.IVORY, Color("ff9d32"), Color("c82436")]), 16, 90.0, 0.45)
@@ -241,6 +259,7 @@ func _sync_beam_power() -> void:
 		snappedf(STATS.beam_width * loadout.beam_width_multiplier * beam_heat.width_scale(), 2.0),
 		beam_heat.in_red_zone()
 	)
+	continuous_beam.set_heat_sound(beam_heat.power())
 
 func _start_beam() -> void:
 	beam_active = true
@@ -251,16 +270,18 @@ func _start_beam() -> void:
 	continuous_beam.extra_targets = loadout.beam_extra_targets
 	continuous_beam.modifiers = loadout.acquired_ranks
 	continuous_beam.activate(id_Player, continuous_beam.damage, beam_heat.in_red_zone())
-	normal_beam_audio.play()
+	var start_db := lerpf(COLD_BEAM_START_DB, 0.0, beam_heat.power())
+	Sfx.play(normal_beam_audio.stream, &"beam", global_position, normal_beam_audio.volume_db + start_db)
 	play_shot_recoil(2.0, 0.1)
 	Events.screen_shake_requested.emit(2.0, 0.1)
 
-func _stop_beam() -> void:
+func _stop_beam(sound: AudioStream = PLAYER_TWO_BEAM_STOP_SOUND if set_Player_2 else BEAM_STOP_SOUND) -> void:
 	if not beam_active:
 		return
 	beam_active = false
 	Events.beam_toggled.emit(StringName(id_Player), false)
 	continuous_beam.deactivate()
+	Sfx.play(sound, &"beam", global_position)
 
 func reset_weapon_input() -> void:
 	shooting = false
@@ -268,6 +289,7 @@ func reset_weapon_input() -> void:
 
 func _update_effects(motion: Vector2, delta: float) -> void:
 	effects.update_reactor(motion.y, delta, loadout.rank_for(UpgradeDefinition.Effect.SPEED))
+	engine_sound.target_thrust = effects.engine_thrust(motion)
 
 func death_explosion() -> ExplosionStyle:
 	return DEATH_EXPLOSIONS[TeamTint.row(id_Player)]
@@ -426,6 +448,7 @@ func play_death_effect() -> void:
 func set_state(next_state: State) -> void:
 	state = next_state
 	if state >= State.DYING:
+		engine_sound.running = false
 		defenses.shutdown()
 		weapons.stop_support()
 		var hit_effects := PlayerHitEffects.find_service(self)
