@@ -72,6 +72,7 @@ const OLD_SOUNDS := {
 	"res://assets/audio/sfx/player/missile_launch.wav": null,
 	"res://assets/audio/sfx/player/missile_impact.wav": null,
 	"res://assets/audio/sfx/player/drone_shot.wav": null,
+	"res://assets/audio/sfx/player/player2_drone_shot.wav": null,
 	"res://assets/audio/sfx/player/satellite_hit.wav": null,
 	"res://assets/audio/sfx/player/ricochet.wav": null,
 	"res://assets/audio/sfx/player/energy_chain.wav": null,
