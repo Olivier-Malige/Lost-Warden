@@ -118,15 +118,18 @@ Phase 6 rules for per-item effects (spawn, telegraph, hit, death, elite). Propos
 |---|---|---|
 | Player 1 | Red pulse 30-33, 23 | Shots, muzzle, impact sparks, team-owned upgrade effects |
 | Player 2 | Blue pulse 40-43, 23 | Same as player 1 |
-| Shared player reward | Neon Gold 17, Pale Gold 38, Hot Amber 37 | XP, level-up, upgrade confirmation only |
+| XP orbs | Green 57, 20, 58 | Orb, halo, trail and pickup sparks; green because no shot uses it, unlike gold |
+| Shared player reward | Neon Gold 17, Pale Gold 38, Hot Amber 37 | XP bar, level-up, upgrade confirmation only |
 | Enemy heat | Explosion 07, 08, 09, 21, 17, 38, 23 | Enemy fire, enemy deaths, hull damage |
 | Enemy threat | Hazard Orange 21, Ember 09, Flash White 23 | Telegraphs and danger zones; never on player-owned effects |
 | Enemy energy | Pink / exotic 60-63, 22 | Boss and energy-cored enemies (beams, orbs, drone cores) |
 | Elite | Violet / shield 50-53, 19 | Elite marker and elite-only death accents |
 | Rock and debris | Bronze / rock 34-38, Neutral hull 02-05 | Asteroids and hull fragments |
-| Defense | Violet 19/53 (reflector), Leaf/Pickup Green 57-58 (repair) | Player defensive feedback |
+| Repair pickups | Teal 46, 18, Star White 06 | Med kit, crate core and life bar; kept apart from the green XP orbs |
+| Repair crate shell | Hazard Orange 21, Ember 09 | Claw tips, warning lamps and halo on a dark hull: the crate hurts on contact and must be shot open |
+| Defense | Violet 19/53 (reflector), Leaf/Pickup Green 57-58 (Reactive Armor repair) | Player defensive feedback |
 
-Warm (enemy) and team (player) colors never swap. Gold stays reserved for player rewards; an enemy effect must not end on a gold frame that reads as XP.
+Warm (enemy) and team (player) colors never swap. Gold stays reserved for player rewards; an enemy effect must not end on a gold frame that reads as a reward.
 
 ### Telegraph rules
 

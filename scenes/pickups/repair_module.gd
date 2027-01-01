@@ -1,7 +1,7 @@
 class_name RepairModule
 extends Area2D
 
-## Green module dropped by a repair cache. It falls slowly, is pulled in by the XP attraction radius, and
+## White med kit dropped by a repair cache. It falls slowly, is pulled in by the XP attraction radius, and
 ## restores hull energy to the first ship that needs it; a full ship lets it drift on for its partner.
 
 const Layers := preload("res://core/collision_layers.gd")
@@ -58,7 +58,7 @@ func _on_area_entered(area: Area2D) -> void:
 	$CollisionShape2D.set_deferred("disabled", true)
 	set_deferred("monitoring", false)
 	$Sprite.visible = false
-	FlashDisc.spawn(get_parent(), global_position, Color("72c95c"), 14.0, 0.18)
+	FlashDisc.spawn(get_parent(), global_position, Color("72e0d1"), 14.0, 0.18)
 	# Reached through the tree: this script is preloaded by wave data before autoloads register.
 	get_node("/root/Events").upgrade_feedback_requested.emit(area.id_Player, "HULL +%d" % amount, false)
 	get_node("/root/Events").repair_collected.emit(StringName(area.id_Player), amount)

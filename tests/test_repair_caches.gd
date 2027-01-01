@@ -53,11 +53,27 @@ func _test_module_pickup() -> void:
 	_check(root.get_node("Sfx")._voices[&"repair_pickup"].any(func(voice: Node) -> bool: return voice.playing), "the repair sound rings on after the module is gone")
 	stage.free()
 
+func _test_crash() -> void:
+	var stage := Node2D.new()
+	root.add_child(stage)
+	var player = load("res://scenes/player/player.tscn").instantiate()
+	stage.add_child(player)
+	player.global_position = Vector2(200, 300)
+	var energy: int = player.energy
+	var cache = load("res://scenes/pickups/repair_cache.tscn").instantiate()
+	cache.position = player.global_position
+	stage.add_child(cache)
+	for frame in 6:
+		await physics_frame
+	_check(player.energy == energy - 1 and not cache.destroyed, "ramming a cache costs one hull point and does not open it")
+	stage.free()
+
 func _run() -> void:
 	await _test_cache()
 	_test_schedule()
 	await process_frame
 	await _test_module_pickup()
+	await _test_crash()
 	print("Repair caches: %d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -75,7 +91,9 @@ func _test_cache() -> void:
 	_check(not arrivals[0].playing, "a cache announces itself only once")
 	cache._hit_something(999.0)
 	_check(not cache.destroyed, "enemy shots never break the cache")
+	_check(cache.get_node("Sprite").frame == 0, "an untouched cache shows no cracks")
 	_check(cache.receive_player_hit(6.0, &"player1") and not cache.destroyed, "the cache absorbs player damage")
+	_check(cache.get_node("Sprite").frame == 1, "a damaged cache shows cracks")
 	_check(cache.receive_player_hit(6.0, &"player1") and cache.destroyed, "enough damage breaks the cache open")
 	_check(not cache.receive_player_hit(6.0, &"player1"), "a broken cache takes no more hits")
 	await process_frame
