@@ -223,10 +223,8 @@ func _set_presentation(menu_mode: int) -> void:
 	var title := ""
 	var top := 50.0
 	var bottom := -50.0
-	var exit_label := "EXIT"
-	if OS.has_feature("web"):
-		exit_label = "RETURN TO TITLE" if menu_mode == MENU_PAUSE else "RETURN TO ITCH.IO"
-	get_node(BUTTON_GROUP + "/exit").text = exit_label
+	var returns_to_title := OS.has_feature("web") and menu_mode == MENU_PAUSE
+	get_node(BUTTON_GROUP + "/exit").text = "RETURN TO TITLE" if returns_to_title else "EXIT"
 	match menu_mode:
 		MENU_START:
 			top = 148.0
@@ -280,25 +278,12 @@ func _on_launch_button_down() -> void:
 		start_game(_run_mode)
 
 
+# On the web, quitting ends on the replay screen of web_shell.html: a page cannot close its own tab.
 func _on_Exit_button_down() -> void:
-	if OS.has_feature("web"):
+	if OS.has_feature("web") and _menu_mode == MENU_PAUSE:
 		Sfx.play_ui(CONFIRM_SOUND, &"menu")
-		if _menu_mode == MENU_PAUSE:
-			Events.start_screen_requested.emit()
-			queue_free()
-			return
-		_release_gameplay_input()
-		JavaScriptBridge.eval("""
-			const target = document.referrer;
-			if (target && target !== window.location.href) {
-				window.open(target, '_top');
-			} else if (document.fullscreenElement) {
-				document.exitFullscreen();
-			}
-		""")
-		config.fullscreen = false
-		get_window().mode = Window.MODE_WINDOWED
-		global.save_Data()
+		Events.start_screen_requested.emit()
+		queue_free()
 		return
 	await _play_select()
 	Events.quit_requested.emit()

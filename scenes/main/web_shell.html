@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Godot 4.8 default web shell, plus a Godot credit during the download and a start button shown only when the browser would mute the game. -->
+<!-- Godot 4.8 default web shell, plus a Godot credit during the download, a start button shown only when the browser would mute the game and a replay screen after Exit. -->
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
@@ -253,6 +253,21 @@ const engine = new Engine(GODOT_CONFIG);
 		});
 	}
 
+	// A page cannot close its own tab, so quitting the game leaves a screen that can start it again.
+	function showReplay() {
+		if (document.fullscreenElement) {
+			document.exitFullscreen();
+		}
+		document.body.appendChild(statusOverlay);
+		// The splash picture has a loading message drawn in it.
+		document.getElementById('status-splash').style.display = 'none';
+		initializing = true;
+		statusStart.textContent = 'CLICK TO PLAY AGAIN';
+		statusStart.addEventListener('click', () => window.location.reload(), { once: true });
+		setStatusMode('start');
+		statusStart.focus();
+	}
+
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
@@ -292,6 +307,7 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		const pack = `${GODOT_CONFIG['executable']}.pck`;
 		engine.config.update({
+			'onExit': showReplay,
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
