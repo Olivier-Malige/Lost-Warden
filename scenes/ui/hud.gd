@@ -100,7 +100,7 @@ func _on_defense_state_changed(player_id: StringName, snapshot: Dictionary) -> v
 func _add_revive_prompts() -> void:
 	for player_id: StringName in [&"player1", &"player2"]:
 		var column := get_node("LeftColumn" if player_id == &"player1" else "RightColumn")
-		var prompt := RevivePrompt.new(player_id)
+		var prompt := RevivePrompt.new(player_id, _gauge(REPAIR_CELLS))
 		prompt.name = "RevivePrompt"
 		# Inside the gap above the beam bar, so nothing else in the column moves when the plate appears.
 		_spacer(column).add_child(prompt)

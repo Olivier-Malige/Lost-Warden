@@ -4,6 +4,10 @@ extends Label
 
 const BARS: Array[Color] = [Color("ffd35a"), Color("bf883d"), Color("9e6b2d"), Color("654325")]
 
+## Bars on each side, and their distance from the text in font pixels; narrow plates use fewer and closer ones.
+var bar_count := BARS.size()
+var bar_gap := 4
+
 func _draw() -> void:
 	if text.is_empty():
 		return
@@ -13,9 +17,9 @@ func _draw() -> void:
 	var text_width := get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x - unit
 	var height := unit * 5
 	var top := floori((size.y - height) * 0.5)
-	var gap := floori(text_width * 0.5) + unit * 4
+	var gap := floori(text_width * 0.5) + unit * bar_gap
 	var center := floori(size.x * 0.5)
-	for index in BARS.size():
+	for index in bar_count:
 		var inner := gap + index * unit * 4
 		for row in height:
 			@warning_ignore("integer_division")
