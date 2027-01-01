@@ -14,6 +14,8 @@ func _run() -> void:
 	root.get_node("global").saveData.config.fullscreen = false
 	var main = load("res://scenes/main/main.tscn").instantiate()
 	root.add_child(main)
+	# The loader holds its first picture while this runs.
+	main.get_node("RunWarmUp").free()
 	var loader = main.get_node("loader")
 	loader.get_node("Timer").stop()
 	loader.set_process(false)

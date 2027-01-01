@@ -36,6 +36,7 @@ const PLAYER_INPUT_ACTIONS := [
 
 func _ready() -> void:
 	add_to_group("game")
+	add_child(RunWarmUp.new())
 	_title_music.stream.loop = true
 	if OS.has_feature("web"):
 		global.saveData.config.fullscreen = get_window().mode == Window.MODE_FULLSCREEN

@@ -22,6 +22,7 @@ func _run() -> void:
 		for reduced in [false, true]:
 			await _check_arrival(coop, reduced)
 	await _check_pause()
+	await _check_warm_up()
 	_globals.coop = false
 	_quality.reduced = false
 	print("Run intro: ", "PASS" if _failures == 0 else "FAIL")
@@ -55,6 +56,7 @@ func _check_arrival(coop: bool, reduced: bool) -> void:
 	while ships[0].position.y >= 400.0 and Time.get_ticks_msec() < fade_deadline:
 		await process_frame
 	_check(ships[0].position.y < 400.0, "the arrival must already play while the screen fades in")
+	_check(root.get_node("Sfx")._voices[&"ship_arrival"][0].playing, "the full-power roar must play with the arrival")
 	_check(not ships[0].shooting, "weapons must wait for the ship to brake")
 	paused = false
 	await create_timer(0.1).timeout
@@ -88,4 +90,21 @@ func _check_pause() -> void:
 	paused = false
 	world.queue_free()
 	await process_frame
+	await process_frame
+
+func _check_warm_up() -> void:
+	_globals.saveData.config.fullscreen = false
+	for voice in root.get_node("Sfx")._voices[&"ship_arrival"]:
+		voice.stop()
+	var main = load("res://scenes/main/main.tscn").instantiate()
+	root.add_child(main)
+	_check(main.has_node("RunWarmUp"), "the first run must warm up behind the boot splash")
+	await process_frame
+	_check(is_zero_approx(main.get_node("loader")._elapsed), "the studio intro must wait for the warm-up")
+	var deadline := Time.get_ticks_msec() + 5000
+	while main.has_node("RunWarmUp") and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_check(not main.has_node("RunWarmUp") and get_nodes_in_group("player").is_empty(), "the throwaway world must be gone")
+	_check(not root.get_node("Sfx")._voices[&"ship_arrival"].any(func(voice: Node) -> bool: return voice.playing), "the warm-up must stay silent")
+	main.queue_free()
 	await process_frame

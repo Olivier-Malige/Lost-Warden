@@ -37,6 +37,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# The boot splash picture holds until the first run is warmed up, so the freeze eats no part of the intro.
+	if get_parent().has_node("RunWarmUp"):
+		delta = 0.0
+		$Timer.start(DURATION - _start)
 	_elapsed = minf(_elapsed + delta, DURATION)
 	if _elapsed >= SILENCE and not _music_started:
 		_music_started = true
