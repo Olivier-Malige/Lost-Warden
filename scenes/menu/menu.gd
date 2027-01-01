@@ -58,8 +58,7 @@ const STICK_REARM := 0.3
 var _stick_steps: Dictionary = {}
 const VOLUME_STEP := 10
 const VOLUME_SLIDER_WIDTH := 48.0
-const VOLUME_SLIDER_GAP := 12.0
-const SHIP_COLUMN := 58.0
+const VOLUME_SLIDER_MARGIN := 8.0
 const VOLUME_KINDS := ["music", "sound"]
 var _volume_sliders: Dictionary[String, HSlider] = {}
 
@@ -109,16 +108,6 @@ func _ready() -> void:
 	hide()
 	for kind in VOLUME_KINDS:
 		_add_volume_slider(kind)
-	for ship in ["ship1", "ship2"]:
-		_mirror_ship_margin(get_node(BUTTON_GROUP + "/" + ship))
-
-
-# The ship pictures are wider than the option icons, so their labels need a wider right margin to stay centered.
-func _mirror_ship_margin(button: Button) -> void:
-	for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
-		var style := button.get_theme_stylebox(state).duplicate()
-		style.content_margin_right = SHIP_COLUMN
-		button.add_theme_stylebox_override(state, style)
 
 
 # The slider sits inside its option button so focus, navigation and the entrance fade stay unchanged:
@@ -130,25 +119,13 @@ func _add_volume_slider(kind: String) -> void:
 	slider.max_value = 100
 	slider.step = VOLUME_STEP
 	slider.focus_mode = Control.FOCUS_NONE
-	slider.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	slider.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	slider.offset_left = -VOLUME_SLIDER_WIDTH - VOLUME_SLIDER_MARGIN
+	slider.offset_right = -VOLUME_SLIDER_MARGIN
 	slider.value_changed.connect(_on_volume_changed.bind(kind))
 	slider.drag_ended.connect(func(_changed: bool) -> void: global.save_Data())
 	button.add_child(slider)
 	_volume_sliders[kind] = slider
-	button.resized.connect(_center_volume_option.bind(kind))
-
-
-# Centers the label and its slider as one group. The icon stays in its column: only its gap to the label grows.
-func _center_volume_option(kind: String) -> void:
-	var button: Button = get_node(BUTTON_GROUP + "/" + kind)
-	var font := button.get_theme_font(&"font")
-	var text_width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
-	var icon_end := button.get_theme_stylebox(&"normal").content_margin_left + button.icon.get_width()
-	var left := floorf((button.size.x - text_width - VOLUME_SLIDER_GAP - VOLUME_SLIDER_WIDTH) * 0.5)
-	button.add_theme_constant_override(&"h_separation", int(left - icon_end))
-	var slider := _volume_sliders[kind]
-	slider.offset_left = left + text_width + VOLUME_SLIDER_GAP
-	slider.offset_right = slider.offset_left + VOLUME_SLIDER_WIDTH
 
 
 func _on_volume_changed(value: float, kind: String) -> void:
