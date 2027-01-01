@@ -19,10 +19,6 @@ const ICON_GAMEPAD := 128.0
 const ICON_KEYBOARD := 144.0
 const BUTTON_GROUP := "Center/Panel/Margin/Content/buttonGroup"
 # Each page focuses its first enabled option in this order.
-# Left margin of the option styles, and width of the ship rows in menu.tscn.
-const OPTION_MARGIN := 8.0
-const SHIP_PAGE_WIDTH := 200.0
-const SHIP_PAGE_ROWS := ["ship1", "ship2", "launch", "return"]
 const OPTION_NODES := {
 	OPTION_LAUNCH: BUTTON_GROUP + "/launch",
 	OPTION_RETURN: BUTTON_GROUP + "/return",
@@ -61,8 +57,11 @@ const STICK_PRESS := 0.5
 const STICK_REARM := 0.3
 var _stick_steps: Dictionary = {}
 const VOLUME_STEP := 10
-const VOLUME_SLIDER_WIDTH := 48.0
-const VOLUME_SLIDER_MARGIN := 8.0
+const SLIDER_WIDTH := 48.0
+const SLIDER_GAP := 12.0
+const ICON_GAP := 8.0
+const ROW_PADDING := 8.0
+const MIN_ROW_WIDTH := 152.0
 const BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"focus", &"disabled"]
 const VOLUME_KINDS := ["music", "sound"]
 var _volume_sliders: Dictionary[String, HSlider] = {}
@@ -113,8 +112,8 @@ func _ready() -> void:
 	hide()
 	for kind in VOLUME_KINDS:
 		_add_volume_slider(kind)
-	for row in SHIP_PAGE_ROWS:
-		var button: Button = get_node(BUTTON_GROUP + "/" + row)
+	for path in OPTION_NODES.values():
+		var button: Button = get_node(path)
 		for state in BUTTON_STATES:
 			button.add_theme_stylebox_override(state, button.get_theme_stylebox(state).duplicate())
 
@@ -129,8 +128,6 @@ func _add_volume_slider(kind: String) -> void:
 	slider.step = VOLUME_STEP
 	slider.focus_mode = Control.FOCUS_NONE
 	slider.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	slider.offset_left = -VOLUME_SLIDER_WIDTH - VOLUME_SLIDER_MARGIN
-	slider.offset_right = -VOLUME_SLIDER_MARGIN
 	slider.value_changed.connect(_on_volume_changed.bind(kind))
 	slider.drag_ended.connect(func(_changed: bool) -> void: global.save_Data())
 	button.add_child(slider)
@@ -173,9 +170,9 @@ func set_mode(menu_mode: int) -> void:
 				enabled.append(OPTION_SHIP2)
 			_show_ship_colors()
 	get_node(BUTTON_GROUP + "/gauge").visible = menu_mode == MENU_DISPLAY
-	_align_ship_page()
 	_set_presentation(menu_mode)
 	_show_options(enabled)
+	_align_rows()
 
 
 func _show_options(enabled: Array[int]) -> void:
@@ -404,20 +401,41 @@ func _show_ship_colors() -> void:
 		var label := "NOMAD" if _run_mode == MODE_SOLO else "PLAYER %d" % player
 		button.text = "%s : %s" % [label, ship_color.id.to_upper()]
 		button.icon = ship_color.preview()
-	_align_ship_page()
 
 
-# The ship page centers each icon and label as one group; RETURN goes back to the left column on the other pages.
-func _align_ship_page() -> void:
-	for row in SHIP_PAGE_ROWS:
-		var button: Button = get_node(BUTTON_GROUP + "/" + row)
-		var left := OPTION_MARGIN
-		if _menu_mode == MENU_SHIPS:
-			var text_width := button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
-			var group := button.icon.get_width() + button.get_theme_constant(&"h_separation") + text_width
-			left = floorf((SHIP_PAGE_WIDTH - group) * 0.5)
+# Icons share one column and labels another, and the whole block is centered in the panel on every page.
+func _align_rows() -> void:
+	var rows: Array[Button] = []
+	for path in OPTION_NODES.values():
+		var button: Button = get_node(path)
+		if button.visible:
+			rows.append(button)
+	var icon_column := 0.0
+	for button in rows:
+		icon_column = maxf(icon_column, button.icon.get_width())
+	var block := 0.0
+	for button in rows:
+		block = maxf(block, icon_column + ICON_GAP + _label_width(button))
+	# The ship colors swap while the page is open: both labels count, so the block does not move.
+	if _menu_mode == MENU_SHIPS:
+		block = maxf(block, icon_column + ICON_GAP + _label_width(get_node(OPTION_NODES[OPTION_SHIP2])))
+	var row_width := maxf(block + 2.0 * ROW_PADDING, MIN_ROW_WIDTH)
+	var left := floorf((row_width - block) * 0.5)
+	for button in rows:
+		var inset := floorf((icon_column - button.icon.get_width()) * 0.5)
+		button.custom_minimum_size.x = row_width
+		button.add_theme_constant_override(&"h_separation", int(icon_column + ICON_GAP - inset - button.icon.get_width()))
 		for state in BUTTON_STATES:
-			button.get_theme_stylebox(state).content_margin_left = left
+			button.get_theme_stylebox(state).content_margin_left = left + inset
+		var slider := button.get_node_or_null("Slider") as HSlider
+		if slider:
+			slider.offset_left = -left - SLIDER_WIDTH
+			slider.offset_right = -left
+
+
+func _label_width(button: Button) -> float:
+	var width := button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
+	return width + SLIDER_GAP + SLIDER_WIDTH if button.has_node("Slider") else width
 
 
 func _on_fullscreen_button_down() -> void:
@@ -426,6 +444,7 @@ func _on_fullscreen_button_down() -> void:
 	config.fullscreen = not config.fullscreen
 	get_window().mode = Window.MODE_FULLSCREEN if config.fullscreen else Window.MODE_WINDOWED
 	_set_toggle(BUTTON_GROUP + "/fullscreen", _fullscreen_label().to_upper(), config.fullscreen)
+	_align_rows()
 	global.save_Data()
 	call_deferred("_release_gameplay_input")
 
@@ -434,6 +453,7 @@ func _on_effects_button_down() -> void:
 	Sfx.play_ui(CONFIRM_SOUND, &"menu")
 	config.reduced_effects = not config.reduced_effects
 	_set_effects_label()
+	_align_rows()
 	global.setReducedEffects(config.reduced_effects)
 	global.save_Data()
 
