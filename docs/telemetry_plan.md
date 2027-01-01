@@ -64,6 +64,7 @@ Events (existing signals) ──► Telemetry autoload (core/telemetry.gd) ─�
 | `salvage_recovered` | `salvage_recovered` (empty offer hand) | `player_id` | Do builds cap out too early? |
 | `player_hit` | `player_damaged` (hull damage, including the killing blow) | `player_id`, `source`, `energy_left`, `contact` | What hurts players most? |
 | `player_died` | `player_damaged` with `energy_left = 0` | `player_id`, `hit_by`, `build` | Where and why do players die? |
+| `player_revived` | `player_revived` (co-op, a pilot takes a hull cell from the partner) | `player_id`, `donor_id` | How often do duos use the revival? |
 | `boss_started` | `boss_started` | `boss_id` | How many reach the boss? |
 | `boss_phase_changed` | phase changes in `boss_health_changed` | `boss_id`, `phase`, `boss_time_s` | Which phase blocks players? |
 | `boss_defeated` | `boss_defeated` | `boss_id`, `boss_time_s` | Boss length and win rate |

@@ -9,6 +9,7 @@ var _debug_spawn_total := 0
 var _debug_removed := {"killed": 0, "escaped": 0, "other": 0}
 var _debug_boss_phase := 0
 var progression: ProgressionController
+var revive: CoopRevive
 var pacing := PacingMeter.new()
 @onready var hit_effects: PlayerHitEffects = $PlayerHitEffects
 
@@ -43,6 +44,10 @@ func _ready() -> void:
 	add_child(progression)
 	progression.start(registered, global.run_random.upgrades)
 	hit_effects.start(registered, global.run_random)
+	if global.coop:
+		revive = CoopRevive.new()
+		revive.name = "CoopRevive"
+		add_child(revive)
 
 func play_intro() -> RunIntro:
 	var ships: Array[Player] = []
@@ -78,6 +83,20 @@ func _spawn_player(is_p2: bool, offset: Vector2) -> Player:
 	add_child(p, true)
 	return p
 
+# A new ship takes over the lost one's build, so nothing of the old wreck has to be reset.
+func return_player(id: StringName, loadout: PlayerLoadout, hull: int, at: Vector2) -> Player:
+	var ship: Player = preload("res://scenes/player/player.tscn").instantiate()
+	ship.set_Player_2 = id == &"player2"
+	ship.loadout = loadout
+	ship.energy = hull
+	ship.position = ship.clamp_to_bounds(at, get_viewport_rect().size.x)
+	add_child(ship, true)
+	nbr_Player += 1
+	progression.rejoin(ship)
+	hit_effects.rejoin(ship)
+	_debug_log("%s revived; %d alive" % [id, nbr_Player])
+	return ship
+
 func _on_player_died() -> void:
 	nbr_Player -= 1
 	_debug_log("Player lost; %d alive" % nbr_Player)
@@ -85,6 +104,7 @@ func _on_player_died() -> void:
 		$waveGenerator.stop_run()
 		hit_effects.cancel()
 		if progression: progression.cancel()
+		if revive: revive.cancel()
 		call_deferred("_request_game_over")
 
 func _request_game_over() -> void:

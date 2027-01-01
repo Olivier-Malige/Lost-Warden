@@ -59,7 +59,7 @@ var loadout: PlayerLoadout
 var weapons: PlayerWeapons
 var vitals: PlayerVitals
 var defenses: PlayerDefenses
-var energy: int
+var energy := STATS.starting_energy
 var touched := false
 var canShooting := true
 var malusSpeed := 0.0
@@ -79,14 +79,16 @@ var _reactor_light: PixelLight
 var _arriving := false
 
 func _ready() -> void:
-	energy = mini(STATS.starting_energy, STATS.energy_max)
+	energy = mini(energy, STATS.energy_max)
 	_setup_components()
 	_setup_player()
 	defenses.setup(self)
 
 func _setup_components() -> void:
-	loadout = PlayerLoadout.new(STATS)
-	loadout.initialize_foundation(PROGRESSION_CONFIG, FOUNDATION.upgrades)
+	# A revived ship is handed the loadout of the lost one before it enters the tree.
+	if loadout == null:
+		loadout = PlayerLoadout.new(STATS)
+		loadout.initialize_foundation(PROGRESSION_CONFIG, FOUNDATION.upgrades)
 	weapons = PlayerWeapons.new(self)
 	vitals = PlayerVitals.new(self)
 	defenses = PlayerDefenses.new()
@@ -167,12 +169,13 @@ func _physics_process(delta: float) -> void:
 func _update_movement(delta: float) -> Vector2:
 	var motion := _movement_input()
 	_update_movement_animation(motion.x)
-	var side_width := maxf((get_viewport_rect().size.x - 640.0) * 0.5, 0.0)
-	var bounds_min := STATS.bound_min + Vector2(side_width, 0.0)
-	var bounds_max := STATS.bound_max + Vector2(side_width, 0.0)
-	position = (position + motion * delta * _current_move_speed()).clamp(bounds_min, bounds_max)
+	position = clamp_to_bounds(position + motion * delta * _current_move_speed(), get_viewport_rect().size.x)
 	Events.player_motion_changed.emit(id_Player, -motion.y)
 	return motion
+
+func clamp_to_bounds(at: Vector2, viewport_width: float) -> Vector2:
+	var side := Vector2(maxf((viewport_width - 640.0) * 0.5, 0.0), 0.0)
+	return at.clamp(STATS.bound_min + side, STATS.bound_max + side)
 
 func _current_move_speed() -> float:
 	var speed_multiplier := 1.0
@@ -342,6 +345,15 @@ func play_hit_flash() -> void:
 
 func _set_hit_flash(amount: float) -> void:
 	ship_sprite.set_instance_shader_parameter(&"hit_flash", amount)
+
+# The ship blinks for as long as nothing can hurt it; reduced effects keep it steadily see-through instead.
+func show_protection(time_left: float) -> void:
+	var faded := time_left > 0.0 and (EffectsQuality.reduced or fmod(time_left, 0.2) < 0.1)
+	$Visuals.modulate.a = 0.4 if faded else 1.0
+
+func play_return() -> void:
+	play_hit_flash()
+	effects.flare()
 
 func play_shot_recoil(amount := 1.0, duration := 0.07) -> void:
 	if _recoil_tween:

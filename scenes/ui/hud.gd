@@ -5,6 +5,7 @@ const PROGRESSION: ProgressionConfig = preload("res://data/progression/progressi
 var _feedback_tweens := {}
 var _build_controls := {}
 var _defense_controls := {}
+var _revive_controls := {}
 var _level_label: Label
 var _xp_bar: ProgressBar
 var _xp_fill: NinePatchRect
@@ -26,6 +27,7 @@ func _ready() -> void:
 	Events.energy_changed.connect(_on_energy_changed)
 	Events.beam_heat_changed.connect(_on_beam_heat_changed)
 	Events.defense_state_changed.connect(_on_defense_state_changed)
+	Events.revive_changed.connect(_on_revive_changed)
 	Events.build_changed.connect(_on_build_changed)
 	Events.progression_changed.connect(_on_progression_changed)
 	Events.upgrade_feedback_requested.connect(_on_upgrade_feedback_requested)
@@ -94,6 +96,37 @@ func _on_defense_state_changed(player_id: StringName, snapshot: Dictionary) -> v
 	repair_bar.visible = repairing
 	repair_bar.max_value = maxf(snapshot.get("repair_duration", 0.0), 0.001)
 	repair_bar.value = repair_bar.max_value - snapshot.get("repair_left", 0.0)
+
+# Takes the place of the shield and repair gauges, which hide while the ship is lost.
+func _on_revive_changed(player_id: StringName, snapshot: Dictionary) -> void:
+	var holder: VBoxContainer = _revive_controls.get(player_id)
+	if holder == null:
+		if not snapshot.waiting:
+			return
+		var column := get_node("LeftColumn" if player_id == &"player1" else "RightColumn")
+		holder = VBoxContainer.new()
+		holder.name = "Revive" + String(player_id).capitalize().replace(" ", "")
+		holder.add_theme_constant_override("separation", 2)
+		var label := _text("")
+		label.name = "Prompt"
+		holder.add_child(label)
+		var new_bar := _gauge(REPAIR_CELLS)
+		new_bar.name = "Hold"
+		new_bar.max_value = 1.0
+		new_bar.step = 0.0
+		holder.add_child(new_bar)
+		column.add_child(holder)
+		column.move_child(holder, _spacer(column).get_index())
+		_revive_controls[player_id] = holder
+	holder.visible = snapshot.waiting
+	if not snapshot.waiting:
+		return
+	var prompt := holder.get_node("Prompt") as Label
+	prompt.text = "HOLD FIRE\nTO REVIVE\nALLY HULL -%d" % CoopRevive.HULL_COST if snapshot.ready else "REVIVE NEEDS\nALLY HULL %d+" % (CoopRevive.HULL_COST + 1)
+	prompt.modulate = Color("ffd35a") if snapshot.ready else Color("b8b6ae")
+	var bar := holder.get_node("Hold") as ProgressBar
+	bar.visible = snapshot.ready
+	bar.value = snapshot.progress
 
 func _on_run_time_changed(survival_seconds: float) -> void:
 	$RightColumn/wave.value = global.format_survival_time(survival_seconds)

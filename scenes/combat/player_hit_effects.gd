@@ -54,6 +54,10 @@ func start(players: Array, random: RunRandom) -> void:
 		_players[StringName(player.id_Player)] = weakref(player)
 	_running = true
 
+func rejoin(player: Node) -> void:
+	_players[StringName(player.id_Player)] = weakref(player)
+	_disabled_owners.erase(StringName(player.id_Player))
+
 func owner_alive(owner_id: StringName) -> bool:
 	var reference: WeakRef = _players.get(owner_id)
 	var player: Node = reference.get_ref() if reference else null
