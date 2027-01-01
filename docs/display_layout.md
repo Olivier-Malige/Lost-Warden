@@ -51,4 +51,5 @@ Menus, end screens and HUD share the steel frames and gauges of `data/ui/forged_
 - Menu and screen titles use `MenuTitle` (`scenes/ui/menu_title.gd`), which adds slanted red bars on both sides of the text. Keep steel, bevels and gold for the logo.
 - `Title` (32, ivory with a red shadow), `Heading` (16, same), `Value` (16, gold, HUD counters) and `MenuText` (16, ivory) are `Label` variations; captions and descriptions keep the default size 8.
 - Menus stay sober so the logo stands out: a thin steel frame, plain options, and one flat red plate on the focused option.
+- Every menu option carries a 16x16 icon from `menu_icons.png` (built by `build_menu_icons.py`) on the left of a left-aligned label.
 - Textures are generated together by `build_ui_kit.py`, kept with the editable sources outside this repository. Regenerate them instead of editing the PNGs.

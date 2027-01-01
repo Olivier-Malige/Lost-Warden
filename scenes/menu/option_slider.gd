@@ -7,7 +7,6 @@ signal percent_committed()
 
 const STICK_PRESS := 0.5
 const STICK_REARM := 0.3
-const LABEL_MARGIN := 8.0
 
 @export var label := ""
 var percent: int:
@@ -20,11 +19,6 @@ var _stick_steps: Dictionary[int, int] = {}
 @onready var _slider: HSlider = $Slider
 
 func _ready() -> void:
-	# The styles are shared with the centered options, which must keep their own margins.
-	for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
-		var style := get_theme_stylebox(state).duplicate()
-		style.content_margin_left = LABEL_MARGIN
-		add_theme_stylebox_override(state, style)
 	_slider.value_changed.connect(_on_value_changed)
 	_slider.drag_started.connect(grab_focus)
 	_slider.drag_ended.connect(func(_changed: bool) -> void: percent_committed.emit())
