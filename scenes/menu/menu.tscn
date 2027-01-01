@@ -151,19 +151,21 @@ theme_override_constants/separation = 2
 
 [node name="ship1" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(272, 46)
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_disabled_color = Color(1, 1, 1, 1)
 expand_icon = true
 layout_mode = 2
 text = "PLAYER 1"
-alignment = 0
 
 [node name="ship2" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(272, 46)
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_disabled_color = Color(1, 1, 1, 1)
 expand_icon = true
 layout_mode = 2
 text = "PLAYER 2"
-alignment = 0
 
 [node name="launch" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -171,7 +173,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_launch")
 text = "START RUN"
-alignment = 0
 
 [node name="return" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -179,7 +180,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_return")
 text = "RETURN"
-alignment = 0
 
 [node name="player1" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -187,7 +187,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_player1")
 text = "PLAYER 1"
-alignment = 0
 
 [node name="player2" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -195,7 +194,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_player2")
 text = "PLAYER 2"
-alignment = 0
 
 [node name="Controller" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -203,7 +201,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_Controller")
 text = "CONTROLLERS"
-alignment = 0
 
 [node name="music" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -227,7 +224,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_resume")
 text = "RESUME"
-alignment = 0
 
 [node name="restart" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -235,7 +231,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_restart")
 text = "RESTART"
-alignment = 0
 
 [node name="solo" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -243,7 +238,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_solo")
 text = "SOLO RUN"
-alignment = 0
 
 [node name="coop" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -251,7 +245,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_coop")
 text = "CO-OP RUN"
-alignment = 0
 
 [node name="options" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -259,7 +252,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_options")
 text = "OPTIONS"
-alignment = 0
 
 [node name="fullscreen" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -267,7 +259,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_fullscreen")
 text = "FULLSCREEN"
-alignment = 0
 
 [node name="effects" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -275,7 +266,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_effects")
 text = "EFFECTS : FULL"
-alignment = 0
 
 [node name="display" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -283,11 +273,10 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_display")
 text = "DISPLAY"
-alignment = 0
 
 [node name="brightness" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(0, 23)
+custom_minimum_size = Vector2(272, 23)
 layout_mode = 2
 icon = SubResource("icon_brightness")
 text = "BRIGHTNESS"
@@ -303,8 +292,8 @@ anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -56.0
-offset_right = -8.0
+offset_left = -80.0
+offset_right = -32.0
 min_value = 50.0
 max_value = 150.0
 step = 5.0
@@ -312,7 +301,7 @@ value = 100.0
 
 [node name="contrast" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(0, 23)
+custom_minimum_size = Vector2(272, 23)
 layout_mode = 2
 icon = SubResource("icon_contrast")
 text = "CONTRAST"
@@ -328,8 +317,8 @@ anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -56.0
-offset_right = -8.0
+offset_left = -80.0
+offset_right = -32.0
 min_value = 50.0
 max_value = 150.0
 step = 5.0
@@ -346,7 +335,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_hiscore")
 text = "HISCORE"
-alignment = 0
 
 [node name="discord" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -354,7 +342,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_discord")
 text = "DISCORD"
-alignment = 0
 
 [node name="update" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -362,7 +349,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_update")
 text = "GET UPDATE"
-alignment = 0
 
 [node name="exit" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
@@ -370,7 +356,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_exit")
 text = "EXIT"
-alignment = 0
 
 [node name="sound_switch" type="AudioStreamPlayer" parent="."]
 
