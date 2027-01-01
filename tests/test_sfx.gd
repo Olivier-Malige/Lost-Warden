@@ -97,7 +97,7 @@ func _check_volume_cycle() -> void:
 	slider.value = 60
 	_check(_global.volume_percent("music") == 60, "moving the slider must set the music volume")
 	slider.value = 0
-	_check(button.text == "MUSIC : OFF", "a muted option must say so")
+	_check(button.text == "MUSIC" and slider.value == 0, "a muted option keeps its label, the empty slider says it")
 	menu.free()
 	config.merge(saved, true)
 	_global.apply_audio_config()

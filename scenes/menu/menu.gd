@@ -144,9 +144,7 @@ func _center_volume_option(kind: String) -> void:
 	var font := button.get_theme_font(&"font")
 	var text_width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
 	var icon_end := button.get_theme_stylebox(&"normal").content_margin_left + button.icon.get_width()
-	var centered := floorf((button.size.x - text_width - VOLUME_SLIDER_GAP - VOLUME_SLIDER_WIDTH) * 0.5)
-	# "SOUND : OFF" fills the whole row, so it starts right after the icon.
-	var left := maxf(centered, icon_end + 8.0)
+	var left := floorf((button.size.x - text_width - VOLUME_SLIDER_GAP - VOLUME_SLIDER_WIDTH) * 0.5)
 	button.add_theme_constant_override(&"h_separation", int(left - icon_end))
 	var slider := _volume_sliders[kind]
 	slider.offset_left = left + text_width + VOLUME_SLIDER_GAP
@@ -156,7 +154,7 @@ func _center_volume_option(kind: String) -> void:
 func _on_volume_changed(value: float, kind: String) -> void:
 	global.set_volume(kind, int(value))
 	Sfx.play_ui(MOVE_SOUND, &"menu")
-	_set_volume_label(kind)
+	_show_volume(kind)
 
 
 func set_mode(menu_mode: int) -> void:
@@ -169,8 +167,8 @@ func set_mode(menu_mode: int) -> void:
 				enabled.append(OPTION_UPDATE)
 		MENU_OPTIONS:
 			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_EFFECTS, OPTION_DISPLAY]
-			_set_volume_label("music")
-			_set_volume_label("sound")
+			_show_volume("music")
+			_show_volume("sound")
 			_set_effects_label()
 		MENU_PAUSE:
 			enabled = [OPTION_RESUME, OPTION_OPTIONS, OPTION_RESTART, OPTION_EXIT]
@@ -380,14 +378,14 @@ func _on_return_button_down() -> void:
 func _on_sound_button_down() -> void:
 	global.toggle_mute("sound")
 	Sfx.play_ui(CONFIRM_SOUND, &"menu")
-	_set_volume_label("sound")
+	_show_volume("sound")
 	global.save_Data()
 
 
 func _on_music_button_down() -> void:
 	global.toggle_mute("music")
 	Sfx.play_ui(CONFIRM_SOUND, &"menu")
-	_set_volume_label("music")
+	_show_volume("music")
 	global.save_Data()
 
 
@@ -481,11 +479,9 @@ func _set_toggle(path: String, prefix: String, on: bool) -> void:
 	get_node(path).set_text(prefix + ("ON" if on else "OFF"))
 
 
-func _set_volume_label(kind: String) -> void:
+func _show_volume(kind: String) -> void:
 	var percent := global.volume_percent(kind)
 	_volume_sliders[kind].set_value_no_signal(percent)
-	get_node(BUTTON_GROUP + "/" + kind).set_text(kind.to_upper() if percent > 0 else kind.to_upper() + " : OFF")
-	_center_volume_option(kind)
 
 
 func _fullscreen_label() -> String:

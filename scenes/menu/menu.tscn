@@ -204,7 +204,7 @@ text = "CONTROLLERS"
 
 [node name="music" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(216, 23)
+custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_music")
 text = "MUSIC"
@@ -212,7 +212,7 @@ alignment = 0
 
 [node name="sound" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(216, 23)
+custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_sound")
 text = "SOUND"
