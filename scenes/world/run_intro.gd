@@ -4,11 +4,15 @@ extends Node2D
 ## Start of a run: ships burst in from below at full speed, then brake to the normal pace as the first enemies arrive.
 ## Input stays locked until the ships have braked.
 
-const DURATION := 1.25
+const DURATION := 1.8
 ## The screen is still fading in before this moment, so the ships wait to be seen.
 const LAUNCH := 0.15
-const BRAKE := 0.6
+const BRAKE := 0.95
 const PLAYER_TWO_DELAY := 0.1
+## The roar follows LAUNCH, BRAKE and DURATION: render it again if they change.
+const ROARS: Array[AudioStream] = [preload("res://assets/audio/sfx/player/ship_arrival_p1.wav"), preload("res://assets/audio/sfx/player/ship_arrival_p2.wav")]
+const SOUND_START := 0.1
+const COOP_ROAR_DB := -3.0
 const ENTRY_Y := 450.0
 const PEAK_Y := 215.0
 const REST_Y := 310.0
@@ -20,9 +24,11 @@ const REDUCED_LINES := 16
 ## A slow first frame must not swallow the arrival.
 const MAX_STEP := 1.0 / 30.0
 
+var muted := false
 var _time := 0.0
 var _rush := 1.0
 var _braked := false
+var _roars_played := 0
 var _ships: Array[Player] = []
 var _background: Node
 var _streaks: CanvasItem
@@ -68,6 +74,9 @@ func _apply() -> void:
 	_streaks.modulate.a = 1.0 - _rush
 	for index in _ships.size():
 		var ship_time := _time - index * PLAYER_TWO_DELAY
+		if not muted and index == _roars_played and ship_time >= SOUND_START:
+			_roars_played += 1
+			Sfx.play(ROARS[int(_ships[index].set_Player_2)], &"ship_arrival", Vector2(_ships[index].position.x, PEAK_Y), COOP_ROAR_DB if _ships.size() > 1 else 0.0)
 		_ships[index].position.y = height_at(ship_time)
 		_ships[index].set_arrival_thrust(ship_time < BRAKE)
 	if _time >= BRAKE and not _braked:

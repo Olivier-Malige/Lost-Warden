@@ -12,6 +12,7 @@ const BUS := &"Sounds"
 ## The player's own shots steal so the firing rhythm never has holes.
 const FAMILIES := {
 	&"player_shot": {voices = 3, pitch = 0.01, cooldown_ms = 0, steal = true},
+	&"ship_arrival": {voices = 2, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"player_hit": {voices = 2, pitch = 0.01, cooldown_ms = 0, steal = true},
 	&"player_death": {voices = 2, pitch = 0.0, cooldown_ms = 0, steal = true},
 	&"beam": {voices = 4, pitch = 0.0, cooldown_ms = 0, steal = true},
