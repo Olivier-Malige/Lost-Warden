@@ -7,6 +7,8 @@ extends Resource
 @export var minimum_danger := 1.0
 @export var maximum_danger := 1000.0
 @export var selection_weight := 1.0
+## Bosses already beaten in the run before this one can come. Among those allowed, the highest comes first.
+@export_range(0, 10, 1) var minimum_victories := 0
 @export var health := 900.0
 @export var coop_health_multiplier := 1.6
 @export var cannon_health := 120.0

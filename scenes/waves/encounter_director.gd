@@ -150,7 +150,7 @@ func choose_boss(bosses: Array[BossDefinition], force := false) -> BossDefinitio
 	var eligible: Array[BossDefinition] = []
 	var alternatives: Array[BossDefinition] = []
 	for boss in bosses:
-		if boss != null and boss.is_valid() and boss.minimum_danger <= danger() and (victories > 0 or danger() <= boss.maximum_danger) and boss.selection_weight > 0.0:
+		if boss != null and boss.is_valid() and boss.minimum_victories <= victories and boss.minimum_danger <= danger() and (victories > 0 or danger() <= boss.maximum_danger) and boss.selection_weight > 0.0:
 			eligible.append(boss)
 			if boss.id != previous_boss:
 				alternatives.append(boss)
@@ -158,6 +158,9 @@ func choose_boss(bosses: Array[BossDefinition], force := false) -> BossDefinitio
 		eligible = alternatives
 	if eligible.is_empty():
 		return null
+	# A boss meant for a later act takes its turn as soon as it unlocks, instead of leaving it to chance.
+	var latest: int = eligible.map(func(boss: BossDefinition) -> int: return boss.minimum_victories).max()
+	eligible = eligible.filter(func(boss: BossDefinition) -> bool: return boss.minimum_victories == latest)
 	var weights := PackedFloat32Array()
 	for boss in eligible:
 		weights.append(boss.selection_weight)

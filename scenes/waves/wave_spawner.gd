@@ -357,13 +357,15 @@ func _boss_reinforcement_cap() -> int:
 func _boss_snapshot() -> Dictionary:
 	if not is_instance_valid(_boss) or _boss.destroyed:
 		return {}
-	return {"id": String(_boss_data.id), "name": _boss_data.display_name,
+	var snapshot := {"id": String(_boss_data.id), "name": _boss_data.display_name,
 		"health": _boss.life, "maximum": _boss.max_life, "phase": _boss.phase + 1,
 		"attack": _boss.Attack.keys()[_boss.attack],
 		"pattern": _boss.get_attack_pattern_name(),
-		"cannons": _boss.get_cannon_snapshot(),
 		"adds": get_tree().get_node_count_in_group("boss_add"),
 		"reserved_adds": _reserved_boss_adds, "add_cap": _boss_reinforcement_cap()}
+	if _boss.has_method("get_cannon_snapshot"):
+		snapshot.cannons = _boss.get_cannon_snapshot()
+	return snapshot
 
 func _schedule_formation() -> void:
 	var wave := director.encounter

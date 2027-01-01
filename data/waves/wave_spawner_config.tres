@@ -4,9 +4,10 @@
 [ext_resource type="Script" uid="uid://vk4ifsu7jvlt" path="res://data/bosses/boss_definition.gd" id="1_fuyif"]
 [ext_resource type="Resource" path="res://data/enemies/elite_definition.tres" id="2"]
 [ext_resource type="Resource" uid="uid://b434rvegswxxn" path="res://data/bosses/dread_ark.tres" id="3"]
+[ext_resource type="Resource" path="res://data/bosses/pyre_wyrm.tres" id="5"]
 [ext_resource type="Curve" path="res://data/waves/enemy_health_progression.tres" id="4_ube1y"]
 
 [resource]
 script = ExtResource("1")
 elite_definition = ExtResource("2")
-bosses = Array[ExtResource("1_fuyif")]([ExtResource("3")])
+bosses = Array[ExtResource("1_fuyif")]([ExtResource("3"), ExtResource("5")])

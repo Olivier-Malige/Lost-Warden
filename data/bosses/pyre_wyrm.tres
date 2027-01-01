@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PyreWyrmDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/bosses/pyre_wyrm_definition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/pyre_wyrm.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"pyre_wyrm"
+display_name = "Pyre Wyrm"
+scene = ExtResource("2")
+minimum_victories = 1
+health = 800.0
+phase_thresholds = PackedFloat32Array(0.7, 0.35)
