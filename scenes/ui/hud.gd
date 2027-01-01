@@ -33,6 +33,7 @@ func _ready() -> void:
 	Events.upgrade_selection_finished.connect(func(_id): _show_hulls(true))
 	Events.upgrade_selection_cancelled.connect(func(_id): _show_hulls(true))
 	add_child(BossBanner.new())
+	_add_revive_prompts()
 	_play_entrance()
 
 # At run start the side columns slide in from the screen edges, then their rows fade in one after another.
@@ -94,6 +95,16 @@ func _on_defense_state_changed(player_id: StringName, snapshot: Dictionary) -> v
 	repair_bar.visible = repairing
 	repair_bar.max_value = maxf(snapshot.get("repair_duration", 0.0), 0.001)
 	repair_bar.value = repair_bar.max_value - snapshot.get("repair_left", 0.0)
+
+# A plate sits where the shield and repair gauges go, which hide while the ship is lost.
+func _add_revive_prompts() -> void:
+	for player_id: StringName in [&"player1", &"player2"]:
+		var column := get_node("LeftColumn" if player_id == &"player1" else "RightColumn")
+		var prompt := RevivePrompt.new(player_id, _gauge(REPAIR_CELLS))
+		prompt.name = "RevivePrompt"
+		# Inside the gap above the beam bar, so nothing else in the column moves when the plate appears.
+		_spacer(column).add_child(prompt)
+		prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 
 func _on_run_time_changed(survival_seconds: float) -> void:
 	$RightColumn/wave.value = global.format_survival_time(survival_seconds)

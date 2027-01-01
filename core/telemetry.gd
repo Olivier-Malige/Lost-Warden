@@ -58,6 +58,7 @@ func _ready() -> void:
 	Events.repair_cache_spawned.connect(func(): _repairs.spawned += 1)
 	Events.repair_cache_opened.connect(func(): _repairs.opened += 1)
 	Events.repair_collected.connect(func(_player_id: StringName, amount: int): _repairs.hull_restored += amount)
+	Events.player_revived.connect(_on_player_revived)
 	Events.boss_started.connect(_on_boss_started)
 	Events.boss_health_changed.connect(_on_boss_health_changed)
 	Events.boss_defeated.connect(_on_boss_defeated)
@@ -209,6 +210,10 @@ func _on_player_damaged(player_id: StringName, source: StringName, energy_left: 
 		var properties := {"player_id": String(player_id), "hit_by": String(source)}
 		properties.merge(_builds.get(player_id, {}))
 		_send("player_died", properties)
+
+func _on_player_revived(player_id: StringName, donor_id: StringName) -> void:
+	_player(player_id).death_s = -1
+	_send("player_revived", {"player_id": String(player_id), "donor_id": String(donor_id)})
 
 func _on_boss_started(boss_id: StringName, _display_name: String, _maximum_health: float) -> void:
 	_boss = {"boss_id": String(boss_id), "phase": 1, "started_s": int(_context.get("run_time_s", 0))}

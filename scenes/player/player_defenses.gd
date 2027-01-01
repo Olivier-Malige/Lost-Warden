@@ -16,6 +16,7 @@ var maximum := 0
 var recharge_left := 0.0
 var recharge_duration := 0.0
 var grace_left := 0.0
+var protection_left := 0.0
 var repair_left := 0.0
 var repair_duration := 0.0
 var repair_flash_left := 0.0
@@ -46,6 +47,10 @@ func alive() -> bool:
 
 func active() -> bool:
 	return alive() and charges > 0
+
+# Full immunity for a ship that has just been revived, shield charges included.
+func protect(duration: float) -> void:
+	protection_left = duration
 
 func sync_loadout() -> void:
 	if not alive(): return
@@ -85,6 +90,9 @@ func _physics_process(delta: float) -> void:
 	if not alive() or get_tree().paused: return
 	sync_loadout()
 	_advance_repair(delta)
+	if protection_left > 0.0:
+		protection_left = maxf(0.0, protection_left - delta)
+		player.show_protection(protection_left)
 	player.shield.advance(delta)
 	if _pulse_pending: _spawn_pulse()
 	if grace_left > 0.0:
@@ -151,7 +159,7 @@ func take_hit(damage: int = 1, continuous := false, body_contact := false, sourc
 	return player.vitals.hit(damage, continuous, body_contact, source)
 
 func _consume_charge(amount := 1) -> void:
-	if not active(): return
+	if not active() or protection_left > 0.0: return
 	charges = maxi(0, charges - amount)
 	player.shield.impacted()
 	if charges == 0:
@@ -181,7 +189,7 @@ func _advance_repair(delta: float) -> void:
 
 func absorb_hull_hit(body_contact: bool) -> bool:
 	if not alive() or get_tree().paused: return false
-	return pulse_protection_left > 0.0 or (body_contact and request_pulse())
+	return protection_left > 0.0 or pulse_protection_left > 0.0 or (body_contact and request_pulse())
 
 func request_pulse() -> bool:
 	if not alive() or get_tree().paused or active() or pulse_cooldown > 0.0 or player.loadout.rank_for(UpgradeDefinition.Effect.RETALIATION_PULSE) == 0: return false

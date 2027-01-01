@@ -33,6 +33,11 @@ func start(registered: Array[Player], random: RandomNumberGenerator) -> void:
 	_publish()
 	for player in living_players(): player.publish_build()
 
+# The selection order stays player one first, as at the start of the run.
+func rejoin(player: Player) -> void:
+	players = living_players()
+	players.insert(players.size() if player.set_Player_2 else 0, player)
+
 func living_players() -> Array[Player]:
 	var result: Array[Player] = []
 	for player in players:
