@@ -141,4 +141,4 @@ Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 OFFGame jam 2017: Max, Dicard, Mike (O’clock). Godot continuation: Arknoid / Olivier Malige.
 
-Godot logo © 2017 Andrea Calabró, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shown unmodified in the web loader.
+Godot logo © 2017 Andrea Calabró, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shown in the loader.

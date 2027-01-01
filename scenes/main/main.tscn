@@ -67,7 +67,7 @@ mouse_filter = 2
 script = ExtResource("2")
 
 [node name="Timer" type="Timer" parent="loader" unique_id=70473965]
-wait_time = 11.6
+wait_time = 13.8
 one_shot = true
 autostart = true
 

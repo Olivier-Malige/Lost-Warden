@@ -1,8 +1,10 @@
 extends Control
 
-const DURATION := 11.6
-# The eyes, then the sorcerer, appear in silence: the music starts when he begins to play.
-const SILENCE := 3.8
+const DURATION := 13.8
+# The engine credit, the eyes, then the sorcerer appear in silence: the music starts when he begins to play.
+const SILENCE := 6.0
+# The web page already shows the engine credit while it downloads the game, so the web loader starts after it.
+const ENGINE_CREDIT := 2.2
 # The panel fades out over the last moments, so the title screen follows the studio logo directly.
 const FADE_OUT := 0.4
 const BOOT_MESSAGES := [
@@ -14,6 +16,7 @@ const BOOT_MESSAGES := [
 	"LAUNCH CLEARANCE GRANTED",
 ]
 
+var _start := 0.0
 var _elapsed := 0.0
 var _finished := false
 var _music_started := false
@@ -23,6 +26,10 @@ var _music_started := false
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		_start = ENGINE_CREDIT
+		_elapsed = _start
+		$Timer.start(DURATION - _start)
 	$background/b3.modulate.a = 0.0
 	$background/b2.modulate.a = 0.0
 	$background/PlanetsLayer.modulate.a = 0.0
@@ -36,7 +43,7 @@ func _process(delta: float) -> void:
 		_music.play(_elapsed - SILENCE)
 	_follow_music()
 	_intro.seek(_elapsed - SILENCE)
-	var ratio := _elapsed / DURATION
+	var ratio := (_elapsed - _start) / (DURATION - _start)
 	$background/b3.modulate.a = smoothstep(0.05, 0.35, ratio)
 	$background/b2.modulate.a = smoothstep(0.3, 0.65, ratio)
 	$background/PlanetsLayer.modulate.a = smoothstep(0.3, 0.65, ratio)
@@ -49,7 +56,7 @@ func _process(delta: float) -> void:
 	$Center/Panel/Margin/Content/CyanLine.modulate.a = 0.65 + sin(_elapsed * 8.0) * 0.35
 	$Center/Panel/Margin/Content/MagentaLine.modulate.a = 0.65 + sin(_elapsed * 8.0 + PI) * 0.35
 	# The first frame is also the boot splash, where Start does nothing yet.
-	$Center/Panel/Margin/Content/SkipHint.modulate.a = (0.45 + sin(_elapsed * 5.0) * 0.35) * smoothstep(0.1, 0.5, _elapsed)
+	$Center/Panel/Margin/Content/SkipHint.modulate.a = (0.45 + sin(_elapsed * 5.0) * 0.35) * smoothstep(0.1, 0.5, _elapsed - _start)
 
 
 # Any key, gamepad button, click or tap skips; the mouse wheel also reports buttons, but scrolling is no press.
