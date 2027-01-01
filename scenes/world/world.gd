@@ -44,6 +44,13 @@ func _ready() -> void:
 	progression.start(registered, global.run_random.upgrades)
 	hit_effects.start(registered, global.run_random)
 
+func play_intro() -> void:
+	var ships: Array[Player] = []
+	for child in get_children():
+		if child is Player:
+			ships.append(child)
+	RunIntro.play(self, ships)
+
 func _exit_tree() -> void:
 	hit_effects.cancel()
 

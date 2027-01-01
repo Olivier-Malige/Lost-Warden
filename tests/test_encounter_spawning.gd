@@ -206,9 +206,9 @@ func _debris_trace(noise: bool) -> Array[Vector2]:
 func _test_initial_delay() -> void:
 	for coop in [false, true]:
 		var spawner = _make_spawner(17, coop)
-		spawner._physics_process(2.99)
+		spawner._physics_process(0.99)
 		await process_frame
-		_check(spawner._active_enemy_count() == 0 and spawner._pending.is_empty(), "a new run leaves three seconds clear in solo and co-op")
+		_check(spawner._active_enemy_count() == 0 and spawner._pending.is_empty(), "a new run leaves one second clear in solo and co-op")
 		spawner.set_physics_process(true)
 		paused = true
 		var elapsed: float = spawner.director.elapsed
@@ -218,7 +218,7 @@ func _test_initial_delay() -> void:
 		spawner.set_physics_process(false)
 		spawner._physics_process(0.01)
 		await process_frame
-		_check(spawner._active_enemy_count() > 0, "the first formation begins after three seconds")
+		_check(spawner._active_enemy_count() > 0, "the first formation begins after one second")
 		spawner._begin_encounter()
 		_check(is_equal_approx(spawner._next_formation_at, spawner.director.elapsed), "subsequent encounters retain their normal formation timing")
 		spawner.stop_run()
