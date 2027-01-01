@@ -19,6 +19,10 @@ const CHORD_HOLD := 0.3
 # Time 0 is the first moment of the music, when the sorcerer starts to play. He appears before it, in silence (negative
 # times). Until the eyes open the screen is off, exactly as on the boot splash.
 const EYES_OPEN := -3.2
+# The engine credit has the dark screen to itself before the eyes open: start of its fade in, start of its fade out.
+const CREDIT_IN := -5.9
+const CREDIT_OUT := -4.1
+const CREDIT_FADE := 0.4
 # The screen goes dark again on the last note, before the panel makes way for the title screen.
 const SCREEN_OFF := 7.05
 const SCREEN_OFF_TIME := 0.3
@@ -66,6 +70,7 @@ func seek(time: float) -> void:
 	_time = time
 	$Screen/Cover.color.a = smoothstep(SCREEN_OFF, SCREEN_OFF + SCREEN_OFF_TIME, time)
 	$Screen/Stage.visible = time < SCREEN_OFF + SCREEN_OFF_TIME
+	$Screen/EngineCredit.modulate.a = smoothstep(CREDIT_IN, CREDIT_IN + CREDIT_FADE, time) - smoothstep(CREDIT_OUT, CREDIT_OUT + CREDIT_FADE, time)
 	_light_scene(time)
 	_play(time)
 	_show_wordmark(time)

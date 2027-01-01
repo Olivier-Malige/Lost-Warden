@@ -14,6 +14,9 @@ const DISCORD_URL := "https://discord.gg/Yy7BF3DDwq"
 const MOVE_SOUND := preload("res://assets/audio/sfx/ui/menu_move.wav")
 const CONFIRM_SOUND := preload("res://assets/audio/sfx/ui/menu_confirm.wav")
 const CONTROLLERS := ["gamepad1", "gamepad2", "keyboard"]
+# Left edge of the two controller icons in menu_icons.png; each player row owns its atlas region.
+const ICON_GAMEPAD := 128.0
+const ICON_KEYBOARD := 144.0
 const BUTTON_GROUP := "Center/Panel/Margin/Content/buttonGroup"
 # Each page focuses its first enabled option in this order.
 const OPTION_NODES := {
@@ -54,8 +57,12 @@ const STICK_PRESS := 0.5
 const STICK_REARM := 0.3
 var _stick_steps: Dictionary = {}
 const VOLUME_STEP := 10
-const VOLUME_SLIDER_WIDTH := 60.0
-const VOLUME_SLIDER_GAP := 12.0
+const SLIDER_WIDTH := 48.0
+const SLIDER_GAP := 12.0
+const ICON_GAP := 8.0
+const ROW_PADDING := 8.0
+const MIN_ROW_WIDTH := 152.0
+const BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"focus", &"disabled"]
 const VOLUME_KINDS := ["music", "sound"]
 var _volume_sliders: Dictionary[String, HSlider] = {}
 
@@ -105,61 +112,32 @@ func _ready() -> void:
 	hide()
 	for kind in VOLUME_KINDS:
 		_add_volume_slider(kind)
+	for path in OPTION_NODES.values():
+		var button: Button = get_node(path)
+		for state in BUTTON_STATES:
+			button.add_theme_stylebox_override(state, button.get_theme_stylebox(state).duplicate())
 
 
 # The slider sits inside its option button so focus, navigation and the entrance fade stay unchanged:
 # left/right on the focused button moves it, and the mouse can drag it directly.
 func _add_volume_slider(kind: String) -> void:
 	var button: Button = get_node(BUTTON_GROUP + "/" + kind)
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
-		button.add_theme_stylebox_override(state, button.get_theme_stylebox(state).duplicate())
 	var slider := HSlider.new()
 	slider.name = "Slider"
 	slider.max_value = 100
 	slider.step = VOLUME_STEP
 	slider.focus_mode = Control.FOCUS_NONE
-	slider.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.9)
-	track.content_margin_top = 2.0
-	track.content_margin_bottom = 2.0
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.882353, 0.352941, 0.262745, 1)
-	fill.content_margin_top = 2.0
-	fill.content_margin_bottom = 2.0
-	slider.add_theme_stylebox_override(&"slider", track)
-	slider.add_theme_stylebox_override(&"grabber_area", fill)
-	slider.add_theme_stylebox_override(&"grabber_area_highlight", fill)
-	var grabber_image := Image.create(4, 10, false, Image.FORMAT_RGBA8)
-	grabber_image.fill(Color(0.839216, 0.839216, 0.32549, 1))
-	var grabber := ImageTexture.create_from_image(grabber_image)
-	for icon in [&"grabber", &"grabber_highlight", &"grabber_disabled"]:
-		slider.add_theme_icon_override(icon, grabber)
+	slider.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	slider.value_changed.connect(_on_volume_changed.bind(kind))
 	slider.drag_ended.connect(func(_changed: bool) -> void: global.save_Data())
 	button.add_child(slider)
 	_volume_sliders[kind] = slider
-	button.resized.connect(_center_volume_option.bind(kind))
-
-
-# Centers the label and its slider as one group, since their combined width changes with the label.
-func _center_volume_option(kind: String) -> void:
-	var button: Button = get_node(BUTTON_GROUP + "/" + kind)
-	var font := button.get_theme_font(&"font")
-	var text_width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
-	var left := floorf((button.size.x - text_width - VOLUME_SLIDER_GAP - VOLUME_SLIDER_WIDTH) * 0.5)
-	for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
-		button.get_theme_stylebox(state).content_margin_left = left
-	var slider := _volume_sliders[kind]
-	slider.offset_left = left + text_width + VOLUME_SLIDER_GAP
-	slider.offset_right = slider.offset_left + VOLUME_SLIDER_WIDTH
 
 
 func _on_volume_changed(value: float, kind: String) -> void:
 	global.set_volume(kind, int(value))
 	Sfx.play_ui(MOVE_SOUND, &"menu")
-	_set_volume_label(kind)
+	_show_volume(kind)
 
 
 func set_mode(menu_mode: int) -> void:
@@ -172,15 +150,15 @@ func set_mode(menu_mode: int) -> void:
 				enabled.append(OPTION_UPDATE)
 		MENU_OPTIONS:
 			enabled = [OPTION_MUSIC, OPTION_SOUND, OPTION_RETURN, OPTION_CONTROLLER, OPTION_EFFECTS, OPTION_DISPLAY]
-			_set_volume_label("music")
-			_set_volume_label("sound")
+			_show_volume("music")
+			_show_volume("sound")
 			_set_effects_label()
 		MENU_PAUSE:
 			enabled = [OPTION_RESUME, OPTION_OPTIONS, OPTION_RESTART, OPTION_EXIT]
 		MENU_CONTROLLER:
 			enabled = [OPTION_RETURN, OPTION_PLAYER1, OPTION_PLAYER2]
-			get_node(BUTTON_GROUP + "/player1").set_text("PLAYER 1 : " + config.player1.to_upper())
-			get_node(BUTTON_GROUP + "/player2").set_text("PLAYER 2 : " + config.player2.to_upper())
+			_show_controller(1)
+			_show_controller(2)
 		MENU_DISPLAY:
 			enabled = [OPTION_RETURN, OPTION_FULLSCREEN, OPTION_BRIGHTNESS, OPTION_CONTRAST]
 			_set_toggle(BUTTON_GROUP + "/fullscreen", _fullscreen_label().to_upper(), config.fullscreen)
@@ -194,6 +172,7 @@ func set_mode(menu_mode: int) -> void:
 	get_node(BUTTON_GROUP + "/gauge").visible = menu_mode == MENU_DISPLAY
 	_set_presentation(menu_mode)
 	_show_options(enabled)
+	_align_rows()
 
 
 func _show_options(enabled: Array[int]) -> void:
@@ -256,25 +235,24 @@ func _set_presentation(menu_mode: int) -> void:
 			top = 160.0
 			bottom = -30.0
 		MENU_OPTIONS:
-			top = 160.0
-			bottom = -15.0
+			top = 158.0
+			bottom = -24.0
 			title = "OPTIONS"
 		MENU_CONTROLLER:
-			top = 160.0
-			bottom = -15.0
-			title = "CONTROLS"
+			top = 158.0
+			bottom = -24.0
+			title = "CONTROLLERS"
 		MENU_DISPLAY:
-			top = 160.0
-			bottom = -15.0
+			top = 158.0
+			bottom = -24.0
 			title = "DISPLAY"
 		MENU_SHIPS:
-			top = 160.0
-			bottom = -15.0
+			top = 158.0
+			bottom = -24.0
 			title = "SOLO RUN" if _run_mode == MODE_SOLO else "CO-OP RUN"
 	$Center.offset_top = top
 	$Center.offset_bottom = bottom
 	$Center/Panel/Margin/Content/MenuTitle.visible = not title.is_empty()
-	$Center/Panel/Margin/Content/MenuLine.visible = not title.is_empty()
 	$Center/Panel/Margin/Content/MenuTitle.text = title
 
 
@@ -384,15 +362,22 @@ func _on_return_button_down() -> void:
 func _on_sound_button_down() -> void:
 	global.toggle_mute("sound")
 	Sfx.play_ui(CONFIRM_SOUND, &"menu")
-	_set_volume_label("sound")
+	_show_volume("sound")
 	global.save_Data()
 
 
 func _on_music_button_down() -> void:
 	global.toggle_mute("music")
 	Sfx.play_ui(CONFIRM_SOUND, &"menu")
-	_set_volume_label("music")
+	_show_volume("music")
 	global.save_Data()
+
+
+func _show_controller(player: int) -> void:
+	var button: Button = get_node(BUTTON_GROUP + "/player%d" % player)
+	var controller: String = config["player%d" % player]
+	button.text = "PLAYER %d : %s" % [player, controller.to_upper()]
+	button.icon.region.position.x = ICON_KEYBOARD if controller == "keyboard" else ICON_GAMEPAD
 
 
 func _on_Controller_button_down() -> void:
@@ -413,9 +398,44 @@ func _show_ship_colors() -> void:
 	for player in [1, 2]:
 		var ship_color := TeamTint.ship_color("player%d" % player)
 		var button: Button = get_node(BUTTON_GROUP + "/ship%d" % player)
-		var label := "SHIP" if _run_mode == MODE_SOLO else "PLAYER %d" % player
+		var label := "NOMAD" if _run_mode == MODE_SOLO else "PLAYER %d" % player
 		button.text = "%s : %s" % [label, ship_color.id.to_upper()]
 		button.icon = ship_color.preview()
+
+
+# Icons share one column and labels another, and the whole block is centered in the panel on every page.
+func _align_rows() -> void:
+	var rows: Array[Button] = []
+	for path in OPTION_NODES.values():
+		var button: Button = get_node(path)
+		if button.visible:
+			rows.append(button)
+	var icon_column := 0.0
+	for button in rows:
+		icon_column = maxf(icon_column, button.icon.get_width())
+	var block := 0.0
+	for button in rows:
+		block = maxf(block, icon_column + ICON_GAP + _label_width(button))
+	# The ship colors swap while the page is open: both labels count, so the block does not move.
+	if _menu_mode == MENU_SHIPS:
+		block = maxf(block, icon_column + ICON_GAP + _label_width(get_node(OPTION_NODES[OPTION_SHIP2])))
+	var row_width := maxf(block + 2.0 * ROW_PADDING, MIN_ROW_WIDTH)
+	var left := floorf((row_width - block) * 0.5)
+	for button in rows:
+		var inset := floorf((icon_column - button.icon.get_width()) * 0.5)
+		button.custom_minimum_size.x = row_width
+		button.add_theme_constant_override(&"h_separation", int(icon_column + ICON_GAP - inset - button.icon.get_width()))
+		for state in BUTTON_STATES:
+			button.get_theme_stylebox(state).content_margin_left = left + inset
+		var slider := button.get_node_or_null("Slider") as HSlider
+		if slider:
+			slider.offset_left = -left - SLIDER_WIDTH
+			slider.offset_right = -left
+
+
+func _label_width(button: Button) -> float:
+	var width := button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
+	return width + SLIDER_GAP + SLIDER_WIDTH if button.has_node("Slider") else width
 
 
 func _on_fullscreen_button_down() -> void:
@@ -424,6 +444,7 @@ func _on_fullscreen_button_down() -> void:
 	config.fullscreen = not config.fullscreen
 	get_window().mode = Window.MODE_FULLSCREEN if config.fullscreen else Window.MODE_WINDOWED
 	_set_toggle(BUTTON_GROUP + "/fullscreen", _fullscreen_label().to_upper(), config.fullscreen)
+	_align_rows()
 	global.save_Data()
 	call_deferred("_release_gameplay_input")
 
@@ -432,6 +453,7 @@ func _on_effects_button_down() -> void:
 	Sfx.play_ui(CONFIRM_SOUND, &"menu")
 	config.reduced_effects = not config.reduced_effects
 	_set_effects_label()
+	_align_rows()
 	global.setReducedEffects(config.reduced_effects)
 	global.save_Data()
 
@@ -466,7 +488,7 @@ func _cycle_controller(player: int) -> void:
 	config[key] = _next_controller(config[key])
 	if config[key] == config[other]:
 		config[key] = _next_controller(config[key])
-	get_node(BUTTON_GROUP + "/" + key).set_text("PLAYER %d : %s" % [player, config[key].to_upper()])
+	_show_controller(player)
 	global.save_Data()
 
 
@@ -478,11 +500,9 @@ func _set_toggle(path: String, prefix: String, on: bool) -> void:
 	get_node(path).set_text(prefix + ("ON" if on else "OFF"))
 
 
-func _set_volume_label(kind: String) -> void:
+func _show_volume(kind: String) -> void:
 	var percent := global.volume_percent(kind)
 	_volume_sliders[kind].set_value_no_signal(percent)
-	get_node(BUTTON_GROUP + "/" + kind).set_text(kind.to_upper() if percent > 0 else kind.to_upper() + " : OFF")
-	_center_volume_option(kind)
 
 
 func _fullscreen_label() -> String:

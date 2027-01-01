@@ -1,15 +1,9 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/boss_health.gd" id="1"]
-[ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="2"]
 [ext_resource type="Script" path="res://scenes/ui/boss_health_segments.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/boss_health_frame.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/boss_health_plate.png" id="5"]
-
-[sub_resource type="Theme" id="Theme"]
-default_font = ExtResource("2")
-default_font_size = 10
-Label/colors/font_color = Color(0.92, 0.87, 0.68, 1)
 
 [sub_resource type="StyleBoxFlat" id="Background"]
 bg_color = Color(0.04, 0.05, 0.08, 0.96)
@@ -39,7 +33,6 @@ offset_top = 14.0
 offset_right = 520.0
 offset_bottom = 40.0
 mouse_filter = 2
-theme = SubResource("Theme")
 theme_override_constants/separation = 3
 script = ExtResource("1")
 

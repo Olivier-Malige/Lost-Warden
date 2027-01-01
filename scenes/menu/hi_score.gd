@@ -18,20 +18,15 @@ func _input(event: InputEvent) -> void:
 
 func _animate_screen() -> void:
 	var title := $Center/Panel/Margin/Content/Title
-	var line := $Center/Panel/Margin/Content/Line
 	var solo := $Center/Panel/Margin/Content/Records/Solo
 	var coop := $Center/Panel/Margin/Content/Records/Coop
 	var hint := $Center/Panel/Margin/Content/ReturnHint
 	title.modulate.a = 0.0
-	line.scale.x = 0.0
 	solo.modulate.a = 0.0
 	coop.modulate.a = 0.0
-	await get_tree().process_frame
-	line.pivot_offset = line.size * 0.5
 
 	var entrance := create_tween().set_parallel(true)
 	entrance.tween_property(title, "modulate:a", 1.0, 0.3)
-	entrance.tween_property(line, "scale:x", 1.0, 0.45).set_delay(0.15)
 	entrance.tween_property(solo, "modulate:a", 1.0, 0.35).set_delay(0.25)
 	entrance.tween_property(coop, "modulate:a", 1.0, 0.35).set_delay(0.4)
 	await entrance.finished

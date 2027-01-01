@@ -1,20 +1,19 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/ui/menu_title.gd" id="menu_title"]
 [ext_resource path="res://scenes/menu/game_over.gd" type="Script" id="1"]
-[ext_resource path="res://assets/fonts/vermin_vibes_1989.ttf" type="FontFile" id="2"]
-[ext_resource path="res://assets/fonts/slkscr.ttf" type="FontFile" id="3"]
 [ext_resource path="res://assets/audio/music/gameover.mp3" type="AudioStream" id="4"]
 [ext_resource path="res://scenes/world/background.tscn" type="PackedScene" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_icons.png" id="icons"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxGameOver"]
-bg_color = Color( 0.0627451, 0.0823529, 0.133333, 0.96 )
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color( 0.611765, 0.12549, 0.12549, 0.95 )
-shadow_color = Color( 0.611765, 0.12549, 0.12549, 0.4 )
-shadow_size = 4
+[sub_resource type="AtlasTexture" id="trophy"]
+atlas = ExtResource("icons")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="Gradient" id="burst_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.4, 0.75)
+colors = PackedColorArray(1, 0.827451, 0.352941, 1, 1, 0.901961, 0.627451, 1, 0.74902, 0.533333, 0.239216, 1)
 
 [node name="gameOver" type="Control"]
 
@@ -33,17 +32,11 @@ script = ExtResource( 1 )
 scroll_ignore_camera_zoom = true
 speed_Y = 0
 lock_scroll_speed = true
+star_brightness = 2.0
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Shade" type="CanvasModulate" parent="background"]
 
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color( 0.0235294, 0.027451, 0.0470588, 0.5 )
+color = Color(1.6, 1.6, 1.6, 1)
 
 [node name="Center" type="CenterContainer" parent="."]
 
@@ -59,9 +52,8 @@ mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
 
-custom_minimum_size = Vector2(260, 180)
+custom_minimum_size = Vector2(376, 190)
 layout_mode = 2
-theme_override_styles/panel = SubResource( "StyleBoxGameOver" )
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
 
@@ -80,62 +72,127 @@ theme_override_constants/separation = 6
 
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_colors/font_color = Color( 0.611765, 0.12549, 0.12549, 1 )
-theme_override_colors/font_shadow_color = Color( 0.839216, 0.839216, 0.32549, 1 )
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 1
-theme_override_fonts/font = ExtResource( 2 )
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"Title"
 text = "GAME OVER"
 horizontal_alignment = 1
 vertical_alignment = 1
+script = ExtResource("menu_title")
 
-[node name="Separator" type="HSeparator" parent="Center/Panel/Margin/Content"]
-
-custom_minimum_size = Vector2(0, 2)
+[node name="Record" type="PanelContainer" parent="Center/Panel/Margin/Content"]
+visible = false
 layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"Banner"
 
-[node name="Score" type="Label" parent="Center/Panel/Margin/Content"]
-
-custom_minimum_size = Vector2(0, 22)
+[node name="Label" type="Label" parent="Center/Panel/Margin/Content/Record"]
 layout_mode = 2
-theme_override_colors/font_color = Color( 0.952941, 0.921569, 0.866667, 1 )
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 14
-text = "SCORE : 0"
+theme_type_variation = &"BannerText"
+text = "NEW HISCORE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="wave" type="Label" parent="Center/Panel/Margin/Content"]
-
-custom_minimum_size = Vector2(0, 16)
+[node name="ScoreCaption" type="Label" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 14
-text = "SURVIVAL : 00:00"
+theme_type_variation = &"Hint"
+text = "SCORE"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Score" type="HBoxContainer" parent="Center/Panel/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="TrophyLeft" type="TextureRect" parent="Center/Panel/Margin/Content/Score"]
+visible = false
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = SubResource("trophy")
+expand_mode = 1
+
+[node name="Value" type="Label" parent="Center/Panel/Margin/Content/Score"]
+layout_mode = 2
+theme_type_variation = &"BigValue"
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TrophyRight" type="TextureRect" parent="Center/Panel/Margin/Content/Score"]
+visible = false
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = SubResource("trophy")
+expand_mode = 1
 
 [node name="BestScore" type="Label" parent="Center/Panel/Margin/Content"]
-
-custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
-theme_override_colors/font_color = Color( 0.952941, 0.921569, 0.866667, 1 )
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 14
 text = "HISCORE : 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HigherWave" type="Label" parent="Center/Panel/Margin/Content"]
-
-custom_minimum_size = Vector2(0, 16)
+[node name="Times" type="HBoxContainer" parent="Center/Panel/Margin/Content"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 14
-text = "BEST SURVIVAL : 00:00"
+alignment = 1
+
+[node name="Run" type="VBoxContainer" parent="Center/Panel/Margin/Content/Times"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Caption" type="Label" parent="Center/Panel/Margin/Content/Times/Run"]
+layout_mode = 2
+theme_type_variation = &"Hint"
+text = "SURVIVAL"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Value" type="Label" parent="Center/Panel/Margin/Content/Times/Run"]
+layout_mode = 2
+theme_type_variation = &"MenuText"
+text = "00:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Best" type="VBoxContainer" parent="Center/Panel/Margin/Content/Times"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Caption" type="Label" parent="Center/Panel/Margin/Content/Times/Best"]
+layout_mode = 2
+theme_type_variation = &"Hint"
+text = "BEST SURVIVAL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="Center/Panel/Margin/Content/Times/Best"]
+layout_mode = 2
+theme_type_variation = &"MenuText"
+text = "00:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Burst" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 48
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.95
+emission_shape = 3
+emission_rect_extents = Vector2(70, 4)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, 160)
+initial_velocity_min = 60.0
+initial_velocity_max = 150.0
+scale_amount_min = 2.0
+scale_amount_max = 2.0
+color_initial_ramp = SubResource("burst_colors")
 
 [node name="music" type="AudioStreamPlayer" parent="."]
 

@@ -2,7 +2,7 @@
 class_name ShipColor
 extends Resource
 
-# Idle frame without its empty margins, so menus can enlarge the ship by a whole factor.
+# Idle frame without its empty margins, shown at native size beside the menu labels.
 const PREVIEW_REGION := Rect2(4, 3, 24, 20)
 
 @export var id := ""

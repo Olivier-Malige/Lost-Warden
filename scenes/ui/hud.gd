@@ -10,8 +10,13 @@ var _xp_bar: ProgressBar
 var _xp_fill: NinePatchRect
 var _shown_level := 0
 var _level_tween: Tween
-const FONT := preload("res://assets/fonts/slkscr.ttf")
-const ART := preload("res://assets/sprites/ui/phase_3_upgrade_ui.png")
+const SLOTS := preload("res://assets/sprites/ui/build_slots.png")
+const CELLS := preload("res://assets/sprites/ui/gauge_cells.png")
+const GAUGE_SIZE := Vector2(84, 9)
+# Rows of the gauge cell sheet, one color each.
+const GOLD_CELLS := 0
+const TEAM_CELLS := [1, 2]
+const REPAIR_CELLS := 3
 const MINI_ICONS := preload("res://assets/sprites/ui/upgrade_miniatures.png")
 
 func _ready() -> void:
@@ -46,7 +51,7 @@ func _play_entrance() -> void:
 			delay += 0.05
 
 func _on_eliminations_changed(count: int) -> void:
-	$LeftColumn/Eliminations.text = "ELIMINATIONS\n%d" % count
+	$LeftColumn/Eliminations.value = str(count)
 
 func _on_defense_state_changed(player_id: StringName, snapshot: Dictionary) -> void:
 	var column := get_node("LeftColumn" if player_id == &"player1" else "RightColumn")
@@ -54,32 +59,21 @@ func _on_defense_state_changed(player_id: StringName, snapshot: Dictionary) -> v
 		var new_holder := VBoxContainer.new()
 		new_holder.name = "Defense" + String(player_id).capitalize().replace(" ", "")
 		new_holder.add_theme_constant_override("separation", 1)
-		var label := _text("", 8)
+		var label := _text("")
 		label.name = "State"
 		new_holder.add_child(label)
-		var new_bar := ProgressBar.new()
+		var new_bar := _gauge(TEAM_CELLS[TeamTint.row(player_id)])
 		new_bar.name = "Recharge"
-		new_bar.custom_minimum_size = Vector2(84, 4)
-		new_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		new_bar.show_percentage = false
-		for state in ["background", "fill"]:
-			var style := StyleBoxFlat.new()
-			style.bg_color = Color("222735") if state == "background" else (Color("ff5a4d") if TeamTint.row(player_id) == 0 else Color("7ad9ff"))
-			new_bar.add_theme_stylebox_override(state, style)
 		new_holder.add_child(new_bar)
-		var repair_label := _text("", 8)
+		var repair_label := _text("")
 		repair_label.name = "RepairState"
 		repair_label.add_theme_color_override("font_color", Color("8ce0b0"))
 		new_holder.add_child(repair_label)
-		var repair_bar := new_bar.duplicate() as ProgressBar
+		var repair_bar := _gauge(REPAIR_CELLS)
 		repair_bar.name = "RepairProgress"
-		var repair_fill := StyleBoxFlat.new()
-		repair_fill.bg_color = Color("8ce0b0")
-		repair_bar.add_theme_stylebox_override("fill", repair_fill)
 		new_holder.add_child(repair_bar)
 		column.add_child(new_holder)
-		var ranks := column.get_node("ranks_" + String(player_id))
-		column.move_child(new_holder, ranks.get_index() + 1)
+		column.move_child(new_holder, _spacer(column).get_index())
 		_defense_controls[player_id] = new_holder
 	var holder: VBoxContainer = _defense_controls[player_id]
 	var shield_owned: bool = snapshot.rank > 0
@@ -102,9 +96,7 @@ func _on_defense_state_changed(player_id: StringName, snapshot: Dictionary) -> v
 	repair_bar.value = repair_bar.max_value - snapshot.get("repair_left", 0.0)
 
 func _on_run_time_changed(survival_seconds: float) -> void:
-	var text := "SURVIVAL\n" + global.format_survival_time(survival_seconds)
-	if $RightColumn/wave.text != text:
-		$RightColumn/wave.text = text
+	$RightColumn/wave.value = global.format_survival_time(survival_seconds)
 
 func _on_energy_changed(player_id: String, energy: int) -> void:
 	var column := "LeftColumn" if player_id == "player1" else "RightColumn"
@@ -131,10 +123,6 @@ func _show_hulls(shown: bool) -> void:
 
 func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 	var column := "LeftColumn" if player_id == "player1" else "RightColumn"
-	get_node(column + "/ranks_" + player_id).hide()
-	var panel_name := "LeftRankPanel" if player_id == "player1" else "RightRankPanel"
-	var panel := get_node_or_null(panel_name) as Panel
-	if panel: panel.hide()
 	var holder: VBoxContainer = _build_controls.get(player_id)
 	if not _build_controls.has(player_id):
 		holder = VBoxContainer.new()
@@ -143,13 +131,14 @@ func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 		holder.alignment = BoxContainer.ALIGNMENT_CENTER
 		holder.add_theme_constant_override("separation", 0)
 		get_node(column).add_child(holder)
-		get_node(column).move_child(holder, 2)
+		var below: Control = _defense_controls.get(player_id, _spacer(get_node(column)))
+		get_node(column).move_child(holder, below.get_index())
 		_build_controls[player_id] = holder
 	for child in holder.get_children():
 		child.hide()
 		child.queue_free()
 	for category in [UpgradeDefinition.Category.OFFENSIVE, UpgradeDefinition.Category.UTILITY]:
-		var title := _text("OFFENSE" if category == UpgradeDefinition.Category.OFFENSIVE else "UTILITY", 8)
+		var title := _text("OFFENSE" if category == UpgradeDefinition.Category.OFFENSIVE else "UTILITY")
 		holder.add_child(title)
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -162,8 +151,7 @@ func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 		for index in capacity:
 			var slot := TextureRect.new()
 			slot.custom_minimum_size = Vector2(18, 24)
-			slot.texture = _atlas(Rect2(96 if category == UpgradeDefinition.Category.OFFENSIVE else 112, 32, 16, 16))
-			slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			slot.texture = build_slot(category)
 			row.add_child(slot)
 			if index < equipped.size():
 				var icon := TextureRect.new()
@@ -175,8 +163,8 @@ func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 				icon.position = Vector2(1, 0)
 				icon.size = Vector2(16, 16)
 				slot.add_child(icon)
-				var rank := _text(str(equipped[index].rank), 8)
-				rank.position = Vector2(0, 14)
+				var rank := _text(str(equipped[index].rank))
+				rank.position = Vector2(0, 15)
 				rank.size = Vector2(18, 10)
 				slot.add_child(rank)
 				slot.tooltip_text = equipped[index].display_name
@@ -189,27 +177,21 @@ func _on_progression_changed(snapshot: Dictionary) -> void:
 		holder.add_theme_constant_override("separation", 1)
 		$LeftColumn.add_child(holder)
 		$LeftColumn.move_child(holder, 1)
-		_level_label = _text("", 12)
+		_level_label = Label.new()
+		_level_label.theme_type_variation = &"Value"
+		_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		holder.add_child(_level_label)
-		_xp_bar = ProgressBar.new()
+		_xp_bar = _gauge(GOLD_CELLS)
 		_xp_bar.name = "LevelProgress"
-		_xp_bar.custom_minimum_size = Vector2(84, 5)
-		_xp_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		_xp_bar.show_percentage = false
-		var style := StyleBoxTexture.new()
-		style.texture = ART
-		style.region_rect = Rect2(0, 48, 8, 4)
-		style.texture_margin_left = 2
-		style.texture_margin_right = 2
-		_xp_bar.add_theme_stylebox_override("background", style)
 		# The colored fill is its own node so it can zoom on XP gain without moving the empty track.
 		_xp_bar.add_theme_stylebox_override("fill", StyleBoxEmpty.new())
 		_xp_fill = NinePatchRect.new()
 		_xp_fill.name = "Fill"
-		_xp_fill.texture = ART
-		_xp_fill.region_rect = Rect2(8, 48, 8, 4)
+		_xp_fill.texture = CELLS
+		_xp_fill.region_rect = Rect2(0, GOLD_CELLS * 9, 8, 9)
 		_xp_fill.patch_margin_left = 2
 		_xp_fill.patch_margin_right = 2
+		_xp_fill.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
 		_xp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_xp_bar.add_child(_xp_fill)
 		_xp_bar.resized.connect(_sync_xp_fill)
@@ -251,24 +233,39 @@ func _play_level_up() -> void:
 	_level_tween = _ui_tween().set_parallel()
 	_level_tween.tween_property(_level_label, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_level_tween.tween_property(_xp_bar, "modulate", Color.WHITE, 0.45)
-	_level_tween.chain().tween_callback(_level_label.add_theme_color_override.bind("font_color", Color("f3ebdd")))
+	_level_tween.chain().tween_callback(_level_label.remove_theme_color_override.bind("font_color"))
 
 func _ui_tween() -> Tween:
 	return create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 
-func _text(value: String, font_size: int) -> Label:
+func _text(value: String) -> Label:
 	var label := Label.new()
 	label.text = value
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", Color("f3ebdd"))
 	return label
 
-func _atlas(region: Rect2) -> AtlasTexture:
+# The stretching gap between the run information and the beam and hull bars.
+func _spacer(column: Node) -> Control:
+	return column.get_node("LeftSpacer" if column.name == &"LeftColumn" else "RightSpacer")
+
+func _gauge(cell_row: int) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = GAUGE_SIZE
+	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bar.show_percentage = false
+	var fill := StyleBoxTexture.new()
+	fill.texture = CELLS
+	fill.region_rect = Rect2(0, cell_row * 9, 8, 9)
+	fill.texture_margin_left = 2
+	fill.texture_margin_right = 2
+	fill.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	bar.add_theme_stylebox_override("fill", fill)
+	return bar
+
+static func build_slot(category: UpgradeDefinition.Category) -> AtlasTexture:
 	var texture := AtlasTexture.new()
-	texture.atlas = ART
-	texture.region = region
+	texture.atlas = SLOTS
+	texture.region = Rect2(0 if category == UpgradeDefinition.Category.OFFENSIVE else 18, 0, 18, 24)
 	return texture
 
 func _on_upgrade_feedback_requested(player_id: String, text: String, capped: bool) -> void:

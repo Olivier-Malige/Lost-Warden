@@ -43,6 +43,7 @@ Committed autoloads: `global` → `core/global.gd`, `Events` → `core/events.gd
 - Weapons and upgrades are resources (`WeaponDefinition`, `UpgradeDefinition`, `PlayerLoadout`). Prefer data over hardcoded stats.
 - Player logic stays split: `player.gd`, `player_weapons.gd`, `player_vitals.gd`, `player_loadout.gd`.
 - Frequent one-shot sounds (player shots, impacts, explosions, enemy shots) go through `Sfx.play_from()`, which caps voices per family. Plan: [`docs/audio_rework_plan.md`](docs/audio_rework_plan.md).
+- Interface controls take their look from the project theme, `data/ui/forged_theme.tres`. Use its variations instead of local fonts, sizes or frames. Rules: [`docs/display_layout.md`](docs/display_layout.md#interface-style).
 - Shots go through `ProjectilePool` (`scenes/combat/projectile_pool.gd`).
 - Collision layers are named in `project.godot` (`player`, `enemy`, `player_shot`, `enemy_shot`, `pickup`, `asteroid`). Scripts preload `core/collision_layers.gd` instead of raw bitmasks.
 - Keep `global.Debug` and F1–F6 debug actions.

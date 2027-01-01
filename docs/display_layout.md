@@ -16,7 +16,7 @@ Gameplay does not use a camera zoom. The larger logical canvas reveals more spac
 
 The rails are non-playable interface space. They must not look like obstacles and must not contain decorative computer frames or legacy franchise silhouettes.
 
-On wide displays, the rail backgrounds extend to the window edges while their labels, gauges, and inner gold boundaries remain aligned with the fixed central combat canvas.
+On wide displays, the rail backgrounds extend to the window edges while their labels, gauges, and the steel rails that border the playfield remain aligned with the fixed central combat canvas.
 
 Gameplay and title screens retain their parallax origin on wide displays, so the repeated background remains outside the central composition.
 
@@ -42,3 +42,14 @@ All retained parallax backgrounds use a base scroll speed of 60 logical pixels p
 Background motion is visual feedback only. It stays independent from gameplay RNG, player speed, enemy movement, and encounter timing.
 
 Do not raise this value as part of the Phase 1 pace increase without a separate visual-readability review.
+
+## Interface style
+
+The whole interface shares the steel frames and gauges of `data/ui/forged_theme.tres`. It is the project theme (`gui/theme/custom`), so every new control gets the style without any setting: do not assign a theme, a font or a font size on a scene. When a new kind of control is needed, style it in the theme. `tests/test_ui_theme.gd` guards this; only the debug screen keeps its own look.
+
+- The forged lettering belongs to the title logo alone. All interface text uses `slkscr.ttf` in flat colors, at multiples of 8 only so its pixels stay even.
+- Menu and screen titles use `MenuTitle` (`scenes/ui/menu_title.gd`), which adds slanted gold bars on both sides of the text, in the colors of the menu icons. Keep steel and bevels for the logo.
+- `Title` (32, ivory with a red shadow), `Heading` (16, same), `Value` (16, gold, HUD counters), `MenuText` (16, ivory) and `Hint` (8, blue-grey, control help) are `Label` variations; `BigValue` (32, gold) shows the score of a finished run, and `Banner` with `BannerText` is the gold ribbon of a beaten record; `ActionButton` is the red plate of a main action outside the menus (CONFIRM on the level up screen); captions and descriptions keep the default size 8.
+- Menus stay sober so the logo stands out: a thin steel frame, plain options, and one flat red plate on the focused option.
+- Every menu option carries a 16x16 icon from `menu_icons.png` (built by `build_menu_icons.py`) in one column, with the labels in a second one. `menu.gd` centers that block in the panel on every page. All icons share two colors, Neon Gold for the shape and Warm Copper for a second part.
+- Textures are generated together by `build_ui_kit.py`, kept with the editable sources outside this repository. Regenerate them instead of editing the PNGs.

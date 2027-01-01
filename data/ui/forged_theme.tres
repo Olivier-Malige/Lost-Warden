@@ -1,0 +1,145 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="text"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_option_focus.png" id="focus"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_option_pressed.png" id="pressed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/gauge_frame.png" id="gauge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/gauge_cells.png" id="cells"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/slider_grabber.png" id="grabber"]
+
+[sub_resource type="StyleBoxTexture" id="Panel"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("panel")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxEmpty" id="OptionNormal"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="OptionFocus"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+texture = ExtResource("focus")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="OptionPressed"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+texture = ExtResource("pressed")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="GaugeTrack"]
+content_margin_top = 4.5
+content_margin_bottom = 4.5
+texture = ExtResource("gauge")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="SliderFill"]
+content_margin_top = 4.5
+content_margin_bottom = 4.5
+texture = ExtResource("cells")
+texture_margin_left = 2.0
+texture_margin_right = 2.0
+axis_stretch_horizontal = 1
+region_rect = Rect2(0, 36, 8, 9)
+
+[sub_resource type="StyleBoxFlat" id="Banner"]
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 0.827451, 0.352941, 1)
+border_width_bottom = 2
+border_color = Color(0.74902, 0.533333, 0.239216, 1)
+
+[resource]
+default_font = ExtResource("text")
+default_font_size = 8
+ActionButton/base_type = &"Button"
+ActionButton/colors/font_color = Color(1, 0.972549, 0.909804, 1)
+ActionButton/colors/font_disabled_color = Color(0.54902, 0.878431, 0.690196, 1)
+ActionButton/styles/normal = SubResource("OptionFocus")
+ActionButton/styles/hover = SubResource("OptionPressed")
+Banner/base_type = &"PanelContainer"
+Banner/styles/panel = SubResource("Banner")
+BannerText/base_type = &"Label"
+BannerText/colors/font_color = Color(0.0627451, 0.0823529, 0.133333, 1)
+BannerText/font_sizes/font_size = 16
+BigValue/base_type = &"Label"
+BigValue/colors/font_color = Color(1, 0.827451, 0.352941, 1)
+BigValue/colors/font_shadow_color = Color(0.396078, 0.262745, 0.145098, 1)
+BigValue/constants/shadow_offset_x = 2
+BigValue/constants/shadow_offset_y = 2
+BigValue/font_sizes/font_size = 32
+Button/colors/font_color = Color(0.721569, 0.713726, 0.682353, 1)
+Button/colors/font_disabled_color = Color(0.721569, 0.713726, 0.682353, 1)
+Button/colors/font_focus_color = Color(1, 0.972549, 0.909804, 1)
+Button/colors/font_hover_color = Color(1, 0.972549, 0.909804, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.972549, 0.909804, 1)
+Button/colors/font_pressed_color = Color(1, 0.972549, 0.909804, 1)
+Button/colors/icon_disabled_color = Color(1, 1, 1, 1)
+Button/colors/icon_focus_color = Color(1, 1, 1, 1)
+Button/colors/icon_hover_color = Color(1, 1, 1, 1)
+Button/colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
+Button/colors/icon_normal_color = Color(1, 1, 1, 1)
+Button/colors/icon_pressed_color = Color(1, 1, 1, 1)
+Button/constants/h_separation = 8
+Button/font_sizes/font_size = 16
+Button/styles/disabled = SubResource("OptionNormal")
+Button/styles/focus = SubResource("OptionFocus")
+Button/styles/hover = SubResource("OptionFocus")
+Button/styles/normal = SubResource("OptionNormal")
+Button/styles/pressed = SubResource("OptionPressed")
+Heading/base_type = &"Label"
+Heading/font_sizes/font_size = 16
+HSlider/icons/grabber = ExtResource("grabber")
+HSlider/icons/grabber_disabled = ExtResource("grabber")
+HSlider/icons/grabber_highlight = ExtResource("grabber")
+HSlider/styles/grabber_area = SubResource("SliderFill")
+HSlider/styles/grabber_area_highlight = SubResource("SliderFill")
+HSlider/styles/slider = SubResource("GaugeTrack")
+Label/colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
+MenuText/base_type = &"Label"
+MenuText/font_sizes/font_size = 16
+PanelContainer/styles/panel = SubResource("Panel")
+Hint/base_type = &"Label"
+Hint/colors/font_color = Color(0.611765, 0.666667, 0.752941, 1)
+Panel/styles/panel = SubResource("Panel")
+ProgressBar/styles/background = SubResource("GaugeTrack")
+ProgressBar/styles/fill = SubResource("SliderFill")
+TooltipPanel/styles/panel = SubResource("Panel")
+Title/base_type = &"Label"
+Title/colors/font_color = Color(1, 0.972549, 0.909804, 1)
+Title/font_sizes/font_size = 32
+Heading/colors/font_color = Color(1, 0.972549, 0.909804, 1)
+Value/base_type = &"Label"
+Value/colors/font_color = Color(1, 0.827451, 0.352941, 1)
+Value/font_sizes/font_size = 16
+Title/colors/font_shadow_color = Color(0.611765, 0.12549, 0.12549, 1)
+Title/constants/shadow_offset_x = 2
+Title/constants/shadow_offset_y = 2
+Heading/colors/font_shadow_color = Color(0.611765, 0.12549, 0.12549, 1)
+Heading/constants/shadow_offset_x = 1
+Heading/constants/shadow_offset_y = 1

@@ -19,7 +19,7 @@ func _ready() -> void:
 func _show_update_notice() -> void:
 	var version: Label = $TitleArea/Title/Version
 	version.text += "  //  NEW VERSION %s AVAILABLE" % UpdateCheck.available
-	version.add_theme_color_override("font_color", Color(0.839216, 0.839216, 0.32549))
+	version.add_theme_color_override("font_color", Color("ffd35a"))
 
 
 func _animate_title() -> void:

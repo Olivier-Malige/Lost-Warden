@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_icons.png" id="icons"]
+
+[resource]
+atlas = ExtResource("icons")
+region = Rect2(272, 0, 16, 16)

@@ -3,9 +3,10 @@ extends CanvasLayer
 
 signal closed()
 
+const HUD := preload("res://scenes/ui/hud.gd")
 const HULL_BAR := preload("res://scenes/ui/hull_bar.tscn")
-const FONT := preload("res://assets/fonts/slkscr.ttf")
 const MENU_ICONS := preload("res://assets/sprites/ui/upgrade_icons_64.png")
+const CONFIRM_ICON := preload("res://data/ui/confirm_icon.tres")
 const MINI_ICONS := preload("res://assets/sprites/ui/upgrade_miniatures.png")
 const PROGRESSION: ProgressionConfig = preload("res://data/progression/progression_config.tres")
 # Icon lists follow the atlas cell order, so the retired beam_recharge keeps its cell.
@@ -22,10 +23,12 @@ const MENU_ICON_IDS: Array[StringName] = [
 	&"guard_blades",
 	&"ricochet",
 ]
-const INK := Color("101522")
 const WHITE := Color("f3ebdd")
 const GOLD := Color("ffd35a")
 const TEAM := [Color("ff5a4d"), Color("7ad9ff")]
+# Row 0: panel of each pilot. Row 1: idle, selected and ready cards of each pilot.
+const FRAMES := preload("res://assets/sprites/ui/upgrade_frames.png")
+const FRAME_CELL := 24.0
 const CARD_OUTLINE_SHADER := preload("res://scenes/ui/upgrade_card_select.gdshader")
 const OUTLINE_MARGIN := 3.0
 # Holding fire confirms, so a tap or the stream of shots that opened the menu never picks a card.
@@ -76,9 +79,15 @@ func _ready() -> void:
 	_root.size = Vector2(640, 400)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
-	_title = _label(_root, "LEVEL UP", Rect2(16, 10, 608, 22), 18, GOLD)
+	_title = MenuTitle.new()
+	_title.text = "LEVEL UP"
+	_title.theme_type_variation = &"Title"
+	_title.position = Vector2(16, 2)
+	_title.size = Vector2(608, 38)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_progress = _label(_root, "", Rect2(16, 36, 608, 16), 10)
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_root.add_child(_title)
+	_progress = _label(_root, "", Rect2(16, 42, 608, 12))
 	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_flash = ColorRect.new()
 	_flash.name = "OpeningPulse"
@@ -247,7 +256,7 @@ func _set_hold_fill(player_id: StringName, progress: float) -> void:
 		return
 	var confirm: Button = _panels[player_id].get_node("Confirm")
 	var fill := confirm.get_node("HoldFill") as ColorRect
-	fill.size = Vector2(confirm.size.x * progress, confirm.size.y)
+	fill.size = Vector2((confirm.size.x - 2.0) * progress, confirm.size.y - 2.0)
 
 func _can_interact(player_id: StringName) -> bool:
 	return participants.has(player_id) and not suspended and not _closing and not ready_players.get(player_id, false) and not _pending.get(player_id, false) and Time.get_ticks_msec() >= _armed_at and _blocked.get(player_id, []).is_empty() and not participants[player_id].offers.is_empty()
@@ -304,11 +313,11 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 	panel.position = Vector2(16 if solo else 16 + slot_side * 310, 60)
 	panel.size = Vector2(608 if solo else 298, 328)
 	panel.pivot_offset = panel.size * 0.5
-	panel.add_theme_stylebox_override("panel", _style(team, 0))
+	panel.add_theme_stylebox_override("panel", _style(Vector2(team, 0)))
 	_root.add_child(panel)
 	_panels[player_id] = panel
-	_label(panel, "PLAYER %d" % (slot_side + 1), Rect2(12, 8, 180, 16), 12, TEAM[team])
-	_label(panel, "NOMAD", Rect2(panel.size.x - 50, 10, 44, 12), 10)
+	_label(panel, "PLAYER %d" % (slot_side + 1), Rect2(12, 7, 130, 18), &"MenuText", TEAM[team])
+	_label(panel, "NOMAD", Rect2(panel.size.x - 62, 10, 50, 12)).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if participants[player_id].has("energy"):
 		var hull: HullBar = HULL_BAR.instantiate()
 		hull.position = Vector2(floorf((panel.size.x - hull.custom_minimum_size.x) * 0.5) if solo else 146.0, 10)
@@ -329,16 +338,18 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 			var x := 12 + slot_index * 20 + (6 if category == UpgradeDefinition.Category.UTILITY else 0)
 			var slot := Panel.new()
 			slot.name = "BuildSlot%d" % slot_index
-			slot.position = Vector2(x, 30)
-			slot.size = Vector2(18, 22)
-			slot.add_theme_stylebox_override("panel", _style(team, 0))
+			slot.position = Vector2(x, 29)
+			slot.size = Vector2(18, 24)
+			var socket := StyleBoxTexture.new()
+			socket.texture = HUD.build_slot(category)
+			slot.add_theme_stylebox_override("panel", socket)
 			panel.add_child(slot)
 			if cell < equipped.size():
 				_icon(slot, equipped[cell], Rect2(1, 0, 16, 16), false, team)
-				_label(slot, str(family_ranks[equipped[cell]]), Rect2(6, 12, 12, 10), 8, GOLD)
+				_label(slot, str(family_ranks[equipped[cell]]), Rect2(0, 15, 18, 10)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			slot_index += 1
-	_label(panel, "OFF", Rect2(12, 54, 78, 10), 8)
-	_label(panel, "UTIL", Rect2(18 + int(build.get("offensive_capacity", PROGRESSION.offensive_slots)) * 20, 54, 66, 10), 8)
+	_label(panel, "OFFENSE", Rect2(12, 54, 58, 10))
+	_label(panel, "UTILITY", Rect2(18 + int(build.get("offensive_capacity", PROGRESSION.offensive_slots)) * 20, 54, 58, 10))
 	var cards: Array[Button] = []
 	var offers: Array = participants[player_id].offers
 	for index in offers.size():
@@ -354,17 +365,22 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 			if selection_id == panel_selection_id: select_card(player_id, index)
 		)
 		_icon(card, offer.id, Rect2(62, 12, 64, 64) if solo else Rect2(6, 1, 64, 64), true, team)
-		var title_width := 170 if solo else 132
-		var title_size := 10 if FONT.get_string_size(offer.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > title_width else 12
-		_label(card, offer.display_name, Rect2(12 if solo else 76, 88 if solo else 5, title_width, 18), title_size)
+		var left := 12 if solo else 76
+		var width := card.size.x - left - (8 if solo else 6)
+		var title := _label(card, offer.display_name, Rect2(left, 78 if solo else 3, width, 36 if solo else 18), &"MenuText")
+		# The longest names take two lines on the narrow solo cards.
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD if solo else TextServer.AUTOWRAP_OFF
+		title.add_theme_constant_override("line_spacing", 0)
+		title.size.x = width
+		title.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM if solo else VERTICAL_ALIGNMENT_TOP
 		var rank_text := "NEW" if offer.current_rank == 0 else "%d > %d" % [offer.current_rank, offer.next_rank]
 		if offer.repeatable: rank_text = ""
 		var category_color: Color = GOLD if offer.category == UpgradeDefinition.Category.OFFENSIVE else TEAM[team] if offer.category == UpgradeDefinition.Category.UTILITY else WHITE
-		var category := _label(card, _category_text(offer.category), Rect2(12 if solo else 76, 110 if solo else 51, 166 if solo else 188, 12), 8, category_color)
+		var category := _label(card, _category_text(offer.category), Rect2(left, 122 if solo else 50, width, 12), &"", category_color)
 		category.name = "Category"
-		category.size = Vector2(166 if solo else 188, 12)
-		_label(card, rank_text, Rect2(12 if solo else 212, 126 if solo else 6, 170 if solo else 60, 14), 10, GOLD)
-		_label(card, _effect_lines(offer), Rect2(12 if solo else 76, 149 if solo else 26, 166 if solo else 188, 38), 10)
+		var rank := _label(card, rank_text, Rect2(left, 122 if solo else 50, width, 12), &"", GOLD)
+		rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_label(card, _effect_lines(offer), Rect2(left, 146 if solo else 23, width, 26))
 		cards.append(card)
 	panel.set_meta("cards", cards)
 	var outline := ColorRect.new()
@@ -376,23 +392,27 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 	var confirm := Button.new()
 	confirm.name = "Confirm"
 	confirm.text = "CONFIRM"
-	confirm.position = Vector2(panel.size.x - 96, 290)
-	confirm.size = Vector2(84, 26)
+	confirm.theme_type_variation = &"ActionButton"
+	confirm.icon = CONFIRM_ICON
+	# Ends flush with the cards above.
+	confirm.size = Vector2(116, 23)
+	confirm.position = Vector2((592.0 if solo else 286.0) - confirm.size.x, 291)
 	confirm.focus_mode = Control.FOCUS_NONE
-	confirm.add_theme_font_override("font", FONT)
-	confirm.add_theme_font_size_override("font_size", 10)
-	confirm.add_theme_stylebox_override("normal", _style(team, 1))
 	panel.add_child(confirm)
 	var fill := ColorRect.new()
 	fill.name = "HoldFill"
-	fill.color = Color(TEAM[team], 0.55)
-	fill.size = Vector2(0, confirm.size.y)
+	# Added light brightens the plate up to its pressed red and leaves the label readable.
+	fill.color = Color("660f15")
+	fill.material = CanvasItemMaterial.new()
+	fill.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	fill.position = Vector2.ONE
+	fill.size = Vector2.ZERO
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	confirm.add_child(fill)
 	confirm.pressed.connect(func():
 		if not offers.is_empty(): confirm_choice(panel_selection_id, player_id, offers[cursors[player_id]].id)
 	)
-	var hint := _label(panel, _controls_hint(player_id), Rect2(12, 282, panel.size.x - 112, 36), 10)
+	var hint := _label(panel, _controls_hint(player_id), Rect2(12, 290, panel.size.x - 140, 26), &"Hint")
 	hint.name = "ControlsHint"
 	_refresh_panel(player_id)
 
@@ -408,7 +428,7 @@ func _refresh_panel(player_id: StringName) -> void:
 	var cards: Array = panel.get_meta("cards")
 	for index in cards.size():
 		var selected: bool = cursors[player_id] == index
-		var style := _style(team, (2 if ready_players[player_id] else 1) if selected else 0)
+		var style := _style(Vector2(team * 3 + ((2 if ready_players[player_id] else 1) if selected else 0), 1))
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			cards[index].add_theme_stylebox_override(state, style)
 		cards[index].disabled = ready_players[player_id]
@@ -416,6 +436,7 @@ func _refresh_panel(player_id: StringName) -> void:
 		_place_outline(panel.get_meta("outline"), cards[cursors[player_id]], GOLD if ready_players[player_id] else TEAM[team])
 	panel.get_node("Confirm").text = "READY" if ready_players[player_id] else "CONFIRM"
 	panel.get_node("Confirm").disabled = ready_players[player_id]
+	panel.get_node("Confirm").icon = null if ready_players[player_id] else CONFIRM_ICON
 
 # One animated outline per panel follows the cursor; it sits just outside the card so it never covers card text.
 func _place_outline(outline: ColorRect, card: Control, color: Color) -> void:
@@ -493,24 +514,18 @@ func _icon(parent: Control, id: StringName, rect: Rect2, menu_icon := false, tea
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(icon)
 
-func _style(team: int, state: int) -> StyleBox:
-	if _art:
-		var textured_skin := StyleBoxTexture.new()
-		textured_skin.texture = _art
-		textured_skin.region_rect = Rect2((team * 3 + state) * 16, 32, 16, 16)
-		for edge in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]: textured_skin.set_texture_margin(edge, 4)
-		return textured_skin
-	var skin := StyleBoxFlat.new()
-	skin.bg_color = INK
-	skin.border_color = GOLD if state > 0 else Color("323846")
-	skin.set_border_width_all(2 if state > 0 else 1)
-	return skin
+func _style(cell: Vector2) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = FRAMES
+	style.region_rect = Rect2(cell * FRAME_CELL, Vector2.ONE * FRAME_CELL)
+	style.set_texture_margin_all(8)
+	return style
 
-func _label(parent: Control, text: String, rect: Rect2, font_size: int = 12, color: Color = WHITE) -> Label:
+func _label(parent: Control, text: String, rect: Rect2, variation := &"", color := Color.TRANSPARENT) -> Label:
 	var label := Label.new()
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
+	label.theme_type_variation = variation
+	if color.a > 0.0:
+		label.add_theme_color_override("font_color", color)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)
 	label.text = text

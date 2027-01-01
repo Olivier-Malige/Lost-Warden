@@ -68,6 +68,12 @@ func _check_first_frame(loader: Control, intro: StudioIntro) -> void:
 	for path in ["Wordmark", "Sun", "Floor", "Skyline", "Mage/Shadow", "Mage/Body/Eyes"]:
 		_check(not intro.get_node("Screen/Stage/" + path).visible, "the screen must start switched off, but %s shows" % path)
 	_check(is_zero_approx(intro.get_node("Screen/Stage/Mage/Keyboard").modulate.a), "the sorcerer must only appear through the animation")
+	var credit: Control = intro.get_node("Screen/EngineCredit")
+	_check(is_zero_approx(credit.modulate.a), "the engine credit must fade in from the dark screen")
+	intro.seek(-5.0)
+	_check(is_equal_approx(credit.modulate.a, 1.0), "the engine credit must show before the sorcerer")
+	intro.seek(StudioIntro.EYES_OPEN)
+	_check(is_zero_approx(credit.modulate.a), "the engine credit must be gone when the eyes open")
 	_check(ProjectSettings.get_setting("application/boot_splash/image") == "res://assets/ui/boot_splash.png", "the loader frame must replace the engine splash")
 
 func _check_music_start(loader: Control, intro: StudioIntro) -> void:

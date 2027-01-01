@@ -55,7 +55,7 @@ func run() -> void:
 		check(root.gui_get_focus_owner() == menu.get_node(menu.BUTTON_GROUP + "/launch"), "the choice page is ready to start the run")
 		check(first.visible and second.visible == is_coop, "only co-op shows the second ship")
 		first.button_down.emit()
-		check(config.player1_color == "blue" and first.text == ("PLAYER 1 : BLUE" if is_coop else "SHIP : BLUE"), "the button saves and names the other color")
+		check(config.player1_color == "blue" and first.text == ("PLAYER 1 : BLUE" if is_coop else "NOMAD : BLUE"), "the button saves and names the other color")
 		check(second.text.ends_with("RED"), "the partner takes the color left free")
 	menu.free()
 
