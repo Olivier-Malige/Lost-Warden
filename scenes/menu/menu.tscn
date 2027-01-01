@@ -151,28 +151,14 @@ theme_override_constants/separation = 2
 
 [node name="ship1" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(220, 46)
-theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_disabled_color = Color(1, 1, 1, 1)
-expand_icon = true
+custom_minimum_size = Vector2(200, 28)
 layout_mode = 2
 text = "PLAYER 1"
 alignment = 0
 
 [node name="ship2" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(220, 46)
-theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_disabled_color = Color(1, 1, 1, 1)
-expand_icon = true
+custom_minimum_size = Vector2(200, 28)
 layout_mode = 2
 text = "PLAYER 2"
 alignment = 0

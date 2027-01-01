@@ -19,6 +19,10 @@ const ICON_GAMEPAD := 128.0
 const ICON_KEYBOARD := 144.0
 const BUTTON_GROUP := "Center/Panel/Margin/Content/buttonGroup"
 # Each page focuses its first enabled option in this order.
+# Left margin of the option styles, and width of the ship rows in menu.tscn.
+const OPTION_MARGIN := 8.0
+const SHIP_PAGE_WIDTH := 200.0
+const SHIP_PAGE_ROWS := ["ship1", "ship2", "launch", "return"]
 const OPTION_NODES := {
 	OPTION_LAUNCH: BUTTON_GROUP + "/launch",
 	OPTION_RETURN: BUTTON_GROUP + "/return",
@@ -59,6 +63,7 @@ var _stick_steps: Dictionary = {}
 const VOLUME_STEP := 10
 const VOLUME_SLIDER_WIDTH := 48.0
 const VOLUME_SLIDER_MARGIN := 8.0
+const BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"focus", &"disabled"]
 const VOLUME_KINDS := ["music", "sound"]
 var _volume_sliders: Dictionary[String, HSlider] = {}
 
@@ -108,6 +113,10 @@ func _ready() -> void:
 	hide()
 	for kind in VOLUME_KINDS:
 		_add_volume_slider(kind)
+	for row in SHIP_PAGE_ROWS:
+		var button: Button = get_node(BUTTON_GROUP + "/" + row)
+		for state in BUTTON_STATES:
+			button.add_theme_stylebox_override(state, button.get_theme_stylebox(state).duplicate())
 
 
 # The slider sits inside its option button so focus, navigation and the entrance fade stay unchanged:
@@ -164,6 +173,7 @@ func set_mode(menu_mode: int) -> void:
 				enabled.append(OPTION_SHIP2)
 			_show_ship_colors()
 	get_node(BUTTON_GROUP + "/gauge").visible = menu_mode == MENU_DISPLAY
+	_align_ship_page()
 	_set_presentation(menu_mode)
 	_show_options(enabled)
 
@@ -394,6 +404,20 @@ func _show_ship_colors() -> void:
 		var label := "NOMAD" if _run_mode == MODE_SOLO else "PLAYER %d" % player
 		button.text = "%s : %s" % [label, ship_color.id.to_upper()]
 		button.icon = ship_color.preview()
+	_align_ship_page()
+
+
+# The ship page centers each icon and label as one group; RETURN goes back to the left column on the other pages.
+func _align_ship_page() -> void:
+	for row in SHIP_PAGE_ROWS:
+		var button: Button = get_node(BUTTON_GROUP + "/" + row)
+		var left := OPTION_MARGIN
+		if _menu_mode == MENU_SHIPS:
+			var text_width := button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
+			var group := button.icon.get_width() + button.get_theme_constant(&"h_separation") + text_width
+			left = floorf((SHIP_PAGE_WIDTH - group) * 0.5)
+		for state in BUTTON_STATES:
+			button.get_theme_stylebox(state).content_margin_left = left
 
 
 func _on_fullscreen_button_down() -> void:
