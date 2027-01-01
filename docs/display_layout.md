@@ -48,7 +48,7 @@ Do not raise this value as part of the Phase 1 pace increase without a separate 
 The whole interface shares the steel frames and gauges of `data/ui/forged_theme.tres`. It is the project theme (`gui/theme/custom`), so every new control gets the style without any setting: do not assign a theme, a font or a font size on a scene. When a new kind of control is needed, style it in the theme. `tests/test_ui_theme.gd` guards this; only the debug screen keeps its own look.
 
 - The forged lettering belongs to the title logo alone. All interface text uses `slkscr.ttf` in flat colors, at multiples of 8 only so its pixels stay even.
-- Menu and screen titles use `MenuTitle` (`scenes/ui/menu_title.gd`), which adds slanted red bars on both sides of the text. Keep steel, bevels and gold for the logo.
+- Menu and screen titles use `MenuTitle` (`scenes/ui/menu_title.gd`), which adds slanted gold bars on both sides of the text, in the colors of the menu icons. Keep steel and bevels for the logo.
 - `Title` (32, ivory with a red shadow), `Heading` (16, same), `Value` (16, gold, HUD counters), `MenuText` (16, ivory) and `Hint` (8, blue-grey, control help) are `Label` variations; `ActionButton` is the red plate of a main action outside the menus (CONFIRM on the level up screen); captions and descriptions keep the default size 8.
 - Menus stay sober so the logo stands out: a thin steel frame, plain options, and one flat red plate on the focused option.
 - Every menu option carries a 16x16 icon from `menu_icons.png` (built by `build_menu_icons.py`) in one column, with the labels in a second one. `menu.gd` centers that block in the panel on every page. All icons share two colors, Neon Gold for the shape and Warm Copper for a second part.

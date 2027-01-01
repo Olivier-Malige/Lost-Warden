@@ -1,8 +1,8 @@
-## Screen or page title: plain letters between slanted red bars that fade outwards.
+## Screen or page title: plain letters between slanted gold bars that fade outwards.
 class_name MenuTitle
 extends Label
 
-const BARS: Array[Color] = [Color("c82436"), Color("9c2020"), Color("621521"), Color("3a0d14")]
+const BARS: Array[Color] = [Color("ffd35a"), Color("bf883d"), Color("9e6b2d"), Color("654325")]
 
 func _draw() -> void:
 	if text.is_empty():
