@@ -1,8 +1,9 @@
 class_name RepairCache
 extends Area2D
 
-## Supply crate drifting through the run. Shooting it open drops a repair module, the only way to
-## regain hull energy without an upgrade. Enemies ignore it, but it soaks up their shots.
+## Spiked supply crate drifting through the run. Shooting it open drops repair modules, the only way to
+## regain hull energy without an upgrade. Ramming it hurts like an asteroid. Enemies ignore it, but it
+## soaks up their shots.
 
 const Layers := preload("res://core/collision_layers.gd")
 const MODULE_SCENE := preload("res://scenes/pickups/repair_module.tscn")
@@ -11,7 +12,9 @@ const OPEN_SOUND := preload("res://assets/audio/sfx/pickups/repair_cache_open.wa
 const HALO_SHADER := preload("res://scenes/progression/xp_orb_halo.gdshader")
 const AURA_RADIUS := 16.0
 const BAR_SIZE := Vector2(24, 5)
-var _burst_colors := PackedColorArray([Color("72c95c"), Color("f3ebdd"), Color("74777d")])
+const DAMAGE_FRAMES := 3
+const SHAKE := 2.0
+var _burst_colors := PackedColorArray([Color("72e0d1"), Color("f3ebdd"), Color("74777d")])
 
 var armored := false
 var destroyed := false
@@ -33,7 +36,7 @@ func _ready() -> void:
 	$VisibleOnScreenNotifier2D.screen_exited.connect(_on_screen_exited)
 	_add_aura()
 
-# A green take on the XP halo: the crate reads as a reward from across the field, never as a threat.
+# An ember take on the XP halo: the crate is a hazard until it breaks, only its cyan core hints at the reward.
 func _add_aura() -> void:
 	var aura := Sprite2D.new()
 	aura.name = "Aura"
@@ -43,8 +46,8 @@ func _add_aura() -> void:
 	aura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var aura_material := ShaderMaterial.new()
 	aura_material.shader = HALO_SHADER
-	aura_material.set_shader_parameter(&"outer_color", Color("72c95c"))
-	aura_material.set_shader_parameter(&"inner_color", Color("72c95c"))
+	aura_material.set_shader_parameter(&"outer_color", Color("e15a43"))
+	aura_material.set_shader_parameter(&"inner_color", Color("ff9d32"))
 	aura_material.set_shader_parameter(&"pulse_period", 1.6)
 	aura.material = aura_material
 	add_child(aura)
@@ -63,12 +66,12 @@ func setup(health: float, drift: Vector2, repair_amount := 2, seed_value := 0) -
 func _draw() -> void:
 	if destroyed:
 		return
-	var bar := Rect2(Vector2(-BAR_SIZE.x * 0.5, -18.0), BAR_SIZE)
+	var bar := Rect2(Vector2(-BAR_SIZE.x * 0.5, -19.0), BAR_SIZE)
 	draw_rect(bar, Color("74777d"))
 	draw_rect(bar.grow(-1.0), Color("06070c"))
 	var fill := bar.grow(-1.0)
 	fill.size.x *= clampf(life / max_life, 0.0, 1.0)
-	draw_rect(fill, Color("72c95c"))
+	draw_rect(fill, Color("72e0d1"))
 
 func _physics_process(delta: float) -> void:
 	if destroyed:
@@ -76,6 +79,7 @@ func _physics_process(delta: float) -> void:
 	position += velocity * delta
 	_flash = maxf(_flash - delta * 6.0, 0.0)
 	$Sprite.modulate = Color.WHITE.lerp(Color(2.0, 2.0, 2.0), _flash)
+	$Sprite.position.x = roundf(sin(_flash * TAU * 2.0) * _flash * SHAKE)
 
 func get_combat_identity() -> StringName:
 	return StringName("repair_cache_%d" % get_instance_id())
@@ -91,10 +95,15 @@ func receive_player_hit(amount: float, _owner_id: StringName = &"", _impact_feed
 		return false
 	life -= amount
 	_flash = 1.0
+	_show_damage()
 	queue_redraw()
 	if life <= 0.0:
 		_break_open()
 	return true
+
+# Cracks spread as the crate weakens, so players see that shooting it works.
+func _show_damage() -> void:
+	$Sprite.frame = clampi(int((1.0 - life / max_life) * DAMAGE_FRAMES), 0, DAMAGE_FRAMES - 1)
 
 # Enemy shots call this on anything in the asteroid group; the crate blocks them unharmed.
 func _hit_something(_damage: float = 0.0, _feedback := true) -> void:
@@ -108,7 +117,7 @@ func _break_open() -> void:
 	set_deferred("monitorable", false)
 	$Sprite.visible = false
 	$Aura.visible = false
-	FlashDisc.spawn(get_parent(), global_position, Color("72c95c"), 22.0, 0.2)
+	FlashDisc.spawn(get_parent(), global_position, Color("72e0d1"), 22.0, 0.2)
 	PixelBurst.spawn(get_parent(), global_position, _burst_colors, 14, 110.0, 0.35)
 	get_node("/root/Sfx").play(OPEN_SOUND, &"repair_cache", global_position)
 	call_deferred("_release_module")

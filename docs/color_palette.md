@@ -125,7 +125,9 @@ Phase 6 rules for per-item effects (spawn, telegraph, hit, death, elite). Propos
 | Enemy energy | Pink / exotic 60-63, 22 | Boss and energy-cored enemies (beams, orbs, drone cores) |
 | Elite | Violet / shield 50-53, 19 | Elite marker and elite-only death accents |
 | Rock and debris | Bronze / rock 34-38, Neutral hull 02-05 | Asteroids and hull fragments |
-| Defense | Violet 19/53 (reflector), Leaf/Pickup Green 57-58 (repair) | Player defensive feedback |
+| Repair pickups | Teal 46, 18, Star White 06 | Med kit, crate core and life bar; kept apart from the green XP orbs |
+| Repair crate shell | Hazard Orange 21, Ember 09 | Claw tips, warning lamps and halo on a dark hull: the crate hurts on contact and must be shot open |
+| Defense | Violet 19/53 (reflector), Leaf/Pickup Green 57-58 (Reactive Armor repair) | Player defensive feedback |
 
 Warm (enemy) and team (player) colors never swap. Gold stays reserved for player rewards; an enemy effect must not end on a gold frame that reads as a reward.
 
