@@ -51,13 +51,26 @@ jobs:
           mv ~/.local/share/godot/export_templates/templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
           rm godot.zip templates.tpz
 
-      # No PostHog key on purpose: preview sessions must not mix with real player data.
+      # Same PostHog project as the releases; the Export step marks these builds as "preview" to keep them apart.
+      - name: Write telemetry key
+        env:
+          POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+        run: |
+          if [[ -z "$POSTHOG_API_KEY" ]]; then
+            echo "::warning::POSTHOG_API_KEY is not set, the preview ships with telemetry disabled"
+          else
+            printf '[posthog]\napi_key="%s"\n' "$POSTHOG_API_KEY" > data/telemetry/posthog_key.cfg
+          fi
+
       # The title screen shows the commit, so a tester can say which build a bug comes from.
       - name: Export
         run: |
           godot=~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64
           sed -i "s/^\(config\/release_label=\"[^\"]*\)\"/\1-preview-${GITHUB_SHA:0:7}\"/" project.godot
           grep '^config/release_label=' project.godot
+          sed -i 's/^config\/distribution=.*/config\/distribution="preview"/' project.godot
+          # Without this mark, preview sessions would count as real players.
+          grep '^config/distribution="preview"$' project.godot
           mkdir -p build/web
           $godot --headless --path . --import
           $godot --headless --path . --export-release "Web" build/web/index.html

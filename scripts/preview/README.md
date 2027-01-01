@@ -3,7 +3,7 @@
 Every push to `master` builds the web version and publishes it on the maintainer's VPS (`.github/workflows/preview.yml`), so testers can play it before a release tag ships to itch.io.
 
 - The title screen shows the commit, for example `ALPHA-12-PREVIEW-1A2B3C4`.
-- Preview builds contain no PostHog key: they send no analytics.
+- Preview builds send the same anonymous analytics as releases, with `distribution = preview` on every event. They need the `POSTHOG_API_KEY` secret, shared with the release workflow.
 - To preview another branch, run the **Web preview** workflow by hand and pick the branch. The next push to `master` replaces it.
 - Without the secrets below, the workflow only builds and deploys nothing.
 

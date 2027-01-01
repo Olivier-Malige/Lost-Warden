@@ -88,7 +88,13 @@ func _setup_posthog() -> void:
 		return
 	var config: PostHogConfig = CONFIG.duplicate()
 	config.api_key = key
+	config.before_send = _tag_distribution
 	_log("enabled (%s)" % config.host if PostHog.setup(config) else "setup failed")
+
+# Runs on every event, the SDK's own ones included, so preview testers can always be told apart from release players.
+func _tag_distribution(event: Dictionary) -> Dictionary:
+	event.properties.distribution = str(ProjectSettings.get_setting("application/config/distribution", "release"))
+	return event
 
 func _start_run() -> void:
 	if not _run_id.is_empty():

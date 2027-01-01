@@ -38,6 +38,7 @@ Events (existing signals) ──► Telemetry autoload (core/telemetry.gd) ─�
    |---|---|---|
    | `$app_version` | `0.10.0` | added by the SDK |
    | `$os` | `Web` / `Linux` / `Windows` | added by the SDK |
+   | `distribution` | `release` / `preview` (web preview of `master`); missing on events sent before Alpha 12 | `application/config/distribution`, set by the preview workflow; also on the SDK's own events |
    | `mode` | `solo` / `coop` | `global.coop` |
    | `run_id` | short random id | `Telemetry` |
    | `run_time_s` | `312` (integer seconds) | `run_time_changed` |
@@ -166,6 +167,14 @@ PostHog EU dashboard **Lost Warden - balance** (project 380585, dashboard 117753
 - Built from the T2 web build's data: progression, abandons, activity and health already show runs. Death and upgrade insights stay empty until a release build with T3/T4 is played.
 - Pick rate (picked / offered per upgrade) is not an insight yet: `offers` is one comma-separated string, so it needs a SQL insight once real data exists.
 - First health signal: the itch.io web build reported `ParticlesShaderGLES3: Vertex shader compilation failed` (critical, 3 occurrences) and one `Method/function failed`.
+
+## Web preview — 2027-01-01
+
+The web preview of `master` sends events to the same project, marked `distribution = preview`.
+
+- **Lost Warden - balance** (dashboard 1177539) excludes them, so it only shows release players.
+- **Lost Warden - Preview web** (dashboard 1269291) shows only them.
+- SQL insights follow a dashboard's filters only when their query contains `{filters}`.
 
 ## itch.io notice (T5)
 
