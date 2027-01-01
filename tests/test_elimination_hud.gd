@@ -42,15 +42,15 @@ func run() -> void:
 	world.get_node("waveGenerator").stop_run()
 	for player in world.progression.players: player.set_physics_process(false)
 	var hud := world.get_node("hud")
-	var counter: Label = hud.get_node("LeftColumn/Eliminations")
-	check(globals.eliminations == 0 and counter.text == "ELIMINATIONS\n0", "new runs start with a zero elimination counter")
+	var counter: HudCounter = hud.get_node("LeftColumn/Eliminations")
+	check(globals.eliminations == 0 and counter.value == "0", "new runs start with a zero elimination counter")
 	check(not hud.has_node("LeftColumn/score") and not hud.has_node("LeftColumn/combo"), "score and combo labels must be absent from the gameplay HUD")
 	var first = actor("drone", &"counted_p1", Vector2(230, 150))
 	check(first.receive_player_hit(1.0, &"player1") and globals.eliminations == 0, "damage without a kill must not increment the counter")
-	check(first.receive_player_hit(30.0, &"player1") and globals.eliminations == 1 and counter.text == "ELIMINATIONS\n1", "a player-owned enemy kill updates the HUD once")
+	check(first.receive_player_hit(30.0, &"player1") and globals.eliminations == 1 and counter.value == "1", "a player-owned enemy kill updates the HUD once")
 	check(not first.receive_player_hit(30.0, &"player2") and globals.eliminations == 1, "duplicate contacts on a dead target cannot count again")
 	var second = actor("drone", &"counted_p2", Vector2(440, 150))
-	check(second.receive_player_hit(30.0, &"player2") and globals.eliminations == 2 and counter.text == "ELIMINATIONS\n2", "P2 kills contribute to the same co-op counter")
+	check(second.receive_player_hit(30.0, &"player2") and globals.eliminations == 2 and counter.value == "2", "P2 kills contribute to the same co-op counter")
 	var asteroid = actor("asteroid", &"counted_asteroid", Vector2(270, 100))
 	check(asteroid.receive_player_hit(30.0, &"player1") and globals.eliminations == 3, "player-destroyed asteroids count as eliminations")
 	var uncredited = actor("drone", &"uncounted_cleanup", Vector2(360, 100))
@@ -58,7 +58,7 @@ func run() -> void:
 	check(globals.eliminations == 3, "uncredited collision or cleanup deaths cannot count as player eliminations")
 	var score_before: int = globals.score
 	globals.add_score(500)
-	check(globals.score == score_before + 500 and globals.eliminations == 3 and counter.text == "ELIMINATIONS\n3", "salvage changes internal score without changing the elimination HUD")
+	check(globals.score == score_before + 500 and globals.eliminations == 3 and counter.value == "3", "salvage changes internal score without changing the elimination HUD")
 	events.score_popup_requested.emit(100, 12, 2.0, Vector2(320, 150))
 	await process_frame
 	await process_frame
@@ -83,7 +83,7 @@ func run() -> void:
 	boss.get_node("PortCannon").receive_player_hit(1000.0, &"player1")
 	check(globals.eliminations == 3, "optional boss parts do not count as separate enemy eliminations")
 	boss.receive_player_hit(10000.0, &"player1")
-	check(globals.eliminations == 4 and counter.text == "ELIMINATIONS\n4", "the defeated boss counts once through its authoritative kill path")
+	check(globals.eliminations == 4 and counter.value == "4", "the defeated boss counts once through its authoritative kill path")
 	check(not boss.receive_player_hit(10000.0, &"player2") and globals.eliminations == 4, "a repeated boss kill cannot increment the counter")
 	boss.free()
 	var target = actor("drone", &"critical_flash", Vector2(300, 190))
@@ -111,7 +111,7 @@ func run() -> void:
 			check(root.get_texture().get_image().save_webp(ProjectSettings.globalize_path("res://critical_hud_%d.webp" % index), true) == OK, "native HUD and effect evidence must save")
 		paused = false
 	globals.reset_run(13)
-	check(globals.eliminations == 0 and counter.text == "ELIMINATIONS\n0", "restart resets the counter through Events")
+	check(globals.eliminations == 0 and counter.value == "0", "restart resets the counter through Events")
 	world.free()
 	await process_frame
 	check(get_nodes_in_group(&"critical_impact").is_empty() and get_nodes_in_group("score_popup").is_empty(), "world teardown leaves no feedback objects")

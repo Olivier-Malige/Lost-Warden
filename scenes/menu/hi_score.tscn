@@ -1,27 +1,19 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/menu/hi_score.gd" id="1"]
-[ext_resource type="FontFile" path="res://assets/fonts/vermin_vibes_1989.ttf" id="2"]
-[ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="3"]
+[ext_resource type="Theme" path="res://data/ui/forged_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://scenes/world/background.tscn" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_option_normal.png" id="card"]
 
-[sub_resource type="StyleBoxFlat" id="StylePanel"]
-bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.611765, 0.12549, 0.12549, 0.95)
-shadow_color = Color(0.611765, 0.12549, 0.12549, 0.4)
-shadow_size = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleCard"]
-bg_color = Color(0.133333, 0.152941, 0.207843, 0.86)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.611765, 0.12549, 0.12549, 0.7)
+[sub_resource type="StyleBoxTexture" id="StyleCard"]
+texture = ExtResource("card")
+texture_margin_left = 28.0
+texture_margin_top = 10.0
+texture_margin_right = 28.0
+texture_margin_bottom = 10.0
+expand_margin_left = 14.0
+expand_margin_right = 14.0
+expand_margin_bottom = 1.0
 
 [node name="hiscore" type="Control"]
 layout_mode = 3
@@ -30,6 +22,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("theme")
 mouse_filter = 2
 script = ExtResource("1")
 
@@ -61,7 +54,6 @@ mouse_filter = 2
 [node name="Panel" type="PanelContainer" parent="Center"]
 custom_minimum_size = Vector2(360, 260)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StylePanel")
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
 layout_mode = 2
@@ -75,22 +67,12 @@ layout_mode = 2
 theme_override_constants/separation = 7
 
 [node name="Title" type="Label" parent="Center/Panel/Margin/Content"]
-custom_minimum_size = Vector2(0, 39)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.839216, 0.839216, 0.32549, 1)
-theme_override_colors/font_shadow_color = Color(0.611765, 0.12549, 0.12549, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"Title"
 text = "HISCORES"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="Line" type="ColorRect" parent="Center/Panel/Margin/Content"]
-custom_minimum_size = Vector2(0, 1.5)
-layout_mode = 2
-color = Color(0.611765, 0.12549, 0.12549, 0.95)
 
 [node name="Records" type="HBoxContainer" parent="Center/Panel/Margin/Content"]
 custom_minimum_size = Vector2(0, 150)
@@ -111,45 +93,35 @@ alignment = 1
 [node name="Mode" type="Label" parent="Center/Panel/Margin/Content/Records/Solo/Card"]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.839216, 0.839216, 0.32549, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"Heading"
 text = "SOLO"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="Center/Panel/Margin/Content/Records/Solo/Card"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 8
 text = "BEST SCORE"
 horizontal_alignment = 1
 
 [node name="ScoreValue" type="Label" parent="Center/Panel/Margin/Content/Records/Solo/Card"]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.882353, 0.352941, 0.262745, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Value"
 text = "000000"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="WaveLabel" type="Label" parent="Center/Panel/Margin/Content/Records/Solo/Card"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 8
 text = "BEST SURVIVAL"
 horizontal_alignment = 1
 
 [node name="WaveValue" type="Label" parent="Center/Panel/Margin/Content/Records/Solo/Card"]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.839216, 0.839216, 0.32549, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Value"
 text = "00:00"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -167,45 +139,35 @@ alignment = 1
 [node name="Mode" type="Label" parent="Center/Panel/Margin/Content/Records/Coop/Card"]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.839216, 0.839216, 0.32549, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"Heading"
 text = "CO-OP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="Center/Panel/Margin/Content/Records/Coop/Card"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 8
 text = "BEST SCORE"
 horizontal_alignment = 1
 
 [node name="ScoreValue" type="Label" parent="Center/Panel/Margin/Content/Records/Coop/Card"]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.882353, 0.352941, 0.262745, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Value"
 text = "000000"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="WaveLabel" type="Label" parent="Center/Panel/Margin/Content/Records/Coop/Card"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 8
 text = "BEST SURVIVAL"
 horizontal_alignment = 1
 
 [node name="WaveValue" type="Label" parent="Center/Panel/Margin/Content/Records/Coop/Card"]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.839216, 0.839216, 0.32549, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Value"
 text = "00:00"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -213,9 +175,6 @@ vertical_alignment = 1
 [node name="ReturnHint" type="Label" parent="Center/Panel/Margin/Content"]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 12
 text = "PRESS START TO RETURN"
 horizontal_alignment = 1
 vertical_alignment = 1

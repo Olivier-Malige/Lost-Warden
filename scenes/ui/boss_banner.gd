@@ -1,12 +1,12 @@
 class_name BossBanner
 extends Control
 
-const FONT := preload("res://assets/fonts/slkscr.ttf")
+const THEME := preload("res://data/ui/forged_theme.tres")
 const WARNING_SOUND := preload("res://assets/audio/sfx/ui/boss_warning.wav")
 # The playfield between the HUD rails (see world.gd), so the banner never covers the side columns.
 const LEFT := 104.0
 const WIDTH := 432.0
-const HEIGHT := 56.0
+const HEIGHT := 64.0
 const BAND := 6.0
 const STRIPE_STEP := 12.0
 const HOLD := 1.5
@@ -32,8 +32,8 @@ func _ready() -> void:
 	position = Vector2(LEFT, 150)
 	size = Vector2(WIDTH, HEIGHT)
 	hide()
-	_title = _label(16, BAND + 5)
-	_subtitle = _label(10, BAND + 27)
+	_title = _label(&"Title", 26, BAND)
+	_subtitle = _label(&"Value", 9, BAND + 35)
 	_audio = AudioStreamPlayer.new()
 	_audio.bus = &"Sounds"
 	add_child(_audio)
@@ -58,7 +58,6 @@ func _play(title: String, color: Color, subtitle: String, blinking: bool) -> voi
 	if _tween:
 		_tween.kill()
 	_title.text = title
-	_title.add_theme_color_override("font_color", color)
 	_subtitle.text = subtitle
 	_stripe_color = color
 	_blinking = blinking
@@ -106,11 +105,10 @@ func _draw() -> void:
 			]), _stripe_color)
 			x += STRIPE_STEP
 
-func _label(font_size: int, top: float) -> Label:
+func _label(variation: StringName, font_size: int, top: float) -> Label:
 	var label := Label.new()
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", Color("f3ebdd"))
+	label.theme = THEME
+	label.theme_type_variation = variation
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.position = Vector2(0, top)

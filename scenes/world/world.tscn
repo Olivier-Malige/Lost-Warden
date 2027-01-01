@@ -15,20 +15,8 @@
 [ext_resource type="Script" path="res://scenes/combat/player_hit_effects.gd" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hull_bar.tscn" id="hull_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/beam_bar.tscn" id="beam_bar"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxRankPanel"]
-bg_color = Color(0.0470588, 0.0588235, 0.101961, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.611765, 0.12549, 0.12549, 0.85)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 2
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/hud_rail.png" id="hud_rail"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud_counter.tscn" id="hud_counter"]
 
 [node name="world" type="Node2D" unique_id=871126695]
 process_mode = 1
@@ -62,15 +50,6 @@ offset_bottom = 400.0
 mouse_filter = 2
 color = Color(0.133333, 0.152941, 0.207843, 0.38)
 
-[node name="LeftRankPanel" type="Panel" parent="hud" unique_id=1119365692]
-visible = false
-offset_left = 4.0
-offset_top = 68.0
-offset_right = 100.0
-offset_bottom = 148.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxRankPanel")
-
 [node name="BossHealth" parent="hud" instance=ExtResource("12")]
 
 [node name="rightRail" type="ColorRect" parent="hud" unique_id=2112126863]
@@ -80,91 +59,35 @@ offset_bottom = 400.0
 mouse_filter = 2
 color = Color(0.133333, 0.152941, 0.207843, 0.38)
 
-[node name="RightRankPanel" type="Panel" parent="hud" unique_id=2130874878]
-visible = false
-offset_left = 540.0
-offset_top = 36.0
-offset_right = 636.0
-offset_bottom = 116.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxRankPanel")
-
-[node name="leftEdge" type="ColorRect" parent="hud" unique_id=1736162054]
-offset_left = 103.0
-offset_right = 104.0
+[node name="leftEdge" type="TextureRect" parent="hud" unique_id=1736162054]
+offset_left = 100.0
+offset_right = 105.0
 offset_bottom = 400.0
 mouse_filter = 2
-color = Color(0.9, 0.78, 0.2, 0.95)
+texture = ExtResource("hud_rail")
+stretch_mode = 1
 
-[node name="rightEdge" type="ColorRect" parent="hud" unique_id=1777678714]
-offset_left = 536.0
-offset_right = 537.0
+[node name="rightEdge" type="TextureRect" parent="hud" unique_id=1777678714]
+offset_left = 535.0
+offset_right = 540.0
 offset_bottom = 400.0
 mouse_filter = 2
-color = Color(0.9, 0.78, 0.2, 0.95)
-
-[node name="LeftOuterGlow" type="ColorRect" parent="hud" unique_id=1322269694]
-offset_left = 101.0
-offset_right = 103.0
-offset_bottom = 400.0
-mouse_filter = 2
-color = Color(0.72, 0.72, 0.25, 0.18)
-
-[node name="LeftInnerGlow" type="ColorRect" parent="hud" unique_id=399674539]
-offset_left = 104.0
-offset_right = 106.0
-offset_bottom = 400.0
-mouse_filter = 2
-color = Color(0.72, 0.72, 0.25, 0.12)
-
-[node name="RightInnerGlow" type="ColorRect" parent="hud" unique_id=2064758257]
-offset_left = 534.0
-offset_right = 536.0
-offset_bottom = 400.0
-mouse_filter = 2
-color = Color(0.72, 0.72, 0.25, 0.12)
-
-[node name="RightOuterGlow" type="ColorRect" parent="hud" unique_id=670318699]
-offset_left = 537.0
-offset_right = 539.0
-offset_bottom = 400.0
-mouse_filter = 2
-color = Color(0.72, 0.72, 0.25, 0.18)
+texture = ExtResource("hud_rail")
+stretch_mode = 1
+flip_h = true
 
 [node name="LeftColumn" type="VBoxContainer" parent="hud" unique_id=691578275]
 offset_right = 104.0
 offset_bottom = 400.0
 theme_override_constants/separation = 0
 
-[node name="Eliminations" type="Label" parent="hud/LeftColumn" unique_id=1521622055]
-custom_minimum_size = Vector2(0, 36)
+[node name="Eliminations" parent="hud/LeftColumn" instance=ExtResource("hud_counter")]
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 0
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 12
-text = "ELIMINATIONS\n0"
-horizontal_alignment = 1
-vertical_alignment = 1
+title = "ELIMINATIONS"
 
 [node name="RunHeaderGap" type="Control" parent="hud/LeftColumn"]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
-
-[node name="ranks_player1" type="Label" parent="hud/LeftColumn" unique_id=175769612]
-visible = false
-custom_minimum_size = Vector2(0, 80)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 12
-text = "UPGRADES
-SPD 0/8
-DMG 0/10
-RATE 0/8
-SIDE 0/7"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="LeftSpacer" type="Control" parent="hud/LeftColumn" unique_id=445969611]
 layout_mode = 2
@@ -200,31 +123,9 @@ offset_right = 640.0
 offset_bottom = 400.0
 theme_override_constants/separation = 0
 
-[node name="wave" type="Label" parent="hud/RightColumn" unique_id=11255902]
-custom_minimum_size = Vector2(0, 36)
+[node name="wave" parent="hud/RightColumn" instance=ExtResource("hud_counter")]
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 0
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 12
-text = "SURVIVAL\n00:00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ranks_player2" type="Label" parent="hud/RightColumn" unique_id=1992118418]
-visible = false
-custom_minimum_size = Vector2(0, 80)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 12
-text = "UPGRADES
-SPD 0/8
-DMG 0/10
-RATE 0/8
-SIDE 0/7"
-horizontal_alignment = 1
-vertical_alignment = 1
+title = "SURVIVAL"
 
 [node name="RightSpacer" type="Control" parent="hud/RightColumn" unique_id=1455964552]
 layout_mode = 2

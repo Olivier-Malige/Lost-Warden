@@ -120,22 +120,6 @@ func _add_volume_slider(kind: String) -> void:
 	slider.step = VOLUME_STEP
 	slider.focus_mode = Control.FOCUS_NONE
 	slider.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.9)
-	track.content_margin_top = 2.0
-	track.content_margin_bottom = 2.0
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.882353, 0.352941, 0.262745, 1)
-	fill.content_margin_top = 2.0
-	fill.content_margin_bottom = 2.0
-	slider.add_theme_stylebox_override(&"slider", track)
-	slider.add_theme_stylebox_override(&"grabber_area", fill)
-	slider.add_theme_stylebox_override(&"grabber_area_highlight", fill)
-	var grabber_image := Image.create(4, 10, false, Image.FORMAT_RGBA8)
-	grabber_image.fill(Color(0.839216, 0.839216, 0.32549, 1))
-	var grabber := ImageTexture.create_from_image(grabber_image)
-	for icon in [&"grabber", &"grabber_highlight", &"grabber_disabled"]:
-		slider.add_theme_icon_override(icon, grabber)
 	slider.value_changed.connect(_on_volume_changed.bind(kind))
 	slider.drag_ended.connect(func(_changed: bool) -> void: global.save_Data())
 	button.add_child(slider)
@@ -256,25 +240,24 @@ func _set_presentation(menu_mode: int) -> void:
 			top = 160.0
 			bottom = -30.0
 		MENU_OPTIONS:
-			top = 160.0
-			bottom = -15.0
+			top = 158.0
+			bottom = -24.0
 			title = "OPTIONS"
 		MENU_CONTROLLER:
-			top = 160.0
-			bottom = -15.0
+			top = 158.0
+			bottom = -24.0
 			title = "CONTROLS"
 		MENU_DISPLAY:
-			top = 160.0
-			bottom = -15.0
+			top = 158.0
+			bottom = -24.0
 			title = "DISPLAY"
 		MENU_SHIPS:
-			top = 160.0
-			bottom = -15.0
+			top = 158.0
+			bottom = -24.0
 			title = "SOLO RUN" if _run_mode == MODE_SOLO else "CO-OP RUN"
 	$Center.offset_top = top
 	$Center.offset_bottom = bottom
 	$Center/Panel/Margin/Content/MenuTitle.visible = not title.is_empty()
-	$Center/Panel/Margin/Content/MenuLine.visible = not title.is_empty()
 	$Center/Panel/Margin/Content/MenuTitle.text = title
 
 

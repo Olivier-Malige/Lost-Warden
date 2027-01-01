@@ -33,13 +33,13 @@ func _check_progression(seed_value: int) -> void:
 	var column := Control.new()
 	column.name = "RightColumn"
 	hud.add_child(column)
-	var label := Label.new()
+	var label: HudCounter = load("res://scenes/ui/hud_counter.tscn").instantiate()
 	label.name = "wave"
 	column.add_child(label)
 	var left := Control.new()
 	left.name = "LeftColumn"
 	hud.add_child(left)
-	var eliminations := Label.new()
+	var eliminations: HudCounter = load("res://scenes/ui/hud_counter.tscn").instantiate()
 	eliminations.name = "Eliminations"
 	left.add_child(eliminations)
 	root.add_child(hud)
@@ -47,7 +47,7 @@ func _check_progression(seed_value: int) -> void:
 	var recent: Array[StringName] = []
 	for encounter_number in range(1, 46):
 		_check(_globals.wave == encounter_number, "transitional run counter must reach encounter %d" % encounter_number)
-		_check(label.text == "SURVIVAL\n00:00", "encounter selection must not advance the displayed survival timer")
+		_check(label.value == "00:00", "encounter selection must not advance the displayed survival timer")
 		var chosen: StringName = spawner.director.encounter.id
 		_check(chosen not in recent, "seeded encounters must avoid the previous two when alternatives exist")
 		recent.append(chosen)
@@ -163,40 +163,40 @@ func _check_survival_timer(coop: bool) -> void:
 	await process_frame
 	var spawner = world.get_node("waveGenerator")
 	spawner.set_physics_process(false)
-	var label: Label = world.get_node("hud/RightColumn/wave")
-	_check(label.text == "SURVIVAL\n00:00", "solo/co-op survival starts at zero")
+	var label: HudCounter = world.get_node("hud/RightColumn/wave")
+	_check(label.value == "00:00", "solo/co-op survival starts at zero")
 	spawner.director.elapsed = 59.5
 	spawner._physics_process(0.75)
 	_check(is_equal_approx(_globals.survival_time, 60.25), "director publishes the current survival snapshot for end-of-run screens")
-	_check(label.text == "SURVIVAL\n01:00", "survival advances from actual run time across the minute boundary")
-	var text := label.text
+	_check(label.value == "01:00", "survival advances from actual run time across the minute boundary")
+	var text: String = label.value
 	_globals.Debug = true
 	spawner.debug_skip_encounter()
-	_check(label.text == text, "skipping an encounter does not advance displayed survival")
+	_check(label.value == text, "skipping an encounter does not advance displayed survival")
 	spawner.goto_Next_Wave()
-	_check(label.text == text, "debug danger is not displayed in the player HUD")
+	_check(label.value == text, "debug danger is not displayed in the player HUD")
 	_globals.Debug = false
 	root.get_node("Events").wave_changed.emit(999)
-	_check(label.text == text, "encounter notifications cannot restore the wave counter")
+	_check(label.value == text, "encounter notifications cannot restore the wave counter")
 	spawner.director.state = EncounterDirector.State.BOSS
 	spawner._physics_process(1.0)
-	_check(label.text == "SURVIVAL\n01:01", "survival continues during boss state independently of regular encounter time")
+	_check(label.value == "01:01", "survival continues during boss state independently of regular encounter time")
 	spawner.director.state = EncounterDirector.State.REGULAR
 	var before: float = spawner.director.elapsed
-	text = label.text
+	text = label.value
 	paused = true
 	spawner.set_physics_process(true)
 	await create_timer(0.05).timeout
-	_check(is_equal_approx(spawner.director.elapsed, before) and label.text == text, "pause freezes both survival state and its display")
+	_check(is_equal_approx(spawner.director.elapsed, before) and label.value == text, "pause freezes both survival state and its display")
 	spawner.set_physics_process(false)
 	paused = false
 	spawner.stop_run()
 	spawner._physics_process(10.0)
-	_check(label.text == text, "survival display freezes when the run stops")
+	_check(label.value == text, "survival display freezes when the run stops")
 	root.get_node("Events").run_time_changed.emit(3661.9)
-	_check(label.text == "SURVIVAL\n61:01", "long runs display total minutes without wrapping at one hour")
+	_check(label.value == "61:01", "long runs display total minutes without wrapping at one hour")
 	root.get_node("Events").run_time_changed.emit(59.99)
-	_check(label.text == "SURVIVAL\n00:59", "survival seconds are floored rather than rounded ahead")
+	_check(label.value == "00:59", "survival seconds are floored rather than rounded ahead")
 	world.queue_free()
 	await process_frame
 	await process_frame
@@ -218,7 +218,7 @@ func _run() -> void:
 	root.add_child(world)
 	await process_frame
 	_check(_globals.wave == 1, "a new run must restart at wave one")
-	_check(world.get_node("hud/RightColumn/wave").text == "SURVIVAL\n00:00", "a new run HUD must reset survival time")
+	_check(world.get_node("hud/RightColumn/wave").value == "00:00", "a new run HUD must reset survival time")
 	world.queue_free()
 	await process_frame
 	await process_frame

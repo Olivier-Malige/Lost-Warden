@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal closed()
 
+const HUD := preload("res://scenes/ui/hud.gd")
 const HULL_BAR := preload("res://scenes/ui/hull_bar.tscn")
 const FONT := preload("res://assets/fonts/slkscr.ttf")
 const MENU_ICONS := preload("res://assets/sprites/ui/upgrade_icons_64.png")
@@ -22,10 +23,13 @@ const MENU_ICON_IDS: Array[StringName] = [
 	&"guard_blades",
 	&"ricochet",
 ]
-const INK := Color("101522")
 const WHITE := Color("f3ebdd")
 const GOLD := Color("ffd35a")
 const TEAM := [Color("ff5a4d"), Color("7ad9ff")]
+const THEME := preload("res://data/ui/forged_theme.tres")
+# Row 0: panel of each pilot. Row 1: idle, selected and ready cards of each pilot.
+const FRAMES := preload("res://assets/sprites/ui/upgrade_frames.png")
+const FRAME_CELL := 24.0
 const CARD_OUTLINE_SHADER := preload("res://scenes/ui/upgrade_card_select.gdshader")
 const OUTLINE_MARGIN := 3.0
 # Holding fire confirms, so a tap or the stream of shots that opened the menu never picks a card.
@@ -76,7 +80,7 @@ func _ready() -> void:
 	_root.size = Vector2(640, 400)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
-	_title = _label(_root, "LEVEL UP", Rect2(16, 10, 608, 22), 18, GOLD)
+	_title = _forged(_label(_root, "LEVEL UP", Rect2(16, 6, 608, 24)), &"Heading")
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_progress = _label(_root, "", Rect2(16, 36, 608, 16), 10)
 	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -304,7 +308,7 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 	panel.position = Vector2(16 if solo else 16 + slot_side * 310, 60)
 	panel.size = Vector2(608 if solo else 298, 328)
 	panel.pivot_offset = panel.size * 0.5
-	panel.add_theme_stylebox_override("panel", _style(team, 0))
+	panel.add_theme_stylebox_override("panel", _style(Vector2(team, 0)))
 	_root.add_child(panel)
 	_panels[player_id] = panel
 	_label(panel, "PLAYER %d" % (slot_side + 1), Rect2(12, 8, 180, 16), 12, TEAM[team])
@@ -329,13 +333,15 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 			var x := 12 + slot_index * 20 + (6 if category == UpgradeDefinition.Category.UTILITY else 0)
 			var slot := Panel.new()
 			slot.name = "BuildSlot%d" % slot_index
-			slot.position = Vector2(x, 30)
-			slot.size = Vector2(18, 22)
-			slot.add_theme_stylebox_override("panel", _style(team, 0))
+			slot.position = Vector2(x, 29)
+			slot.size = Vector2(18, 24)
+			var socket := StyleBoxTexture.new()
+			socket.texture = HUD.build_slot(category)
+			slot.add_theme_stylebox_override("panel", socket)
 			panel.add_child(slot)
 			if cell < equipped.size():
 				_icon(slot, equipped[cell], Rect2(1, 0, 16, 16), false, team)
-				_label(slot, str(family_ranks[equipped[cell]]), Rect2(6, 12, 12, 10), 8, GOLD)
+				_label(slot, str(family_ranks[equipped[cell]]), Rect2(0, 15, 18, 10), 8).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			slot_index += 1
 	_label(panel, "OFF", Rect2(12, 54, 78, 10), 8)
 	_label(panel, "UTIL", Rect2(18 + int(build.get("offensive_capacity", PROGRESSION.offensive_slots)) * 20, 54, 66, 10), 8)
@@ -379,9 +385,11 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 	confirm.position = Vector2(panel.size.x - 96, 290)
 	confirm.size = Vector2(84, 26)
 	confirm.focus_mode = Control.FOCUS_NONE
-	confirm.add_theme_font_override("font", FONT)
-	confirm.add_theme_font_size_override("font_size", 10)
-	confirm.add_theme_stylebox_override("normal", _style(team, 1))
+	confirm.theme = THEME
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		confirm.add_theme_stylebox_override(state, _style(Vector2(team * 3 + 1, 1)))
+	confirm.add_theme_color_override("font_color", Color.WHITE)
+	confirm.add_theme_color_override("font_disabled_color", Color.WHITE)
 	panel.add_child(confirm)
 	var fill := ColorRect.new()
 	fill.name = "HoldFill"
@@ -392,7 +400,7 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 	confirm.pressed.connect(func():
 		if not offers.is_empty(): confirm_choice(panel_selection_id, player_id, offers[cursors[player_id]].id)
 	)
-	var hint := _label(panel, _controls_hint(player_id), Rect2(12, 282, panel.size.x - 112, 36), 10)
+	var hint := _label(panel, _controls_hint(player_id), Rect2(12, 286, panel.size.x - 112, 36), 10)
 	hint.name = "ControlsHint"
 	_refresh_panel(player_id)
 
@@ -408,7 +416,7 @@ func _refresh_panel(player_id: StringName) -> void:
 	var cards: Array = panel.get_meta("cards")
 	for index in cards.size():
 		var selected: bool = cursors[player_id] == index
-		var style := _style(team, (2 if ready_players[player_id] else 1) if selected else 0)
+		var style := _style(Vector2(team * 3 + ((2 if ready_players[player_id] else 1) if selected else 0), 1))
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			cards[index].add_theme_stylebox_override(state, style)
 		cards[index].disabled = ready_players[player_id]
@@ -493,18 +501,21 @@ func _icon(parent: Control, id: StringName, rect: Rect2, menu_icon := false, tea
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(icon)
 
-func _style(team: int, state: int) -> StyleBox:
-	if _art:
-		var textured_skin := StyleBoxTexture.new()
-		textured_skin.texture = _art
-		textured_skin.region_rect = Rect2((team * 3 + state) * 16, 32, 16, 16)
-		for edge in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]: textured_skin.set_texture_margin(edge, 4)
-		return textured_skin
-	var skin := StyleBoxFlat.new()
-	skin.bg_color = INK
-	skin.border_color = GOLD if state > 0 else Color("323846")
-	skin.set_border_width_all(2 if state > 0 else 1)
-	return skin
+func _style(cell: Vector2) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = FRAMES
+	style.region_rect = Rect2(cell * FRAME_CELL, Vector2.ONE * FRAME_CELL)
+	style.set_texture_margin_all(8)
+	return style
+
+# Forged fonts carry their own colors and a single size, so the plain label overrides must go.
+func _forged(label: Label, variation: StringName) -> Label:
+	label.theme = THEME
+	label.theme_type_variation = variation
+	label.remove_theme_font_override("font")
+	label.remove_theme_font_size_override("font_size")
+	label.remove_theme_color_override("font_color")
+	return label
 
 func _label(parent: Control, text: String, rect: Rect2, font_size: int = 12, color: Color = WHITE) -> Label:
 	var label := Label.new()

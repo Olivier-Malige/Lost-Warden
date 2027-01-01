@@ -1,17 +1,17 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/asteroid_sheet.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/world/gameplay_background/mid.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/tie_sheet.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/gauge_frame.png" id="5"]
 
-[sub_resource type="StyleBoxFlat" id="StyleGauge"]
-bg_color = Color(0.0235294, 0.027451, 0.0470588, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.611765, 0.12549, 0.12549, 0.65)
+[sub_resource type="StyleBoxTexture" id="StyleGauge"]
+texture = ExtResource("5")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
 
 [sub_resource type="AtlasTexture" id="Asteroid"]
 atlas = ExtResource("2")

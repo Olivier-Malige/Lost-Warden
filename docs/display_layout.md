@@ -16,7 +16,7 @@ Gameplay does not use a camera zoom. The larger logical canvas reveals more spac
 
 The rails are non-playable interface space. They must not look like obstacles and must not contain decorative computer frames or legacy franchise silhouettes.
 
-On wide displays, the rail backgrounds extend to the window edges while their labels, gauges, and inner gold boundaries remain aligned with the fixed central combat canvas.
+On wide displays, the rail backgrounds extend to the window edges while their labels, gauges, and the steel rails that border the playfield remain aligned with the fixed central combat canvas.
 
 Gameplay and title screens retain their parallax origin on wide displays, so the repeated background remains outside the central composition.
 
@@ -42,3 +42,11 @@ All retained parallax backgrounds use a base scroll speed of 60 logical pixels p
 Background motion is visual feedback only. It stays independent from gameplay RNG, player speed, enemy movement, and encounter timing.
 
 Do not raise this value as part of the Phase 1 pace increase without a separate visual-readability review.
+
+## Interface style
+
+Menus, end screens and HUD share the forged steel look of the title logo through `data/ui/forged_theme.tres`. Style new controls with this theme instead of local overrides.
+
+- `Title`, `Heading` and `Value` are `Label` variations using the forged fonts. These bitmap fonts carry their own colors, hold capitals only, and must stay at their native size (26, 15 and 9); digits exist only in `Value`. Keep `slkscr.ttf` for captions and descriptions.
+- Steel frames hold information. The red plate with blades marks the focused option only.
+- Fonts and textures are generated together by `build_ui_kit.py`, kept with the editable sources outside this repository. Regenerate them instead of editing the PNGs.
