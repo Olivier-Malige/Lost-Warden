@@ -4,40 +4,11 @@
 [ext_resource type="Script" uid="uid://cuq04wtnfqdja" path="res://scenes/main/loader.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/world/background.tscn" id="4"]
 [ext_resource type="AudioStream" uid="uid://n1qaeapratsf" path="res://assets/audio/music/loader.ogg" id="4_hujxm"]
-[ext_resource type="FontFile" uid="uid://cndq06brheuki" path="res://assets/fonts/slkscr.ttf" id="6"]
 [ext_resource type="Script" uid="uid://bhluujrkasv84" path="res://scenes/main/star_field.gd" id="7"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/title.mp3" id="8_title_music"]
 [ext_resource type="PackedScene" path="res://scenes/main/studio_intro.tscn" id="9_studio_intro"]
 [ext_resource type="Script" path="res://scenes/effects/screen_adjust.gd" id="10_screen_adjust"]
 [ext_resource type="Shader" path="res://scenes/effects/screen_adjust.gdshader" id="11_screen_adjust"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxLoader"]
-bg_color = Color(0.0627451, 0.0823529, 0.133333, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.611765, 0.12549, 0.12549, 1)
-shadow_color = Color(0.611765, 0.12549, 0.12549, 0.45)
-shadow_size = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxProgressBackground"]
-bg_color = Color(0.133333, 0.152941, 0.207843, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.227451, 0.0509804, 0.0784314, 0.8)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxProgressFill"]
-bg_color = Color(0.611765, 0.12549, 0.12549, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.882353, 0.352941, 0.262745, 1)
-shadow_color = Color(0.611765, 0.12549, 0.12549, 0.6)
-shadow_size = 2
 
 [sub_resource type="ShaderMaterial" id="ScreenAdjustMaterial"]
 shader = ExtResource("11_screen_adjust")
@@ -105,14 +76,13 @@ mouse_filter = 2
 [node name="Panel" type="PanelContainer" parent="loader/Center" unique_id=5822229]
 custom_minimum_size = Vector2(340, 235)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxLoader")
 
 [node name="Margin" type="MarginContainer" parent="loader/Center/Panel" unique_id=1635522630]
 layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
 
 [node name="Content" type="VBoxContainer" parent="loader/Center/Panel/Margin" unique_id=1939956058]
 layout_mode = 2
@@ -138,9 +108,6 @@ color = Color(0.611765, 0.12549, 0.12549, 1)
 [node name="BootStatus" type="Label" parent="loader/Center/Panel/Margin/Content" unique_id=2020540038]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.882353, 0.352941, 0.262745, 1)
-theme_override_fonts/font = ExtResource("6")
-theme_override_font_sizes/font_size = 8
 text = "INITIALIZING FLIGHT SYSTEMS..."
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -148,17 +115,13 @@ vertical_alignment = 1
 [node name="Progress" type="ProgressBar" parent="loader/Center/Panel/Margin/Content" unique_id=1270034748]
 custom_minimum_size = Vector2(0, 9)
 layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxProgressBackground")
-theme_override_styles/fill = SubResource("StyleBoxProgressFill")
 step = 5.0
 show_percentage = false
 
 [node name="SkipHint" type="Label" parent="loader/Center/Panel/Margin/Content" unique_id=1159754736]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.839216, 0.839216, 0.32549, 1)
-theme_override_fonts/font = ExtResource("6")
-theme_override_font_sizes/font_size = 8
+theme_type_variation = &"Hint"
 text = "PRESS ANY BUTTON TO SKIP"
 horizontal_alignment = 1
 vertical_alignment = 1

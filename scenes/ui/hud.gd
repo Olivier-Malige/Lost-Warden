@@ -10,10 +10,7 @@ var _xp_bar: ProgressBar
 var _xp_fill: NinePatchRect
 var _shown_level := 0
 var _level_tween: Tween
-const FONT := preload("res://assets/fonts/slkscr.ttf")
-const THEME := preload("res://data/ui/forged_theme.tres")
 const SLOTS := preload("res://assets/sprites/ui/build_slots.png")
-const GAUGE := preload("res://assets/sprites/ui/gauge_frame.png")
 const CELLS := preload("res://assets/sprites/ui/gauge_cells.png")
 const GAUGE_SIZE := Vector2(84, 9)
 # Rows of the gauge cell sheet, one color each.
@@ -62,13 +59,13 @@ func _on_defense_state_changed(player_id: StringName, snapshot: Dictionary) -> v
 		var new_holder := VBoxContainer.new()
 		new_holder.name = "Defense" + String(player_id).capitalize().replace(" ", "")
 		new_holder.add_theme_constant_override("separation", 1)
-		var label := _text("", 8)
+		var label := _text("")
 		label.name = "State"
 		new_holder.add_child(label)
 		var new_bar := _gauge(TEAM_CELLS[TeamTint.row(player_id)])
 		new_bar.name = "Recharge"
 		new_holder.add_child(new_bar)
-		var repair_label := _text("", 8)
+		var repair_label := _text("")
 		repair_label.name = "RepairState"
 		repair_label.add_theme_color_override("font_color", Color("8ce0b0"))
 		new_holder.add_child(repair_label)
@@ -141,7 +138,7 @@ func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 		child.hide()
 		child.queue_free()
 	for category in [UpgradeDefinition.Category.OFFENSIVE, UpgradeDefinition.Category.UTILITY]:
-		var title := _text("OFFENSE" if category == UpgradeDefinition.Category.OFFENSIVE else "UTILITY", 8)
+		var title := _text("OFFENSE" if category == UpgradeDefinition.Category.OFFENSIVE else "UTILITY")
 		holder.add_child(title)
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -166,7 +163,7 @@ func _on_build_changed(player_id: StringName, snapshot: Dictionary) -> void:
 				icon.position = Vector2(1, 0)
 				icon.size = Vector2(16, 16)
 				slot.add_child(icon)
-				var rank := _text(str(equipped[index].rank), 8)
+				var rank := _text(str(equipped[index].rank))
 				rank.position = Vector2(0, 15)
 				rank.size = Vector2(18, 10)
 				slot.add_child(rank)
@@ -181,7 +178,6 @@ func _on_progression_changed(snapshot: Dictionary) -> void:
 		$LeftColumn.add_child(holder)
 		$LeftColumn.move_child(holder, 1)
 		_level_label = Label.new()
-		_level_label.theme = THEME
 		_level_label.theme_type_variation = &"Value"
 		_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		holder.add_child(_level_label)
@@ -242,13 +238,10 @@ func _play_level_up() -> void:
 func _ui_tween() -> Tween:
 	return create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 
-func _text(value: String, font_size: int) -> Label:
+func _text(value: String) -> Label:
 	var label := Label.new()
 	label.text = value
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", Color("f3ebdd"))
 	return label
 
 # The stretching gap between the run information and the beam and hull bars.
@@ -260,13 +253,6 @@ func _gauge(cell_row: int) -> ProgressBar:
 	bar.custom_minimum_size = GAUGE_SIZE
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bar.show_percentage = false
-	# A font would force the bar taller than its frame.
-	bar.add_theme_font_size_override("font_size", 1)
-	var track := StyleBoxTexture.new()
-	track.texture = GAUGE
-	track.set_texture_margin_all(3)
-	track.set_content_margin_all(0)
-	bar.add_theme_stylebox_override("background", track)
 	var fill := StyleBoxTexture.new()
 	fill.texture = CELLS
 	fill.region_rect = Rect2(0, cell_row * 9, 8, 9)

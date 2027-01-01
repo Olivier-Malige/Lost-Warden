@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scenes/ui/menu_title.gd" id="menu_title"]
 [ext_resource type="Script" path="res://scenes/menu/menu.gd" id="1"]
-[ext_resource type="Theme" path="res://data/ui/forged_theme.tres" id="theme"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_move.wav" id="3"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_confirm.wav" id="4"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_launch.wav" id="5"]
@@ -104,7 +103,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("theme")
 script = ExtResource( 1 )
 
 [node name="Center" type="CenterContainer" parent="."]
@@ -148,6 +146,14 @@ script = ExtResource("menu_title")
 layout_mode = 2
 theme_override_constants/separation = 2
 
+[node name="return" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
+
+custom_minimum_size = Vector2(0, 23)
+layout_mode = 2
+icon = SubResource("icon_return")
+text = "RETURN"
+alignment = 0
+
 [node name="ship1" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
 custom_minimum_size = Vector2(0, 28)
@@ -168,14 +174,6 @@ custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 icon = SubResource("icon_launch")
 text = "START RUN"
-alignment = 0
-
-[node name="return" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
-
-custom_minimum_size = Vector2(0, 23)
-layout_mode = 2
-icon = SubResource("icon_return")
-text = "RETURN"
 alignment = 0
 
 [node name="player1" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]

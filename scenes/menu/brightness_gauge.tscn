@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/asteroid_sheet.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/world/gameplay_background/mid.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/tie_sheet.png" id="4"]
@@ -53,9 +52,6 @@ stretch_mode = 3
 
 [node name="Caption" type="Label" parent="Cells/Faint"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("1")
-theme_override_font_sizes/font_size = 8
 text = "BARELY SEEN"
 horizontal_alignment = 1
 
@@ -73,9 +69,6 @@ stretch_mode = 3
 
 [node name="Caption" type="Label" parent="Cells/Backdrop"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("1")
-theme_override_font_sizes/font_size = 8
 text = "VISIBLE"
 horizontal_alignment = 1
 
@@ -92,8 +85,5 @@ stretch_mode = 3
 
 [node name="Caption" type="Label" parent="Cells/Clear"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("1")
-theme_override_font_sizes/font_size = 8
 text = "CLEAR"
 horizontal_alignment = 1

@@ -1,7 +1,6 @@
 class_name BossBanner
 extends Control
 
-const THEME := preload("res://data/ui/forged_theme.tres")
 const WARNING_SOUND := preload("res://assets/audio/sfx/ui/boss_warning.wav")
 # The playfield between the HUD rails (see world.gd), so the banner never covers the side columns.
 const LEFT := 104.0
@@ -107,7 +106,6 @@ func _draw() -> void:
 
 func _label(variation: StringName, font_size: int, top: float) -> Label:
 	var label := Label.new()
-	label.theme = THEME
 	label.theme_type_variation = variation
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

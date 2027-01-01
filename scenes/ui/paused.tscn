@@ -1,11 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/menu_title.gd" id="menu_title"]
-[ext_resource type="Theme" path="res://data/ui/forged_theme.tres" id="theme"]
 [ext_resource type="Script" uid="uid://bxw0yy1l6tkuw" path="res://scenes/ui/paused.gd" id="3"]
 
 [node name="paused" type="Control"]
-theme = ExtResource("theme")
 script = ExtResource("3")
 z_index = 100
 

@@ -241,7 +241,7 @@ func _set_presentation(menu_mode: int) -> void:
 		MENU_CONTROLLER:
 			top = 158.0
 			bottom = -24.0
-			title = "CONTROLS"
+			title = "CONTROLLERS"
 		MENU_DISPLAY:
 			top = 158.0
 			bottom = -24.0

@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scenes/ui/menu_title.gd" id="menu_title"]
 [ext_resource path="res://scenes/menu/game_over.gd" type="Script" id="1"]
-[ext_resource type="Theme" path="res://data/ui/forged_theme.tres" id="theme"]
 [ext_resource path="res://assets/audio/music/gameover.mp3" type="AudioStream" id="4"]
 [ext_resource path="res://scenes/world/background.tscn" type="PackedScene" id="5"]
 
@@ -15,7 +14,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("theme")
 mouse_filter = 2
 script = ExtResource( 1 )
 

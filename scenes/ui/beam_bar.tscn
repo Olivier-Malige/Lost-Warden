@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scenes/ui/beam_bar.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/beam_bar_frame.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/boss_health_plate.png" id="3"]
-[ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="4"]
 
 [sub_resource type="AtlasTexture" id="Frame"]
 resource_local_to_scene = true
@@ -40,8 +39,6 @@ patch_margin_bottom = 4
 layout_mode = 0
 offset_right = 62.0
 offset_bottom = 13.0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 8
 text = "BEAM"
 horizontal_alignment = 1
 vertical_alignment = 1

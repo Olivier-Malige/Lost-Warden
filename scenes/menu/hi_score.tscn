@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scenes/ui/menu_title.gd" id="menu_title"]
 [ext_resource type="Script" path="res://scenes/menu/hi_score.gd" id="1"]
-[ext_resource type="Theme" path="res://data/ui/forged_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://scenes/world/background.tscn" id="4"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleCard"]
@@ -14,7 +13,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("theme")
 mouse_filter = 2
 script = ExtResource("1")
 
@@ -93,7 +91,6 @@ vertical_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="Center/Panel/Margin/Content/Records/Solo/Card"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
 text = "BEST SCORE"
 horizontal_alignment = 1
 
@@ -107,7 +104,6 @@ vertical_alignment = 1
 
 [node name="WaveLabel" type="Label" parent="Center/Panel/Margin/Content/Records/Solo/Card"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
 text = "BEST SURVIVAL"
 horizontal_alignment = 1
 
@@ -139,7 +135,6 @@ vertical_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="Center/Panel/Margin/Content/Records/Coop/Card"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
 text = "BEST SCORE"
 horizontal_alignment = 1
 
@@ -153,7 +148,6 @@ vertical_alignment = 1
 
 [node name="WaveLabel" type="Label" parent="Center/Panel/Margin/Content/Records/Coop/Card"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
 text = "BEST SURVIVAL"
 horizontal_alignment = 1
 

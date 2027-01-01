@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/main/studio_intro.gd" id="script"]
-[ext_resource type="FontFile" uid="uid://cndq06brheuki" path="res://assets/fonts/slkscr.ttf" id="font"]
 [ext_resource type="Shader" path="res://scenes/main/studio_intro_sky.gdshader" id="sky"]
 [ext_resource type="Shader" path="res://scenes/main/studio_intro_floor.gdshader" id="floor"]
 [ext_resource type="Shader" path="res://scenes/effects/logo_shine.gdshader" id="shine"]
@@ -200,9 +199,7 @@ stretch_mode = 3
 
 [node name="Text" type="Label" parent="Screen/EngineCredit"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"MenuText"
 text = "MADE WITH GODOT"
 horizontal_alignment = 1
 
@@ -238,9 +235,6 @@ anchor_bottom = 1.0
 offset_top = -14.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
-theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 8
 text = "PRESENTS"
 horizontal_alignment = 1
 vertical_alignment = 1

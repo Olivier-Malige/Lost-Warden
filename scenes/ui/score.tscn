@@ -1,7 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource path="res://scenes/ui/score.gd" type="Script" id=1]
-[ext_resource path="res://assets/fonts/slkscr.ttf" type="FontFile" id=2]
 [sub_resource type="Animation" id=1]
 
 resource_name = "player1"
@@ -64,8 +63,6 @@ mouse_filter = 2
 mouse_default_cursor_shape = 0
 size_flags_horizontal = 2
 size_flags_vertical = 0
-theme_override_fonts/font = ExtResource( 2 )
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color( 0.611765, 0.12549, 0.12549, 1 )
 theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.04, 1)
 theme_override_constants/outline_size = 1
@@ -86,8 +83,6 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.79, 0.42, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.04, 1)
 theme_override_constants/outline_size = 1
-theme_override_fonts/font = ExtResource( 2 )
-theme_override_font_sizes/font_size = 8
 horizontal_alignment = 2
 vertical_alignment = 1
 
