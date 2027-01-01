@@ -1,4 +1,4 @@
-## Run counter of the side columns: a steel name plate over its value in forged digits.
+## Run counter of the side columns: a steel name plate over its value in gold digits.
 class_name HudCounter
 extends Control
 

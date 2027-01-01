@@ -80,7 +80,7 @@ func _ready() -> void:
 	_root.size = Vector2(640, 400)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
-	_title = _forged(_label(_root, "LEVEL UP", Rect2(16, 6, 608, 24)), &"Heading")
+	_title = _themed(_label(_root, "LEVEL UP", Rect2(16, 6, 608, 24)), &"Heading")
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_progress = _label(_root, "", Rect2(16, 36, 608, 16), 10)
 	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -508,8 +508,8 @@ func _style(cell: Vector2) -> StyleBoxTexture:
 	style.set_texture_margin_all(8)
 	return style
 
-# Forged fonts carry their own colors and a single size, so the plain label overrides must go.
-func _forged(label: Label, variation: StringName) -> Label:
+# Overrides win over the theme, so the plain label ones must go for the variation to show.
+func _themed(label: Label, variation: StringName) -> Label:
 	label.theme = THEME
 	label.theme_type_variation = variation
 	label.remove_theme_font_override("font")

@@ -32,8 +32,8 @@ func _ready() -> void:
 	position = Vector2(LEFT, 150)
 	size = Vector2(WIDTH, HEIGHT)
 	hide()
-	_title = _label(&"Title", 26, BAND)
-	_subtitle = _label(&"Value", 9, BAND + 35)
+	_title = _label(&"Title", 24, BAND)
+	_subtitle = _label(&"MenuText", 16, BAND + 30)
 	_audio = AudioStreamPlayer.new()
 	_audio.bus = &"Sounds"
 	add_child(_audio)

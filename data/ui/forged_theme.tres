@@ -1,9 +1,6 @@
 [gd_resource type="Theme" format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/slkscr.ttf" id="text"]
-[ext_resource type="FontFile" path="res://assets/fonts/forged_title.fnt" id="title"]
-[ext_resource type="FontFile" path="res://assets/fonts/forged_heading.fnt" id="heading"]
-[ext_resource type="FontFile" path="res://assets/fonts/forged_option.fnt" id="option"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_panel.png" id="panel"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_option_focus.png" id="focus"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_option_pressed.png" id="pressed"]
@@ -77,15 +74,14 @@ Button/colors/font_focus_color = Color(1, 0.972549, 0.909804, 1)
 Button/colors/font_hover_color = Color(1, 0.972549, 0.909804, 1)
 Button/colors/font_hover_pressed_color = Color(1, 0.972549, 0.909804, 1)
 Button/colors/font_pressed_color = Color(1, 0.972549, 0.909804, 1)
-Button/font_sizes/font_size = 14
+Button/font_sizes/font_size = 16
 Button/styles/disabled = SubResource("OptionNormal")
 Button/styles/focus = SubResource("OptionFocus")
 Button/styles/hover = SubResource("OptionFocus")
 Button/styles/normal = SubResource("OptionNormal")
 Button/styles/pressed = SubResource("OptionPressed")
 Heading/base_type = &"Label"
-Heading/font_sizes/font_size = 15
-Heading/fonts/font = ExtResource("heading")
+Heading/font_sizes/font_size = 16
 HSlider/icons/grabber = ExtResource("grabber")
 HSlider/icons/grabber_disabled = ExtResource("grabber")
 HSlider/icons/grabber_highlight = ExtResource("grabber")
@@ -94,14 +90,12 @@ HSlider/styles/grabber_area_highlight = SubResource("SliderFill")
 HSlider/styles/slider = SubResource("GaugeTrack")
 Label/colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
 MenuText/base_type = &"Label"
-MenuText/font_sizes/font_size = 14
+MenuText/font_sizes/font_size = 16
 PanelContainer/styles/panel = SubResource("Panel")
 Title/base_type = &"Label"
-Title/colors/font_color = Color(1, 1, 1, 1)
-Title/font_sizes/font_size = 26
-Title/fonts/font = ExtResource("title")
-Heading/colors/font_color = Color(1, 1, 1, 1)
+Title/colors/font_color = Color(1, 0.972549, 0.909804, 1)
+Title/font_sizes/font_size = 24
+Heading/colors/font_color = Color(1, 0.827451, 0.352941, 1)
 Value/base_type = &"Label"
-Value/colors/font_color = Color(1, 1, 1, 1)
-Value/font_sizes/font_size = 9
-Value/fonts/font = ExtResource("option")
+Value/colors/font_color = Color(1, 0.827451, 0.352941, 1)
+Value/font_sizes/font_size = 16
