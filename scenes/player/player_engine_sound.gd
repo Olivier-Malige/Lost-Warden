@@ -34,7 +34,8 @@ func start(player_two: bool) -> void:
 	running = true
 
 func _process(delta: float) -> void:
-	var audible: bool = running and not get_tree().paused
+	# The ship itself keeps running through the pause while a run fades in.
+	var audible: bool = running and (not get_tree().paused or get_parent().can_process())
 	_gain = move_toward(_gain, float(audible), delta / fade_time)
 	if _gain <= 0.0:
 		_purr.stop()

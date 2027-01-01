@@ -76,6 +76,7 @@ var _motion := Vector2.ZERO
 var _movement_animation := StringName()
 var _hit_flash_tween: Tween
 var _reactor_light: PixelLight
+var _arriving := false
 
 func _ready() -> void:
 	energy = mini(STATS.starting_energy, STATS.energy_max)
@@ -157,6 +158,8 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.DYING or state == State.DEAD:
 		return
+	if _arriving:
+		return
 	_update_weapons(delta)
 	_motion = _update_movement(delta)
 	weapons.follow_escorts()
@@ -178,6 +181,18 @@ func _current_move_speed() -> float:
 	elif shooting:
 		speed_multiplier = STATS.weapon_speed_multiplier
 	return maxf(loadout.move_speed() * speed_multiplier - malusSpeed, 0.0)
+
+# While RunIntro flies the ship in, it owns the position and the thrust, and input waits.
+func begin_arrival() -> void:
+	_arriving = true
+
+func set_arrival_thrust(full: bool) -> void:
+	_motion = Vector2.UP if full else Vector2.ZERO
+	if full:
+		effects.flare()
+
+func end_arrival() -> void:
+	_arriving = false
 
 func _movement_input() -> Vector2:
 	var motion := Vector2.ZERO

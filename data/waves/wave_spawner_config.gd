@@ -2,7 +2,7 @@ class_name WaveSpawnerConfig
 extends Resource
 
 @export_group("Formation")
-@export_range(0.0, 10.0, 0.5) var initial_spawn_delay := 3.0
+@export_range(0.0, 10.0, 0.5) var initial_spawn_delay := 1.5
 @export_range(1, 32, 1) var lane_count := 12
 @export_range(1, 200, 1) var solo_enemy_cap := 70
 @export_range(1, 200, 1) var coop_enemy_cap := 90

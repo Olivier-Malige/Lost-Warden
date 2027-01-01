@@ -80,6 +80,9 @@ func update_reactor(vertical_motion: float, delta: float, speed_rank := 0) -> vo
 func engine_thrust(motion: Vector2) -> float:
 	return clampf(0.5 - motion.y * 0.5 + SIDE_THRUST * absf(motion.x) + BOOST_THRUST * _boost, 0.0, 1.0)
 
+func flare() -> void:
+	_boost = 1.0
+
 func create_reactor_copy() -> Node2D:
 	if not _configured:
 		return null
@@ -111,6 +114,6 @@ func stop() -> void:
 func upgrade_applied(effect: UpgradeDefinition.Effect, player: Node2D, attraction_radius: float) -> void:
 	match effect:
 		UpgradeDefinition.Effect.SPEED:
-			_boost = 1.0
+			flare()
 		UpgradeDefinition.Effect.ORB_MAGNET:
 			ShockRing.pulse(player, player.global_position, MAGNET_GOLD, attraction_radius, 0.6)
