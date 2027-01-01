@@ -143,8 +143,10 @@ func _center_volume_option(kind: String) -> void:
 	var button: Button = get_node(BUTTON_GROUP + "/" + kind)
 	var font := button.get_theme_font(&"font")
 	var text_width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
-	var left := floorf((button.size.x - text_width - VOLUME_SLIDER_GAP - VOLUME_SLIDER_WIDTH) * 0.5)
 	var icon_end := button.get_theme_stylebox(&"normal").content_margin_left + button.icon.get_width()
+	var centered := floorf((button.size.x - text_width - VOLUME_SLIDER_GAP - VOLUME_SLIDER_WIDTH) * 0.5)
+	# "SOUND : OFF" fills the whole row, so it starts right after the icon.
+	var left := maxf(centered, icon_end + 8.0)
 	button.add_theme_constant_override(&"h_separation", int(left - icon_end))
 	var slider := _volume_sliders[kind]
 	slider.offset_left = left + text_width + VOLUME_SLIDER_GAP

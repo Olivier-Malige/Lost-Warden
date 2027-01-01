@@ -119,15 +119,15 @@ mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
 
-custom_minimum_size = Vector2(280, 0)
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
 
 layout_mode = 2
-theme_override_constants/margin_left = 16
+theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
 [node name="Content" type="VBoxContainer" parent="Center/Panel/Margin"]
@@ -151,7 +151,7 @@ theme_override_constants/separation = 2
 
 [node name="ship1" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(272, 46)
+custom_minimum_size = Vector2(264, 46)
 theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
 theme_override_colors/icon_disabled_color = Color(1, 1, 1, 1)
 expand_icon = true
@@ -160,7 +160,7 @@ text = "PLAYER 1"
 
 [node name="ship2" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(272, 46)
+custom_minimum_size = Vector2(264, 46)
 theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
 theme_override_colors/icon_disabled_color = Color(1, 1, 1, 1)
 expand_icon = true
@@ -204,7 +204,7 @@ text = "CONTROLLERS"
 
 [node name="music" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(0, 23)
+custom_minimum_size = Vector2(216, 23)
 layout_mode = 2
 icon = SubResource("icon_music")
 text = "MUSIC"
@@ -212,7 +212,7 @@ alignment = 0
 
 [node name="sound" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(0, 23)
+custom_minimum_size = Vector2(216, 23)
 layout_mode = 2
 icon = SubResource("icon_sound")
 text = "SOUND"
@@ -276,7 +276,7 @@ text = "DISPLAY"
 
 [node name="brightness" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(272, 23)
+custom_minimum_size = Vector2(244, 23)
 layout_mode = 2
 icon = SubResource("icon_brightness")
 text = "BRIGHTNESS"
@@ -292,8 +292,8 @@ anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -80.0
-offset_right = -32.0
+offset_left = -56.0
+offset_right = -8.0
 min_value = 50.0
 max_value = 150.0
 step = 5.0
@@ -301,7 +301,7 @@ value = 100.0
 
 [node name="contrast" type="Button" parent="Center/Panel/Margin/Content/buttonGroup"]
 
-custom_minimum_size = Vector2(272, 23)
+custom_minimum_size = Vector2(244, 23)
 layout_mode = 2
 icon = SubResource("icon_contrast")
 text = "CONTRAST"
@@ -317,8 +317,8 @@ anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -80.0
-offset_right = -32.0
+offset_left = -56.0
+offset_right = -8.0
 min_value = 50.0
 max_value = 150.0
 step = 5.0
