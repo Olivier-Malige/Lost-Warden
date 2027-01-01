@@ -68,6 +68,11 @@ region_rect = Rect2(0, 36, 8, 9)
 [resource]
 default_font = ExtResource("text")
 default_font_size = 8
+ActionButton/base_type = &"Button"
+ActionButton/colors/font_color = Color(1, 0.972549, 0.909804, 1)
+ActionButton/colors/font_disabled_color = Color(0.54902, 0.878431, 0.690196, 1)
+ActionButton/styles/normal = SubResource("OptionFocus")
+ActionButton/styles/hover = SubResource("OptionPressed")
 Button/colors/font_color = Color(0.721569, 0.713726, 0.682353, 1)
 Button/colors/font_disabled_color = Color(0.721569, 0.713726, 0.682353, 1)
 Button/colors/font_focus_color = Color(1, 0.972549, 0.909804, 1)

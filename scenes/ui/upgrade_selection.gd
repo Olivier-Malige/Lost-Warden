@@ -6,6 +6,7 @@ signal closed()
 const HUD := preload("res://scenes/ui/hud.gd")
 const HULL_BAR := preload("res://scenes/ui/hull_bar.tscn")
 const MENU_ICONS := preload("res://assets/sprites/ui/upgrade_icons_64.png")
+const CONFIRM_ICON := preload("res://data/ui/confirm_icon.tres")
 const MINI_ICONS := preload("res://assets/sprites/ui/upgrade_miniatures.png")
 const PROGRESSION: ProgressionConfig = preload("res://data/progression/progression_config.tres")
 # Icon lists follow the atlas cell order, so the retired beam_recharge keeps its cell.
@@ -255,7 +256,7 @@ func _set_hold_fill(player_id: StringName, progress: float) -> void:
 		return
 	var confirm: Button = _panels[player_id].get_node("Confirm")
 	var fill := confirm.get_node("HoldFill") as ColorRect
-	fill.size = Vector2(confirm.size.x * progress, confirm.size.y)
+	fill.size = Vector2((confirm.size.x - 2.0) * progress, confirm.size.y - 2.0)
 
 func _can_interact(player_id: StringName) -> bool:
 	return participants.has(player_id) and not suspended and not _closing and not ready_players.get(player_id, false) and not _pending.get(player_id, false) and Time.get_ticks_msec() >= _armed_at and _blocked.get(player_id, []).is_empty() and not participants[player_id].offers.is_empty()
@@ -391,24 +392,27 @@ func _build_panel(player_id: StringName, slot_side: int, solo: bool) -> void:
 	var confirm := Button.new()
 	confirm.name = "Confirm"
 	confirm.text = "CONFIRM"
-	confirm.position = Vector2(panel.size.x - 96, 290)
-	confirm.size = Vector2(84, 26)
+	confirm.theme_type_variation = &"ActionButton"
+	confirm.icon = CONFIRM_ICON
+	# Ends flush with the cards above.
+	confirm.size = Vector2(116, 23)
+	confirm.position = Vector2((592.0 if solo else 286.0) - confirm.size.x, 291)
 	confirm.focus_mode = Control.FOCUS_NONE
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		confirm.add_theme_stylebox_override(state, _style(Vector2(team * 3 + 1, 1)))
-	confirm.add_theme_color_override("font_color", Color.WHITE)
-	confirm.add_theme_color_override("font_disabled_color", Color.WHITE)
 	panel.add_child(confirm)
 	var fill := ColorRect.new()
 	fill.name = "HoldFill"
-	fill.color = Color(TEAM[team], 0.55)
-	fill.size = Vector2(0, confirm.size.y)
+	# Added light brightens the plate up to its pressed red and leaves the label readable.
+	fill.color = Color("660f15")
+	fill.material = CanvasItemMaterial.new()
+	fill.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	fill.position = Vector2.ONE
+	fill.size = Vector2.ZERO
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	confirm.add_child(fill)
 	confirm.pressed.connect(func():
 		if not offers.is_empty(): confirm_choice(panel_selection_id, player_id, offers[cursors[player_id]].id)
 	)
-	var hint := _label(panel, _controls_hint(player_id), Rect2(12, 290, panel.size.x - 112, 26), &"Hint")
+	var hint := _label(panel, _controls_hint(player_id), Rect2(12, 290, panel.size.x - 140, 26), &"Hint")
 	hint.name = "ControlsHint"
 	_refresh_panel(player_id)
 
@@ -432,6 +436,7 @@ func _refresh_panel(player_id: StringName) -> void:
 		_place_outline(panel.get_meta("outline"), cards[cursors[player_id]], GOLD if ready_players[player_id] else TEAM[team])
 	panel.get_node("Confirm").text = "READY" if ready_players[player_id] else "CONFIRM"
 	panel.get_node("Confirm").disabled = ready_players[player_id]
+	panel.get_node("Confirm").icon = null if ready_players[player_id] else CONFIRM_ICON
 
 # One animated outline per panel follows the cursor; it sits just outside the card so it never covers card text.
 func _place_outline(outline: ColorRect, card: Control, color: Color) -> void:
