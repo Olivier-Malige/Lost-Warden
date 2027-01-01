@@ -3,8 +3,8 @@ extends Area2D
 
 const Layers := preload("res://core/collision_layers.gd")
 const HALO_SHADER := preload("res://scenes/progression/xp_orb_halo.gdshader")
-const GOLD := Color("ffd35a")
-const AMBER := Color("ff9d32")
+const BRIGHT := Color("72c95c")
+const DEEP := Color("5b984c")
 
 static var _halo_material: ShaderMaterial
 
@@ -25,7 +25,7 @@ func _ready() -> void:
 	_glow.texture = FlashDisc.white_texture()
 	_glow.material = _halo_material
 	_glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_trail = PixelTrail.attach(self, PackedColorArray([AMBER, GOLD]), 5, 2.0)
+	_trail = PixelTrail.attach(self, PackedColorArray([DEEP, BRIGHT]), 5, 2.0)
 	_trail.visible = false
 
 func prepare(amount: int, owner_pool: Node, reservation: Dictionary) -> void:
@@ -90,8 +90,8 @@ func _collect(player: Player) -> void:
 	if collected or get_meta("pooled", true):
 		return
 	collected = true
-	PixelBurst.spawn(get_parent(), global_position, PackedColorArray([PixelBurst.IVORY, GOLD, AMBER]), 7 if value >= 4 else 5, 55.0, 0.22, PixelBurst.SPARK_LIMIT)
-	FlashDisc.spawn(get_parent(), global_position, Color(GOLD, 0.7), 7.0 if value >= 4 else 5.0, 0.12, FlashDisc.IMPACT_LIMIT)
+	PixelBurst.spawn(get_parent(), global_position, PackedColorArray([PixelBurst.IVORY, BRIGHT, DEEP]), 7 if value >= 4 else 5, 55.0, 0.22, PixelBurst.SPARK_LIMIT)
+	FlashDisc.spawn(get_parent(), global_position, Color(BRIGHT, 0.7), 7.0 if value >= 4 else 5.0, 0.12, FlashDisc.IMPACT_LIMIT)
 	pool.collect(self, StringName(player.id_Player))
 
 func _update_sprite() -> void:
