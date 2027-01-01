@@ -5,7 +5,6 @@
 [ext_resource type="FontFile" path="res://assets/fonts/forged_heading.fnt" id="heading"]
 [ext_resource type="FontFile" path="res://assets/fonts/forged_option.fnt" id="option"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_panel.png" id="panel"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_option_normal.png" id="normal"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_option_focus.png" id="focus"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_option_pressed.png" id="pressed"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/gauge_frame.png" id="gauge"]
@@ -13,33 +12,21 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/slider_grabber.png" id="grabber"]
 
 [sub_resource type="StyleBoxTexture" id="Panel"]
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-texture = ExtResource("panel")
-texture_margin_left = 50.0
-texture_margin_top = 50.0
-texture_margin_right = 50.0
-texture_margin_bottom = 50.0
-expand_margin_left = 26.0
-expand_margin_top = 26.0
-expand_margin_right = 26.0
-expand_margin_bottom = 26.0
-
-[sub_resource type="StyleBoxTexture" id="OptionNormal"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-texture = ExtResource("normal")
-texture_margin_left = 28.0
-texture_margin_top = 10.0
-texture_margin_right = 28.0
-texture_margin_bottom = 10.0
-expand_margin_left = 14.0
-expand_margin_right = 14.0
-expand_margin_bottom = 1.0
+texture = ExtResource("panel")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxEmpty" id="OptionNormal"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxTexture" id="OptionFocus"]
 content_margin_left = 4.0
@@ -47,13 +34,10 @@ content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
 texture = ExtResource("focus")
-texture_margin_left = 28.0
-texture_margin_top = 10.0
-texture_margin_right = 28.0
-texture_margin_bottom = 10.0
-expand_margin_left = 14.0
-expand_margin_right = 14.0
-expand_margin_bottom = 1.0
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxTexture" id="OptionPressed"]
 content_margin_left = 4.0
@@ -61,13 +45,10 @@ content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
 texture = ExtResource("pressed")
-texture_margin_left = 28.0
-texture_margin_top = 10.0
-texture_margin_right = 28.0
-texture_margin_bottom = 10.0
-expand_margin_left = 14.0
-expand_margin_right = 14.0
-expand_margin_bottom = 1.0
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxTexture" id="GaugeTrack"]
 content_margin_top = 4.5
@@ -90,14 +71,13 @@ region_rect = Rect2(0, 36, 8, 9)
 [resource]
 default_font = ExtResource("text")
 default_font_size = 8
-Button/colors/font_color = Color(0.72, 0.75, 0.82, 1)
-Button/colors/font_disabled_color = Color(0.72, 0.75, 0.82, 1)
-Button/colors/font_focus_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-Button/colors/font_pressed_color = Color(1, 1, 1, 1)
-Button/font_sizes/font_size = 9
-Button/fonts/font = ExtResource("option")
+Button/colors/font_color = Color(0.721569, 0.713726, 0.682353, 1)
+Button/colors/font_disabled_color = Color(0.721569, 0.713726, 0.682353, 1)
+Button/colors/font_focus_color = Color(1, 0.972549, 0.909804, 1)
+Button/colors/font_hover_color = Color(1, 0.972549, 0.909804, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.972549, 0.909804, 1)
+Button/colors/font_pressed_color = Color(1, 0.972549, 0.909804, 1)
+Button/font_sizes/font_size = 14
 Button/styles/disabled = SubResource("OptionNormal")
 Button/styles/focus = SubResource("OptionFocus")
 Button/styles/hover = SubResource("OptionFocus")
@@ -113,6 +93,8 @@ HSlider/styles/grabber_area = SubResource("SliderFill")
 HSlider/styles/grabber_area_highlight = SubResource("SliderFill")
 HSlider/styles/slider = SubResource("GaugeTrack")
 Label/colors/font_color = Color(0.952941, 0.921569, 0.866667, 1)
+MenuText/base_type = &"Label"
+MenuText/font_sizes/font_size = 14
 PanelContainer/styles/panel = SubResource("Panel")
 Title/base_type = &"Label"
 Title/colors/font_color = Color(1, 1, 1, 1)

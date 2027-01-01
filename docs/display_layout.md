@@ -48,5 +48,6 @@ Do not raise this value as part of the Phase 1 pace increase without a separate 
 Menus, end screens and HUD share the forged steel look of the title logo through `data/ui/forged_theme.tres`. Style new controls with this theme instead of local overrides.
 
 - `Title`, `Heading` and `Value` are `Label` variations using the forged fonts. These bitmap fonts carry their own colors, hold capitals only, and must stay at their native size (26, 15 and 9); digits exist only in `Value`. Keep `slkscr.ttf` for captions and descriptions.
-- Steel frames hold information. The red plate with blades marks the focused option only.
+- Menus stay sober so the logo stands out: a thin steel frame, plain `slkscr.ttf` options and `MenuText` values, and one flat red plate on the focused option.
+- The forged lettering is kept for screen titles and for the HUD values.
 - Fonts and textures are generated together by `build_ui_kit.py`, kept with the editable sources outside this repository. Regenerate them instead of editing the PNGs.
