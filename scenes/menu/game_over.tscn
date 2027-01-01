@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/ui/menu_title.gd" id="menu_title"]
 [ext_resource path="res://scenes/menu/game_over.gd" type="Script" id="1"]
 [ext_resource type="Theme" path="res://data/ui/forged_theme.tres" id="theme"]
 [ext_resource path="res://assets/audio/music/gameover.mp3" type="AudioStream" id="4"]
@@ -23,17 +24,11 @@ script = ExtResource( 1 )
 scroll_ignore_camera_zoom = true
 speed_Y = 0
 lock_scroll_speed = true
+star_brightness = 2.0
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Shade" type="CanvasModulate" parent="background"]
 
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color( 0.0235294, 0.027451, 0.0470588, 0.5 )
+color = Color(1.6, 1.6, 1.6, 1)
 
 [node name="Center" type="CenterContainer" parent="."]
 
@@ -49,7 +44,7 @@ mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
 
-custom_minimum_size = Vector2(290, 180)
+custom_minimum_size = Vector2(376, 190)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
@@ -73,6 +68,7 @@ theme_type_variation = &"Title"
 text = "GAME OVER"
 horizontal_alignment = 1
 vertical_alignment = 1
+script = ExtResource("menu_title")
 
 [node name="Score" type="Label" parent="Center/Panel/Margin/Content"]
 

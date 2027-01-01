@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/ui/menu_title.gd" id="menu_title"]
 [ext_resource type="Script" path="res://scenes/menu/menu.gd" id="1"]
 [ext_resource type="Theme" path="res://data/ui/forged_theme.tres" id="theme"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_move.wav" id="3"]
@@ -56,6 +57,7 @@ layout_mode = 2
 theme_type_variation = &"Heading"
 horizontal_alignment = 1
 vertical_alignment = 1
+script = ExtResource("menu_title")
 
 [node name="buttonGroup" type="VBoxContainer" parent="Center/Panel/Margin/Content"]
 

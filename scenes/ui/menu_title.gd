@@ -1,0 +1,24 @@
+## Screen or page title: plain letters between slanted red bars that fade outwards.
+class_name MenuTitle
+extends Label
+
+const BARS: Array[Color] = [Color("c82436"), Color("9c2020"), Color("621521"), Color("3a0d14")]
+
+func _draw() -> void:
+	if text.is_empty():
+		return
+	var font_size := get_theme_font_size(&"font_size")
+	# The font grid is 8 pixels, so every size below stays on whole font pixels.
+	var unit := floori(font_size / 8.0)
+	var text_width := get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x - unit
+	var height := unit * 5
+	var top := floori((size.y - height) * 0.5)
+	var gap := floori(text_width * 0.5) + unit * 4
+	var center := floori(size.x * 0.5)
+	for index in BARS.size():
+		var inner := gap + index * unit * 4
+		for row in height:
+			@warning_ignore("integer_division")
+			var slant := (height - 1 - row) / 2
+			draw_rect(Rect2(center + inner + slant, top + row, unit * 2, 1), BARS[index])
+			draw_rect(Rect2(center - inner - slant - unit * 2, top + row, unit * 2, 1), BARS[index])

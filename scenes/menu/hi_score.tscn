@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/ui/menu_title.gd" id="menu_title"]
 [ext_resource type="Script" path="res://scenes/menu/hi_score.gd" id="1"]
 [ext_resource type="Theme" path="res://data/ui/forged_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://scenes/world/background.tscn" id="4"]
@@ -64,6 +65,7 @@ theme_type_variation = &"Title"
 text = "HISCORES"
 horizontal_alignment = 1
 vertical_alignment = 1
+script = ExtResource("menu_title")
 
 [node name="Records" type="HBoxContainer" parent="Center/Panel/Margin/Content"]
 custom_minimum_size = Vector2(0, 150)
