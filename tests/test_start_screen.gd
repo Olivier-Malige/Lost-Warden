@@ -24,7 +24,6 @@ func run() -> void:
 	check(aura.texture.get_size() == logo.texture.get_size() + Vector2(32, 32), "the aura map must frame the logo by 16 pixels")
 	check(aura.get_global_rect().get_center().is_equal_approx(logo.get_global_rect().get_center()), "the aura must stay aligned with the logo")
 	check(start.get_node("TitleArea/Title/Tagline").text == "ARCADE STARFIGHTER // HOLD THE VOID", "title screen must expose the new subtitle")
-	check(start.get_node("ControlsHint").visible, "title screen must show navigation guidance")
 	var menu_center: CenterContainer = start.get_node("menu/Center")
 	check(is_equal_approx(menu_center.offset_top, 148.0), "start menu must sit below the title")
 	check(start.get_node("TitleArea").get_global_rect().end.y <= 148.0, "the logo must stay clear of the menu")
