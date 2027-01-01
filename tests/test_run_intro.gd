@@ -58,6 +58,7 @@ func _check_arrival(coop: bool, reduced: bool) -> void:
 	_check(ships[0].position.y < 400.0, "the arrival must already play while the screen fades in")
 	_check(root.get_node("Sfx")._voices[&"ship_arrival"][0].playing, "the full-power roar must play with the arrival")
 	_check(not ships[0].shooting, "weapons must wait for the ship to brake")
+	_check(not world.get_node("music").playing, "the music must wait for the end of the acceleration")
 	paused = false
 	await create_timer(0.1).timeout
 	_check(background.process_mode == Node.PROCESS_MODE_INHERIT and ships[0].process_mode == Node.PROCESS_MODE_INHERIT, "normal pause behavior must return after the fade")
@@ -65,6 +66,7 @@ func _check_arrival(coop: bool, reduced: bool) -> void:
 	while world.has_node("RunIntro") and Time.get_ticks_msec() < deadline:
 		await process_frame
 	_check(not world.has_node("RunIntro"), "the arrival must end")
+	_check(world.get_node("music").playing, "the music must play once the ship has braked")
 	for ship in ships:
 		_check(is_equal_approx(ship.position.y, REST_Y), "ships must settle at the same height")
 	_check(background.speed_Y <= 50.0 and not background.lock_scroll_speed, "the scroll must return to its normal speed")

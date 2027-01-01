@@ -2,7 +2,7 @@ class_name RunIntro
 extends Node2D
 
 ## Start of a run: ships burst in from below at full speed, then brake to the normal pace as the first enemies arrive.
-## Input stays locked until the ships have braked.
+## Input stays locked until the ships have braked. The music waits too, and drops in as the acceleration ends.
 
 const DURATION := 1.8
 ## The screen is still fading in before this moment, so the ships wait to be seen.
@@ -32,6 +32,7 @@ var _roars_played := 0
 var _ships: Array[Player] = []
 var _background: Node
 var _streaks: CanvasItem
+var _music: AudioStreamPlayer
 var _lines: Array[Vector3] = []
 
 static func play(world: Node2D, ships: Array[Player]) -> RunIntro:
@@ -40,6 +41,7 @@ static func play(world: Node2D, ships: Array[Player]) -> RunIntro:
 	intro._ships = ships
 	intro._background = world.get_node("background")
 	intro._streaks = world.get_node("ForegroundSpeedParticles")
+	intro._music = world.get_node("music")
 	world.add_child(intro)
 	return intro
 
@@ -81,6 +83,7 @@ func _apply() -> void:
 		_ships[index].set_arrival_thrust(ship_time < BRAKE)
 	if _time >= BRAKE and not _braked:
 		_braked = true
+		_music.play()
 		Events.screen_shake_requested.emit(6.0, 0.3)
 	queue_redraw()
 
