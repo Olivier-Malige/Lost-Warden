@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<!-- Godot 4.8 default web shell, plus a start button shown only when the browser would mute the game. -->
+<!-- Godot 4.8 default web shell, plus a Godot credit during the download and a start button shown only when the browser would mute the game. -->
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>$GODOT_PROJECT_NAME</title>
 		<style>
+/* slkscr.ttf, capitals only: the game's own fonts are still in the pack being downloaded. */
+@font-face {
+	font-family: 'Silkscreen';
+	src: url(data:font/woff2;base64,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) format('woff2');
+}
+
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
@@ -77,21 +83,42 @@ body {
 	margin: 0 auto;
 }
 
-#status-start {
-	display: none;
+#status-start, #status-engine {
+	/* One pixel of the 640x400 splash, so both match its scale. */
+	--px: min(100vw / 640, 100vh / 400);
 	position: absolute;
 	inset: 0;
 	width: 100%;
 	/* Centered in the dark screen of the splash panel, which sits a little above the middle. */
-	padding: 0 0 18vh;
+	padding: 0 0 calc(var(--px) * 70);
+	box-sizing: border-box;
 	align-items: center;
 	justify-content: center;
+	color: #f3ebdd;
+	font: calc(var(--px) * 16) 'Silkscreen', monospace;
+}
+
+#status-start {
+	display: none;
 	border: 0;
 	background: none;
-	color: #e8e4d8;
-	font: bold clamp(1rem, 2.5vw, 1.75rem) monospace;
-	letter-spacing: 0.15em;
 	cursor: pointer;
+}
+
+#status-engine {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--px) * 12);
+	opacity: 0;
+	transition: opacity 0.4s;
+}
+
+#status-engine.shown {
+	opacity: 1;
+}
+
+#status-engine img {
+	width: calc(var(--px) * 64);
 }
 
 #status-notice {
@@ -122,6 +149,8 @@ body {
 		<div id="status">
 			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
 			<progress id="status-progress"></progress>
+			<!-- Godot logo: (C) 2017 Andrea Calabro, CC BY 4.0. -->
+			<div id="status-engine"><img src="data:image/png;base64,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" alt="">MADE WITH GODOT</div>
 			<button id="status-start" type="button">CLICK TO START</button>
 			<div id="status-notice"></div>
 		</div>
@@ -137,6 +166,10 @@ const engine = new Engine(GODOT_CONFIG);
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
 	const statusStart = document.getElementById('status-start');
+	const statusEngine = document.getElementById('status-engine');
+	// Long enough to be read when the game is already in the browser cache.
+	const ENGINE_CREDIT_MS = 2000;
+	const ENGINE_FADE_MS = 400;
 
 	let initializing = true;
 	let statusMode = '';
@@ -170,6 +203,7 @@ const engine = new Engine(GODOT_CONFIG);
 
 	function displayFailureNotice(err) {
 		console.error(err);
+		statusEngine.classList.remove('shown');
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
 		} else if (typeof err === 'string') {
@@ -191,6 +225,21 @@ const engine = new Engine(GODOT_CONFIG);
 		const blocked = context.state !== 'running';
 		context.close();
 		return blocked;
+	}
+
+	const wait = (ms) => new Promise((resolve) => {
+		setTimeout(resolve, ms);
+	});
+
+	// The credit fills the download time, then clears the screen before the start button or the game.
+	async function showEngineCredit() {
+		statusEngine.classList.add('shown');
+		await wait(ENGINE_CREDIT_MS);
+	}
+
+	async function hideEngineCredit() {
+		statusEngine.classList.remove('shown');
+		await wait(ENGINE_FADE_MS);
 	}
 
 	async function waitForSound() {
@@ -257,7 +306,8 @@ const engine = new Engine(GODOT_CONFIG);
 		Promise.all([
 			engine.init(GODOT_CONFIG['executable']),
 			engine.preloadFile(pack, pack),
-		]).then(waitForSound).then(() => engine.start({
+			showEngineCredit(),
+		]).then(hideEngineCredit).then(waitForSound).then(() => engine.start({
 			'args': ['--main-pack', pack].concat(GODOT_CONFIG['args']),
 		})).then(() => {
 			setStatusMode('hidden');
