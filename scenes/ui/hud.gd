@@ -35,6 +35,7 @@ func _ready() -> void:
 	Events.upgrade_selection_finished.connect(func(_id): _show_hulls(true))
 	Events.upgrade_selection_cancelled.connect(func(_id): _show_hulls(true))
 	add_child(BossBanner.new())
+	add_child(RevivePrompt.new())
 	_play_entrance()
 
 # At run start the side columns slide in from the screen edges, then their rows fade in one after another.
